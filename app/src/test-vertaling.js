@@ -44,8 +44,8 @@ const NL = TALEN.nl.teksten
 const vormen = (w) => (w && typeof w === 'object' ? Object.values(w) : [w])
 const plaatshouders = (w) => [...new Set(vormen(w).flatMap((v) => v.match(/\{\w+\}/g) || []))].sort()
 
-test('talen: nl en en, keuzes en eigen namen', () => {
-  assert.deepStrictEqual(BEDIENINGS_TALEN.slice(0, 2), ['nl', 'en'])
+test('talen: nl, en en de, keuzes en eigen namen', () => {
+  assert.deepStrictEqual(BEDIENINGS_TALEN.slice(0, 3), ['nl', 'en', 'de'])
   assert.deepStrictEqual(TAAL_INSTELLINGEN, ['auto', 'nl', 'en', 'de', 'fr'])
   BEDIENINGS_TALEN.forEach((c) => assert.ok(EIGEN_NAAM[c], c))
 })
@@ -135,6 +135,8 @@ test('taalkeuze: automatisch uit de telefoontaal, anders Engels', () => {
   assert.strictEqual(automatischeTaal('nl-BE'), 'nl')
   assert.strictEqual(automatischeTaal('en-US'), 'en')
   assert.strictEqual(automatischeTaal('it-IT'), 'en')
+  assert.strictEqual(automatischeTaal('de-AT'), 'de')
+  assert.strictEqual(automatischeTaal('de_CH'), 'de')
   assert.strictEqual(automatischeTaal(''), 'en')
   assert.strictEqual(taalVoorKeuze('nl', 'en-US'), 'nl')
   assert.strictEqual(taalVoorKeuze('auto', 'nl-NL'), 'nl')
@@ -154,6 +156,24 @@ test('getal en telwoord volgen de bedieningstaal; zetTaal', () => {
   assert.strictEqual(t('stap4.gevonden', { aantal: 1 }), '**1** POI found')
   assert.strictEqual(zetTaal('nl'), 'nl')
   assert.strictEqual(t('stap4.gevonden', { aantal: 1 }), "**1** POI's gevonden")
+})
+
+test('Duits (0.23.2): komma, telwoorden, meervoud, du-vorm en zachte afbreekpunten', () => {
+  assert.strictEqual(zetTaal('de'), 'de')
+  assert.strictEqual(getal(1.5, 1), '1,5')
+  assert.strictEqual(telwoord(2), 'zwei')
+  assert.strictEqual(telwoord(5, true), 'Fünf')
+  assert.strictEqual(t('stap4.gevonden', { aantal: 1 }), '**1** POI gefunden')
+  assert.strictEqual(t('stap4.gevonden', { aantal: 3 }), '**3** POIs gefunden')
+  assert.strictEqual(t('keuze.aankondiging', { telwoord: 'zwei', namen: 'A und B' }), 'Hier sind zwei Sehenswürdigkeiten: A und B.')
+  assert.ok(/Sehens\u00adwürdig\u00adkeiten/.test(t('kop.ondertitel')))
+  assert.ok(/^de/.test(stemTaal()))
+  // Geen u-vorm (Sie/Ihr) in de bediening (G1: du).
+  const sie = Object.entries(TALEN.de.teksten).filter(([, w]) =>
+    vormen(w).some((v) => /\b(Sie|Ihre?[nmrs]?)\b/.test(v))
+  )
+  assert.deepStrictEqual(sie.map(([k]) => k), [])
+  zetTaal('nl')
 })
 
 test('stem (E1): gekozen taal → stem van die taal; automatisch → geen voorkeur (telefoon)', () => {
