@@ -227,10 +227,12 @@ test('7A: taal van de naam onbekend → naam blijft staan', () => {
   assert.strictEqual(r.label, 'Keppel Castle');
 });
 
-test('7A: artikel niet in de eerste taal → naam blijft staan', () => {
+test('7A: artikel niet in de eerste taal → naam blijft staan (0.24.1: taal van het artikel)', () => {
   const r = parseSparqlResults(keppel('de', { art0: undefined }), languages)[0];
   assert.strictEqual(r.articleLanguage, 'en');
   assert.strictEqual(r.label, 'Keppel Castle');
+  assert.strictEqual(r.labelLanguage, 'en');
+  assert.strictEqual(r.naamWikidata, undefined);
 });
 
 test('7A: toevoeging tussen haakjes vervalt, codering wordt ontcijferd', () => {
@@ -298,12 +300,14 @@ test('A1 (0.17.4): artikel in tweede taal, naam in dezelfde taal → titel', () 
   assert.strictEqual(r.naamWikidata, undefined);
 });
 
-test('0.17.4: artikel niet in de eerste taal, naam in andere taal → blijft', () => {
+test('N1a (0.24.1): artikel niet in de eerste taal, naam in derde taal → titel in artikeltaal', () => {
   const data = bredevoort('chateau Bredevoort', 'en', undefined);
   delete data.results.bindings[0].art0;
   data.results.bindings[0].art1 = { value: 'https://fr.wikipedia.org/wiki/Ch%C3%A2teau_de_Bredevoort' };
   const r = parseSparqlResults(data, ['nl', 'fr'])[0];
-  assert.strictEqual(r.label, 'chateau Bredevoort');
+  assert.strictEqual(r.label, 'Château de Bredevoort');
+  assert.strictEqual(r.labelLanguage, 'fr');
+  assert.strictEqual(r.naamWikidata, 'chateau Bredevoort');
 });
 
 test('0.17.4: artikel niet in de eerste taal, echt andere naam → blijft', () => {
@@ -312,6 +316,57 @@ test('0.17.4: artikel niet in de eerste taal, echt andere naam → blijft', () =
   data.results.bindings[0].art1 = { value: 'https://fr.wikipedia.org/wiki/%C3%89glise_Sainte-Am%C3%A9lie_de_Dun-les-Places' };
   const r = parseSparqlResults(data, ['nl', 'fr'])[0];
   assert.strictEqual(r.label, 'église Sainte-Amélie');
+  assert.strictEqual(r.naamWikidata, undefined);
+});
+
+// --- 0.24.1: naam in de taal van het artikel (keuze N1a) --------------------
+
+// Peters proef: voorleestaal es/en, Nederlandse dorpskerk met alleen een
+// nl-artikel (taal van het land) en een Engelse Wikidata-naam.
+const kerk = (label, labelLang) => ({
+  results: {
+    bindings: [
+      {
+        item: ent('Q100'),
+        itemLabel: labelLang ? { value: label, 'xml:lang': labelLang } : { value: label },
+        location: pt(4.95, 52.46),
+        art2: { value: 'https://nl.wikipedia.org/wiki/Hervormde_kerk_(Ilpendam)' },
+      },
+    ],
+  },
+});
+const esEn = ['es', 'en', 'nl', 'fr', 'de'];
+
+test('N1a: Engelse naam, nl-artikel, voorleestaal es → "Hervormde kerk" in het Nederlands', () => {
+  const r = parseSparqlResults(kerk('Hervormde Kerk', 'en'), esEn)[0];
+  assert.strictEqual(r.articleLanguage, 'nl');
+  assert.strictEqual(r.label, 'Hervormde kerk');
+  assert.strictEqual(r.labelLanguage, 'nl');
+  assert.strictEqual(r.naamWikidata, undefined);
+});
+
+test("N1a: naam 'mul' of echt andere Engelse naam → titel, oude naam bewaard", () => {
+  const a = parseSparqlResults(kerk('Hervormde Kerk', 'mul'), esEn)[0];
+  assert.strictEqual(a.label, 'Hervormde kerk');
+  assert.strictEqual(a.labelLanguage, 'nl');
+  const b = parseSparqlResults(kerk('Reformed Church of Ilpendam', 'en'), esEn)[0];
+  assert.strictEqual(b.label, 'Hervormde kerk');
+  assert.strictEqual(b.labelLanguage, 'nl');
+  assert.strictEqual(b.naamWikidata, 'Reformed Church of Ilpendam');
+});
+
+test('N1a: naam in voorleestaal 1 of onbekende taal blijft staan', () => {
+  const a = parseSparqlResults(kerk('Iglesia reformada', 'es'), esEn)[0];
+  assert.strictEqual(a.label, 'Iglesia reformada');
+  assert.strictEqual(a.labelLanguage, 'es');
+  const b = parseSparqlResults(kerk('Reformed Church', null), esEn)[0];
+  assert.strictEqual(b.label, 'Reformed Church');
+});
+
+test('N1a: geen naam (label = QID) → titel in artikeltaal', () => {
+  const r = parseSparqlResults(kerk('Q100', null), esEn)[0];
+  assert.strictEqual(r.label, 'Hervormde kerk');
+  assert.strictEqual(r.labelLanguage, 'nl');
   assert.strictEqual(r.naamWikidata, undefined);
 });
 

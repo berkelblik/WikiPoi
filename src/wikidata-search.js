@@ -359,6 +359,15 @@
    * Sinds 0.17.4 ook als het artikel niet in de eerste taal is, mits naam
    * en artikel in dezelfde taal zijn ("église Sainte-Amélie …" bij nl → fr).
    *
+   * Naam in de taal van het artikel (0.24.1, keuze N1a): is het artikel
+   * níet in de eerste taal (voorleestaal 1) en is de Wikidata-naam ook niet
+   * in de eerste taal, maar in een derde taal ('mul', Engels, …) of is er
+   * geen naam, dan wordt de titel van het artikel de naam, in de taal van
+   * het artikel. Zo worden naam en toelichting met dezelfde stem
+   * voorgelezen (Spaans/Engels bij een Nederlandse kerk: "Hervormde kerk"
+   * met de Nederlandse stem in plaats van de Engelse). Is de taal van de
+   * naam onbekend, dan blijft hij staan.
+   *
    * @param {object} result - één resultaat van parseSparqlResults (wordt aangepast)
    * @param {string[]} languages
    */
@@ -367,9 +376,15 @@
     if (!eerste || !result.articleLanguage || !result.wikipediaUrl) return;
     const labelTaal = String(result.labelLanguage || '').toLowerCase().split('-')[0];
     const inEersteTaal = result.articleLanguage === eerste;
-    // Buiten de eerste taal alleen de hoofdletterregel, en alleen bij een
-    // naam in dezelfde taal als het artikel (0.17.4).
-    if (!inEersteTaal && labelTaal !== result.articleLanguage) return;
+    const zelfdeTaal = labelTaal === result.articleLanguage;
+    const zonderNaam = !result.label || result.label === result.id;
+    // N1a (0.24.1): artikel en naam allebei niet in de eerste taal, naam in
+    // een andere (bekende) taal dan het artikel, of geen naam.
+    const naarArtikelTaal =
+      !inEersteTaal && !zelfdeTaal && (zonderNaam || (labelTaal !== '' && labelTaal !== eerste));
+    // Verder buiten de eerste taal alleen de hoofdletterregel, en alleen bij
+    // een naam in dezelfde taal als het artikel (0.17.4).
+    if (!inEersteTaal && !zelfdeTaal && !naarArtikelTaal) return;
     const m = /\.wikipedia\.org\/wiki\/([^?#]+)/i.exec(result.wikipediaUrl);
     if (!m) return;
     let titel;
@@ -380,11 +395,18 @@
     }
     titel = titel.replace(/_/g, ' ').trim();
     const naam = titel.replace(/\s*\([^)]*\)\s*$/, '').trim() || titel;
-    if (!naam || naam === result.label) return;
-    const zonderNaam = !result.label || result.label === result.id;
+    if (!naam) return;
     if (!zonderNaam && naam.toLocaleLowerCase() === String(result.label).toLocaleLowerCase()) {
-      // Alleen hoofdletters anders (A1): titel overnemen, taal van de naam blijft.
+      // Alleen hoofdletters anders (A1): titel overnemen, geen andere naam.
+      // Taal van de naam blijft, behalve bij N1a: dan die van het artikel.
       result.label = naam;
+      if (naarArtikelTaal) result.labelLanguage = result.articleLanguage;
+      return;
+    }
+    if (naarArtikelTaal) {
+      if (!zonderNaam) result.naamWikidata = result.label;
+      result.label = naam;
+      result.labelLanguage = result.articleLanguage;
       return;
     }
     if (!inEersteTaal) return;
