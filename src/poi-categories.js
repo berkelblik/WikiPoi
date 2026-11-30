@@ -72,13 +72,14 @@
   const CATEGORIES = [
     {
       key: 'kerken',
-      labels: { nl: 'Kerken', en: 'Churches', fr: 'Églises', de: 'Kirchen', es: 'Iglesias' },
+      labels: { nl: 'Kerken', en: 'Churches', fr: 'Églises', de: 'Kirchen', es: 'Iglesias', it: 'Chiese' },
       descriptions: {
         nl: 'Kerkgebouwen',
         en: 'Church buildings',
         fr: 'Édifices religieux',
         de: 'Kirchengebäude',
         es: 'Edificios religiosos',
+        it: 'Edifici religiosi',
       },
       qids: ['Q16970'], // church building
       osmTags: [[{ key: 'amenity', value: 'place_of_worship' }, { key: 'religion', value: 'christian' }]],
@@ -86,13 +87,14 @@
     },
     {
       key: 'molens',
-      labels: { nl: 'Molens', en: 'Windmills', fr: 'Moulins', de: 'Mühlen', es: 'Molinos' },
+      labels: { nl: 'Molens', en: 'Windmills', fr: 'Moulins', de: 'Mühlen', es: 'Molinos', it: 'Mulini' },
       descriptions: {
         nl: 'Wind- en watermolens',
         en: 'Wind and water mills',
         fr: 'Moulins à vent et à eau',
         de: 'Wind- und Wassermühlen',
         es: 'Molinos de viento y de agua',
+        it: 'Mulini a vento e ad acqua',
       },
       qids: ['Q38720'], // windmill
       osmTags: [[{ key: 'man_made', value: 'windmill' }]],
@@ -100,13 +102,14 @@
     },
     {
       key: 'musea',
-      labels: { nl: 'Musea', en: 'Museums', fr: 'Musées', de: 'Museen', es: 'Museos' },
+      labels: { nl: 'Musea', en: 'Museums', fr: 'Musées', de: 'Museen', es: 'Museos', it: 'Musei' },
       descriptions: {
         nl: 'Musea en tentoonstellingsruimtes',
         en: 'Museums and exhibition spaces',
         fr: "Musées et espaces d'exposition",
         de: 'Museen und Ausstellungsräume',
         es: 'Museos y espacios de exposición',
+        it: 'Musei e spazi espositivi',
       },
       qids: ['Q33506'], // museum
       osmTags: [[{ key: 'tourism', value: 'museum' }]],
@@ -114,13 +117,21 @@
     },
     {
       key: 'kastelen',
-      labels: { nl: 'Kastelen', en: 'Castles', fr: 'Châteaux', de: 'Burgen und Schlösser', es: 'Castillos' },
+      labels: {
+        nl: 'Kastelen',
+        en: 'Castles',
+        fr: 'Châteaux',
+        de: 'Burgen und Schlösser',
+        es: 'Castillos',
+        it: 'Castelli',
+      },
       descriptions: {
         nl: 'Kastelen en vestingwerken',
         en: 'Castles and fortifications',
         fr: 'Châteaux et fortifications',
         de: 'Burgen und Festungsanlagen',
         es: 'Castillos y fortificaciones',
+        it: 'Castelli e fortificazioni',
       },
       qids: ['Q23413'], // castle
       osmTags: [[{ key: 'historic', value: 'castle' }]],
@@ -134,6 +145,7 @@
         fr: 'Histoire de guerre',
         de: 'Kriegsgeschichte',
         es: 'Historia bélica',
+        it: 'Storia bellica',
       },
       descriptions: {
         nl: 'Veldslagen, belegeringen en oorlogsmonumenten (bijv. WO II of het Beleg van Lochem)',
@@ -141,6 +153,7 @@
         fr: 'Batailles, sièges et monuments commémoratifs de guerre (p. ex. la Seconde Guerre mondiale ou le siège de Lochem)',
         de: 'Schlachten, Belagerungen und Kriegsdenkmäler (z. B. Zweiter Weltkrieg oder die Belagerung von Lochem)',
         es: 'Batallas, asedios y monumentos conmemorativos de guerra (p. ej. la Segunda Guerra Mundial o el asedio de Lochem)',
+        it: 'Battaglie, assedi e monumenti ai caduti (ad es. la Seconda guerra mondiale o l’assedio di Lochem)',
       },
       qids: [
         'Q178561', // battle
@@ -155,13 +168,21 @@
     },
     {
       key: 'archeologie',
-      labels: { nl: 'Archeologie', en: 'Archaeology', fr: 'Archéologie', de: 'Archäologie', es: 'Arqueología' },
+      labels: {
+        nl: 'Archeologie',
+        en: 'Archaeology',
+        fr: 'Archéologie',
+        de: 'Archäologie',
+        es: 'Arqueología',
+        it: 'Archeologia',
+      },
       descriptions: {
         nl: 'Archeologische vindplaatsen',
         en: 'Archaeological sites',
         fr: 'Sites archéologiques',
         de: 'Archäologische Fundstätten',
         es: 'Yacimientos arqueológicos',
+        it: 'Siti archeologici',
       },
       qids: ['Q839954'], // archaeological site
       osmTags: [[{ key: 'historic', value: 'archaeological_site' }]],
@@ -175,6 +196,7 @@
         fr: 'Réserves naturelles',
         de: 'Naturschutzgebiete',
         es: 'Reservas naturales',
+        it: 'Riserve naturali',
       },
       descriptions: {
         nl: 'Beschermde natuurgebieden',
@@ -182,6 +204,7 @@
         fr: 'Réserves naturelles protégées',
         de: 'Geschützte Naturschutzgebiete',
         es: 'Reservas naturales protegidas',
+        it: 'Riserve naturali protette',
       },
       qids: ['Q179049'], // nature reserve
       osmTags: [[{ key: 'leisure', value: 'nature_reserve' }]],
@@ -214,6 +237,7 @@
         fr: 'Patrimoine bâti',
         de: 'Baudenkmäler',
         es: 'Patrimonio construido',
+        it: 'Patrimonio architettonico',
       },
       descriptions: {
         nl: 'Rijksmonumenten: o.a. kerken, molens, boerderijen, kloosters, industrieel erfgoed en begraafplaatsen',
@@ -221,6 +245,7 @@
         fr: "Monuments nationaux : églises, moulins, fermes, monastères, patrimoine industriel, cimetières, etc.",
         de: 'Nationaldenkmäler: u. a. Kirchen, Mühlen, Bauernhöfe, Klöster, Industriedenkmäler und Friedhöfe',
         es: 'Monumentos nacionales: iglesias, molinos, granjas, monasterios, patrimonio industrial, cementerios, etc.',
+        it: 'Monumenti nazionali: chiese, mulini, fattorie, monasteri, patrimonio industriale, cimiteri, ecc.',
       },
       // Geen qids: deze categorie gebruikt hasProperty i.p.v. instanceOf
       // (zie wikidata-search.js#buildBoxQuery) — een rijksmonument is
@@ -247,6 +272,7 @@
         fr: 'Préhistoire et archéologie',
         de: 'Vorgeschichte & Archäologie',
         es: 'Prehistoria y arqueología',
+        it: 'Preistoria e archeologia',
       },
       descriptions: {
         nl: 'Hunebedden, grafheuvels, en vestingwerken/stadswallen',
@@ -254,6 +280,7 @@
         fr: 'Dolmens, tumulus et fortifications/remparts',
         de: 'Hünengräber, Grabhügel und Festungsanlagen/Stadtmauern',
         es: 'Dólmenes, túmulos y fortificaciones/murallas',
+        it: 'Dolmen, tumuli e fortificazioni/mura cittadine',
       },
       qids: [
         'Q839954', // [geverifieerd] archaeological site — dekt hunebedden al automatisch mee
@@ -283,6 +310,7 @@
         fr: 'Gestion des eaux et infrastructures',
         de: 'Wasserbau & Infrastruktur',
         es: 'Gestión del agua e infraestructura',
+        it: 'Gestione delle acque e infrastrutture',
       },
       descriptions: {
         nl: 'Vuurtorens, sluizen, gemalen en historische bruggen (bruggen vooral via Gebouwd erfgoed)',
@@ -290,6 +318,7 @@
         fr: 'Phares, écluses, stations de pompage et ponts historiques (ponts surtout via Patrimoine bâti)',
         de: 'Leuchttürme, Schleusen, Schöpfwerke und historische Brücken (Brücken meist über Baudenkmäler)',
         es: 'Faros, esclusas, estaciones de bombeo y puentes históricos (puentes sobre todo vía Patrimonio construido)',
+        it: 'Fari, chiuse, idrovore e ponti storici (ponti soprattutto tramite Patrimonio architettonico)',
       },
       qids: [
         'Q39715', // [geverifieerd] lighthouse — live bevestigd rond de Waddeneilanden (11 treffers, o.a. Noordertoren, Vuurtoren van Harlingen)
@@ -319,6 +348,7 @@
         fr: 'Art et monuments commémoratifs',
         de: 'Kunst & Gedenkstätten',
         es: 'Arte y monumentos conmemorativos',
+        it: 'Arte e monumenti commemorativi',
       },
       descriptions: {
         nl: 'Standbeelden en gedenktekens (niet-oorlogsgerelateerd; oorlogsmonumenten staan al bij Oorlogsgeschiedenis)',
@@ -326,6 +356,7 @@
         fr: 'Statues et monuments commémoratifs (hors guerre ; les monuments aux morts sont déjà sous Histoire de guerre)',
         de: 'Statuen und Gedenkstätten (nicht kriegsbezogen; Kriegsdenkmäler siehe bereits Kriegsgeschichte)',
         es: 'Estatuas y monumentos conmemorativos (no bélicos; los monumentos de guerra ya están en Historia bélica)',
+        it: 'Statue e monumenti commemorativi (non bellici; i monumenti ai caduti sono già in Storia bellica)',
       },
       qids: [
         'Q179700', // [geverifieerd] statue (standbeeld)
@@ -352,7 +383,7 @@
   const MAX_EXTRA_CATEGORIES = 2;
 
   const DEFAULT_UI_LANGUAGE = 'nl';
-  const SUPPORTED_UI_LANGUAGES = ['nl', 'en', 'fr', 'de', 'es'];
+  const SUPPORTED_UI_LANGUAGES = ['nl', 'en', 'fr', 'de', 'es', 'it'];
 
   /**
    * Kiest de tekst in de gevraagde taal uit een vertaaltabel, met een

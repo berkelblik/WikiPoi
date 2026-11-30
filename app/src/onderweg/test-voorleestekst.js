@@ -147,7 +147,7 @@ test('afstandAfgerond: onder 1 km op 50 m, daarboven op 0,1 km', () => {
   assert.strictEqual(afstandAfgerond(NaN), null)
 })
 
-test('afstandZin: vijf talen, decimale komma, enkelvoud', () => {
+test('afstandZin: zes talen, decimale komma, enkelvoud', () => {
   assert.deepStrictEqual(afstandZin(915, 'nl-NL'), { tekst: 'Op 900 meter:', lang: 'nl-NL' })
   assert.strictEqual(afstandZin(1234, 'nl').tekst, 'Op 1,2 kilometer:')
   assert.strictEqual(afstandZin(2010, 'nl').tekst, 'Op 2 kilometer:')
@@ -163,13 +163,18 @@ test('afstandZin: vijf talen, decimale komma, enkelvoud', () => {
   assert.strictEqual(afstandZin(915, 'es-ES').tekst, 'A 900 metros:')
   assert.strictEqual(afstandZin(1000, 'es').tekst, 'A 1 kilómetro:')
   assert.strictEqual(afstandZin(1530, 'es').tekst, 'A 1,5 kilómetros:')
-  assert.strictEqual(afstandZin(915, 'it'), null)
+  assert.strictEqual(afstandZin(915, 'it-IT').tekst, 'A 900 metri:')
+  assert.strictEqual(afstandZin(1000, 'it').tekst, 'A 1 chilometro:')
+  assert.strictEqual(afstandZin(1530, 'it').tekst, 'A 1,5 chilometri:')
+  assert.strictEqual(afstandZin(915, 'pt'), null)
 })
 
-test('klokZin: Spaans (0.23.4), 1 uur enkelvoud', () => {
+test('klokZin: Spaans (0.23.4) en Italiaans (0.23.5)', () => {
   assert.deepStrictEqual(klokZin(1, 'es-ES'), { tekst: 'A la 1.', lang: 'es-ES' })
   assert.strictEqual(klokZin(3, 'es').tekst, 'A las 3.')
   assert.strictEqual(klokZin(3, 'fr').tekst, 'À 3 heures.')
+  assert.strictEqual(klokZin(1, 'it-IT').tekst, 'A ore 1.')
+  assert.strictEqual(klokZin(3, 'pt'), null)
 })
 
 test('afstandNoemen: pas boven 300 m', () => {

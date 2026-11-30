@@ -44,8 +44,8 @@ const NL = TALEN.nl.teksten
 const vormen = (w) => (w && typeof w === 'object' ? Object.values(w) : [w])
 const plaatshouders = (w) => [...new Set(vormen(w).flatMap((v) => v.match(/\{\w+\}/g) || []))].sort()
 
-test('talen: nl, en, de, fr en es, keuzes en eigen namen', () => {
-  assert.deepStrictEqual(BEDIENINGS_TALEN, ['nl', 'en', 'de', 'fr', 'es'])
+test('talen: nl, en, de, fr, es en it, keuzes en eigen namen', () => {
+  assert.deepStrictEqual(BEDIENINGS_TALEN, ['nl', 'en', 'de', 'fr', 'es', 'it'])
   assert.deepStrictEqual(TAAL_INSTELLINGEN, ['auto', 'nl', 'en', 'de', 'fr', 'es', 'it'])
   BEDIENINGS_TALEN.forEach((c) => assert.ok(EIGEN_NAAM[c], c))
 })
@@ -138,7 +138,9 @@ test('t(): standaard Nederlands, plaatshouders, meervoud, onbekende sleutel', ()
 test('taalkeuze: automatisch uit de telefoontaal, anders Engels', () => {
   assert.strictEqual(automatischeTaal('nl-BE'), 'nl')
   assert.strictEqual(automatischeTaal('en-US'), 'en')
-  assert.strictEqual(automatischeTaal('it-IT'), 'en')
+  assert.strictEqual(automatischeTaal('it-IT'), 'it')
+  assert.strictEqual(automatischeTaal('it_CH'), 'it')
+  assert.strictEqual(automatischeTaal('pt-PT'), 'en')
   assert.strictEqual(automatischeTaal('de-AT'), 'de')
   assert.strictEqual(automatischeTaal('de_CH'), 'de')
   assert.strictEqual(automatischeTaal('fr-BE'), 'fr')
@@ -254,6 +256,37 @@ test('Spaans (0.23.4): komma, telwoorden, meervoud, tú-vorm en openingstekens',
   )
   assert.deepStrictEqual(
     zonderOpening.map(([k]) => k),
+    []
+  )
+  zetTaal('nl')
+})
+
+test('Italiaans (0.23.5): komma, telwoorden, meervoud, tu-vorm en categorieën', () => {
+  assert.strictEqual(zetTaal('it'), 'it')
+  assert.strictEqual(getal(1.5, 1), '1,5')
+  assert.strictEqual(telwoord(2), 'due')
+  assert.strictEqual(telwoord(3, true), 'Tre')
+  // I3a: alleen 1 enkelvoud; "POI" onveranderlijk (I2a).
+  assert.strictEqual(t('stap4.gevonden', { aantal: 0 }), '**0** POI trovati')
+  assert.strictEqual(t('stap4.gevonden', { aantal: 1 }), '**1** POI trovato')
+  assert.strictEqual(t('stap4.gevonden', { aantal: 3 }), '**3** POI trovati')
+  // I2a: "luogo di interesse" in gesproken tekst.
+  assert.strictEqual(
+    t('keuze.aankondiging', { telwoord: 'due', namen: 'A e B' }),
+    'Ecco due luoghi di interesse: A e B.'
+  )
+  assert.strictEqual(stemTaal(), 'it-IT')
+  const I = Object.entries(TALEN.it.teksten)
+  // I1a: geen Lei-vorm.
+  const lei = I.filter(([, w]) => vormen(w).some((v) => /(?<!\p{L})(Lei|Suo|Sua|Suoi|Sue)(?!\p{L})/u.test(v)))
+  assert.deepStrictEqual(
+    lei.map(([k]) => k),
+    []
+  )
+  // Typografische apostrof, geen rechte.
+  const recht = I.filter(([, w]) => vormen(w).some((v) => v.includes("'")))
+  assert.deepStrictEqual(
+    recht.map(([k]) => k),
     []
   )
   zetTaal('nl')

@@ -4,7 +4,7 @@
  * Vertaling van de bediening (0.23.0, onderwerp 6, keuzes A1–F1).
  *
  * - Per taal een bestand in talen/ (nl.js, en.js, de.js sinds 0.23.2, fr.js sinds 0.23.3,
- *   es.js sinds 0.23.4; later it.js) met
+ *   es.js sinds 0.23.4, it.js sinds 0.23.5) met
  *   platte sleutels ('stap1.titel') en een meervoudsregel.
  * - t('sleutel', { aantal, naam, … }): de tekst in de bedieningstaal, met
  *   {naam} vervangen door de waarde. Een tekst kan een meervoud hebben:
@@ -29,8 +29,9 @@ import en from './talen/en.js'
 import de from './talen/de.js'
 import fr from './talen/fr.js'
 import es from './talen/es.js'
+import it from './talen/it.js'
 
-export const TALEN = { nl, en, de, fr, es }
+export const TALEN = { nl, en, de, fr, es, it }
 
 /** Talen waarin de bediening er is, in volgorde van de keuzelijst. */
 export const BEDIENINGS_TALEN = ['nl', 'en', 'de', 'fr', 'es', 'it'].filter((c) => TALEN[c])
@@ -159,7 +160,7 @@ export function heeft(sleutel) {
 
 /**
  * Getal met de decimaalteken van de bedieningstaal: getal(1.5, 1) →
- * '1,5' (nl, de, fr, es) of '1.5' (en). Zonder decimalen: zoals het is (2 → '2',
+ * '1,5' (nl, de, fr, es, it) of '1.5' (en). Zonder decimalen: zoals het is (2 → '2',
  * 0.5 → '0,5').
  */
 export function getal(waarde, decimalen) {
