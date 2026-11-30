@@ -108,6 +108,7 @@ const KLOK_ZINNEN = {
   de: (uur) => `Auf ${uur} Uhr.`,
   en: (uur) => `At ${uur} o'clock.`,
   fr: (uur) => (uur === 1 ? 'À 1 heure.' : `À ${uur} heures.`),
+  es: (uur) => (uur === 1 ? 'A la 1.' : `A las ${uur}.`),
 }
 
 /**
@@ -161,6 +162,10 @@ const AFSTAND_ZINNEN = {
     eenheid === 'm'
       ? `À ${waarde} mètres :`
       : `À ${getal(waarde, true)} ${waarde < 2 ? 'kilomètre' : 'kilomètres'} :`,
+  es: ({ eenheid, waarde }) =>
+    eenheid === 'm'
+      ? `A ${waarde} metros:`
+      : `A ${getal(waarde, true)} ${waarde === 1 ? 'kilómetro' : 'kilómetros'}:`,
 }
 
 /**

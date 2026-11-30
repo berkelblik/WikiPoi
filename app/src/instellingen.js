@@ -18,7 +18,7 @@
  *   keuzeS         Afteltijd keuzevenster (B5): 5/10/15/20 s
  *   updateAuto     Automatisch op updates controleren (D3)
  *   taal           Taal van de bediening (0.23.0, onderwerp 6, B1): 'auto'
- *                  (telefoon) of 'nl'/'en'/'de'/'fr'
+ *                  (telefoon) of 'nl'/'en'/'de'/'fr'/'es'/'it'
  */
 import { EIGEN_MAX_METERS } from './zoekbron.js'
 import { TAAL_INSTELLINGEN, getal } from './vertaal.js'

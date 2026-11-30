@@ -3,7 +3,8 @@
  *
  * Vertaling van de bediening (0.23.0, onderwerp 6, keuzes A1–F1).
  *
- * - Per taal een bestand in talen/ (nl.js, en.js, de.js sinds 0.23.2, fr.js sinds 0.23.3) met
+ * - Per taal een bestand in talen/ (nl.js, en.js, de.js sinds 0.23.2, fr.js sinds 0.23.3,
+ *   es.js sinds 0.23.4; later it.js) met
  *   platte sleutels ('stap1.titel') en een meervoudsregel.
  * - t('sleutel', { aantal, naam, … }): de tekst in de bedieningstaal, met
  *   {naam} vervangen door de waarde. Een tekst kan een meervoud hebben:
@@ -27,20 +28,28 @@ import nl from './talen/nl.js'
 import en from './talen/en.js'
 import de from './talen/de.js'
 import fr from './talen/fr.js'
+import es from './talen/es.js'
 
-export const TALEN = { nl, en, de, fr }
+export const TALEN = { nl, en, de, fr, es }
 
 /** Talen waarin de bediening er is, in volgorde van de keuzelijst. */
-export const BEDIENINGS_TALEN = ['nl', 'en', 'de', 'fr'].filter((c) => TALEN[c])
+export const BEDIENINGS_TALEN = ['nl', 'en', 'de', 'fr', 'es', 'it'].filter((c) => TALEN[c])
 
 /** Mogelijke waarden van de instelling 'taal' (ook talen die nog komen). */
-export const TAAL_INSTELLINGEN = ['auto', 'nl', 'en', 'de', 'fr']
+export const TAAL_INSTELLINGEN = ['auto', 'nl', 'en', 'de', 'fr', 'es', 'it']
 
 /** Naam van elke taal in die taal zelf (keuzeknoppen Instellingen). */
-export const EIGEN_NAAM = { nl: 'Nederlands', en: 'English', de: 'Deutsch', fr: 'Français' }
+export const EIGEN_NAAM = {
+  nl: 'Nederlands',
+  en: 'English',
+  de: 'Deutsch',
+  fr: 'Français',
+  es: 'Español',
+  it: 'Italiano',
+}
 
 // Stem per bedieningstaal als de telefoon een andere taal heeft.
-const STEM = { nl: 'nl-NL', en: 'en-GB', de: 'de-DE', fr: 'fr-FR' }
+const STEM = { nl: 'nl-NL', en: 'en-GB', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT' }
 
 const TERUGVAL = 'en'
 const BRON = 'nl'
@@ -150,7 +159,7 @@ export function heeft(sleutel) {
 
 /**
  * Getal met de decimaalteken van de bedieningstaal: getal(1.5, 1) →
- * '1,5' (nl, de, fr) of '1.5' (en). Zonder decimalen: zoals het is (2 → '2',
+ * '1,5' (nl, de, fr, es) of '1.5' (en). Zonder decimalen: zoals het is (2 → '2',
  * 0.5 → '0,5').
  */
 export function getal(waarde, decimalen) {

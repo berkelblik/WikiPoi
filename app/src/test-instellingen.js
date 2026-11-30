@@ -74,9 +74,9 @@ test('ongeldige waarden vallen per veld terug op de standaard', () => {
   assert.strictEqual(normaliseer({ corridorM: 500 }).corridorM, 500)
 })
 
-test('taal: auto, nl, en, de, fr; iets anders → auto', () => {
-  for (const taal of ['auto', 'nl', 'en', 'de', 'fr']) assert.strictEqual(normaliseer({ taal }).taal, taal)
-  for (const taal of ['es', 'NL', '', null, 3]) assert.strictEqual(normaliseer({ taal }).taal, 'auto')
+test('taal: auto, nl, en, de, fr, es, it; iets anders → auto', () => {
+  for (const taal of ['auto', 'nl', 'en', 'de', 'fr', 'es', 'it']) assert.strictEqual(normaliseer({ taal }).taal, taal)
+  for (const taal of ['pt', 'NL', '', null, 3]) assert.strictEqual(normaliseer({ taal }).taal, 'auto')
 })
 
 test('kapotte JSON of opslag zonder toegang → standaard', () => {

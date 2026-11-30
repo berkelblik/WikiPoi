@@ -25,7 +25,7 @@ const {
   toelichtingVan,
   voorleesDelen,
 } = await import('./voorleestekst.js')
-const { afstandAfgerond, afstandZin } = await import('../taal.js')
+const { afstandAfgerond, afstandZin, klokZin } = await import('../taal.js')
 
 let geslaagd = 0
 function test(naam, fn) {
@@ -147,7 +147,7 @@ test('afstandAfgerond: onder 1 km op 50 m, daarboven op 0,1 km', () => {
   assert.strictEqual(afstandAfgerond(NaN), null)
 })
 
-test('afstandZin: vier talen, decimale komma, enkelvoud', () => {
+test('afstandZin: vijf talen, decimale komma, enkelvoud', () => {
   assert.deepStrictEqual(afstandZin(915, 'nl-NL'), { tekst: 'Op 900 meter:', lang: 'nl-NL' })
   assert.strictEqual(afstandZin(1234, 'nl').tekst, 'Op 1,2 kilometer:')
   assert.strictEqual(afstandZin(2010, 'nl').tekst, 'Op 2 kilometer:')
@@ -160,7 +160,16 @@ test('afstandZin: vier talen, decimale komma, enkelvoud', () => {
   assert.strictEqual(afstandZin(915, 'fr').tekst, 'À 900 mètres :')
   assert.strictEqual(afstandZin(1234, 'fr').tekst, 'À 1,2 kilomètre :')
   assert.strictEqual(afstandZin(2500, 'fr').tekst, 'À 2,5 kilomètres :')
+  assert.strictEqual(afstandZin(915, 'es-ES').tekst, 'A 900 metros:')
+  assert.strictEqual(afstandZin(1000, 'es').tekst, 'A 1 kilómetro:')
+  assert.strictEqual(afstandZin(1530, 'es').tekst, 'A 1,5 kilómetros:')
   assert.strictEqual(afstandZin(915, 'it'), null)
+})
+
+test('klokZin: Spaans (0.23.4), 1 uur enkelvoud', () => {
+  assert.deepStrictEqual(klokZin(1, 'es-ES'), { tekst: 'A la 1.', lang: 'es-ES' })
+  assert.strictEqual(klokZin(3, 'es').tekst, 'A las 3.')
+  assert.strictEqual(klokZin(3, 'fr').tekst, 'À 3 heures.')
 })
 
 test('afstandNoemen: pas boven 300 m', () => {

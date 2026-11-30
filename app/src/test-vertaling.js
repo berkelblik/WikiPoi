@@ -44,9 +44,9 @@ const NL = TALEN.nl.teksten
 const vormen = (w) => (w && typeof w === 'object' ? Object.values(w) : [w])
 const plaatshouders = (w) => [...new Set(vormen(w).flatMap((v) => v.match(/\{\w+\}/g) || []))].sort()
 
-test('talen: nl, en, de en fr, keuzes en eigen namen', () => {
-  assert.deepStrictEqual(BEDIENINGS_TALEN, ['nl', 'en', 'de', 'fr'])
-  assert.deepStrictEqual(TAAL_INSTELLINGEN, ['auto', 'nl', 'en', 'de', 'fr'])
+test('talen: nl, en, de, fr en es, keuzes en eigen namen', () => {
+  assert.deepStrictEqual(BEDIENINGS_TALEN, ['nl', 'en', 'de', 'fr', 'es'])
+  assert.deepStrictEqual(TAAL_INSTELLINGEN, ['auto', 'nl', 'en', 'de', 'fr', 'es', 'it'])
   BEDIENINGS_TALEN.forEach((c) => assert.ok(EIGEN_NAAM[c], c))
 })
 
@@ -143,11 +143,13 @@ test('taalkeuze: automatisch uit de telefoontaal, anders Engels', () => {
   assert.strictEqual(automatischeTaal('de_CH'), 'de')
   assert.strictEqual(automatischeTaal('fr-BE'), 'fr')
   assert.strictEqual(automatischeTaal('fr_CH'), 'fr')
+  assert.strictEqual(automatischeTaal('es-MX'), 'es')
+  assert.strictEqual(automatischeTaal('es_ES'), 'es')
   assert.strictEqual(automatischeTaal(''), 'en')
   assert.strictEqual(taalVoorKeuze('nl', 'en-US'), 'nl')
   assert.strictEqual(taalVoorKeuze('auto', 'nl-NL'), 'nl')
   assert.strictEqual(taalVoorKeuze('onzin', 'nl-NL'), 'nl')
-  for (const k of ['de', 'fr']) assert.strictEqual(taalVoorKeuze(k, 'nl-NL'), TALEN[k] ? k : 'en')
+  for (const k of ['de', 'fr', 'es', 'it']) assert.strictEqual(taalVoorKeuze(k, 'nl-NL'), TALEN[k] ? k : 'en')
 })
 
 test('getal en telwoord volgen de bedieningstaal; zetTaal', () => {
@@ -221,6 +223,39 @@ test('Frans (0.23.3): komma, telwoorden, meervoud 0/1, vous-vorm en vaste spatie
   )
   // Wel een vaste spatie vóór ; ! ? (dubbele punt: zie aankondiging).
   assert.ok(t('onderweg.track.weggooienVraag').endsWith(`trace${NBSP}?`))
+  zetTaal('nl')
+})
+
+test('Spaans (0.23.4): komma, telwoorden, meervoud, tú-vorm en openingstekens', () => {
+  assert.strictEqual(zetTaal('es'), 'es')
+  assert.strictEqual(getal(1.5, 1), '1,5')
+  assert.strictEqual(telwoord(2), 'dos')
+  assert.strictEqual(telwoord(3, true), 'Tres')
+  // S3a: alleen 1 enkelvoud; "POI" onveranderlijk (S2a).
+  assert.strictEqual(t('stap4.gevonden', { aantal: 0 }), '**0** POI encontrados')
+  assert.strictEqual(t('stap4.gevonden', { aantal: 1 }), '**1** POI encontrado')
+  assert.strictEqual(t('stap4.gevonden', { aantal: 3 }), '**3** POI encontrados')
+  // S2a: "lugar de interés" in gesproken tekst.
+  assert.strictEqual(
+    t('keuze.aankondiging', { telwoord: 'dos', namen: 'A y B' }),
+    'Aquí hay dos lugares de interés: A y B.'
+  )
+  assert.strictEqual(stemTaal(), 'es-ES')
+  const E = Object.entries(TALEN.es.teksten)
+  // S1a: geen usted-vorm.
+  const usted = E.filter(([, w]) => vormen(w).some((v) => /(?<!\p{L})(usted|ustedes)(?!\p{L})/iu.test(v)))
+  assert.deepStrictEqual(
+    usted.map(([k]) => k),
+    []
+  )
+  // Elke vraag of uitroep begint met ¿ of ¡.
+  const zonderOpening = E.filter(([, w]) =>
+    vormen(w).some((v) => (v.includes('?') && !v.includes('¿')) || (v.includes('!') && !v.includes('¡')))
+  )
+  assert.deepStrictEqual(
+    zonderOpening.map(([k]) => k),
+    []
+  )
   zetTaal('nl')
 })
 
