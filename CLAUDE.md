@@ -127,11 +127,14 @@ APK uit de repo verwijderd (na 0.23.3).
 Open / eerstvolgend:
 1. **Testrit 0.23.1** nog te rijden (Cammock/Twentekanaal met "ook bij de route melden"); daarna
    beslissen over **W1/E1** (kleine POI binnen een grote cirkel belandt vaak in "Later beluisteren").
-2. Planning daarna: foutafhandeling + `Api-User-Agent` + Esri-voorwaarden (0.24.0), eigen icoon en
-   splash (0.25.0), handleiding + privacyverklaring + installatie-instructie (0.26.0), eerste
+2. **Taalrollen 0.24.x** (afgesproken ontwerp, zie `OVERDRACHT.md`): aankondiging in de telefoontaal,
+   bron = land van de POI, voordracht in Voorleestaal 1/2; DeepL-vertaling met sleutel (0.24.3);
+   ElevenLabs later (0.24.4, eerst kostenvoorstel).
+   Daarna: foutafhandeling + `Api-User-Agent` + Esri-voorwaarden (0.25.0), eigen icoon en
+   splash (0.26.0), handleiding + privacyverklaring + installatie-instructie (0.27.0), eerste
    GitHub Release **0.30.0-beta** (vooraf `TEST_SIMULATIE`/`TEST_ACHTERGROND` herzien, README,
    derde offline kopie van de `.jks`).
-3. Na de bèta: DeepL voor de inhoud, straal per POI/ElevenLabs/meldingen met knoppen, README + CI
+3. Na de bèta: straal per POI/meldingen met knoppen, README + CI
    (GitHub Actions met de netwerkloze tests), vóór 1.0.0 `TEST_SIMULATIE = false`.
 4. Geparkeerd: Android Auto (vereist Google Play), native FLP-plugin, offline rijden (O1/O2/O5).
 
