@@ -1,0 +1,139 @@
+# CLAUDE.md — WikiPoi
+
+Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
+Stand: 30 november 2026, versie **0.23.2** (bediening nl/en/de).
+
+## Wat is WikiPoi
+
+- Android-app (React + Vite + Capacitor) die bezienswaardigheden (POI's) langs een GPX-fiets-/wandelroute
+  vindt via Wikidata/Wikipedia (OpenStreetMap optioneel), **eigen POI's uit een CSV** opneemt (met mp3,
+  offline bewaard) en ze onderweg voorleest (stap 8 "Onderweg", eco-scherm, keuzevenster, track/GPX).
+  Export naar EuroPoi-CSV blijft als neventaak bestaan.
+- Spin-off van **EuroPoi** (`berkelblik/EuroPoi`); einddoel: zelfstandige app.
+- Eigenaar: Peter Drukker (GitHub `berkelblik`). Licentie **GPL-3.0-only**; uitzondering
+  `app/src/onderweg/fietsbel.mp3` (Pixabay Content License).
+- Distributie: **APK via GitHub Releases** (geen Google Play). **Nooit APK's in de repo.**
+  Eerste Release (bèta) pas na handleiding, privacyverklaring en installatie-instructie.
+- applicationId `nl.berkelblik.wikipoi`. Testtoestellen: Poco M7 Pro (Android 16), Motorola G56 (Android 15).
+
+## Werkwijze (vaste afspraken)
+
+1. **Nederlands** in alle communicatie met Peter. Commentaar in de code: Nederlands.
+2. **Eerst een voorstel met genummerde keuzes** (tabel: code, wijziging, advies), pas na akkoord bouwen.
+   Peter antwoordt vaak met "akkoord" of met de codes (bijv. "G1a, G2a").
+3. Kleine, afgeronde stappen; per stap een eigen versie (patch of minor).
+4. Na het bouwen: alle tests, `oxlint`, build, APK en controles (zie onder); daarna pas vastleggen.
+5. **Vastleggen en pushen alleen na akkoord van Peter.** Twee commits per versie:
+   `"<omschrijving> (x.y.z)"` met `app/src` (en evt. andere gewijzigde bestanden), daarna
+   `"Versie x.y.z"` met `app/package.json` en `app/package-lock.json`.
+6. Proefritten op de telefoon doet Peter. Vraag na een rit om: het GPX-bestand, de regels
+   "Track laatste rit …" en "Filter laatste rit …", en het logboek ("Logboek delen").
+7. Controleer eerst welke versie op de telefoon staat voordat je een test beoordeelt.
+8. Peter is geen ontwikkelaar: leg kort en concreet uit, zonder jargon waar het kan.
+
+## Geheimen — strikt
+
+- Release-sleutel: `~/wikipoi-release.jks` (PKCS12, alias `wikipoi`), gegevens in
+  `app/android/keystore.properties` (chmod 600). Beide staan in `.gitignore`.
+- **Nooit** de inhoud van `keystore.properties` tonen, loggen, kopiëren of vastleggen. Nooit om het
+  wachtwoord vragen in de chat. Opnieuw aanmaken: Peter voert zelf uit (met `read -rs`):
+  `cd app/android && IFS= read -rs -p "Wachtwoord: " PW && echo && keytool -list -keystore ~/wikipoi-release.jks -storepass "$PW" 2>&1 | grep -c PrivateKeyEntry && printf 'storeFile=/home/codespace/wikipoi-release.jks\nstorePassword=%s\nkeyAlias=wikipoi\nkeyPassword=%s\n' "$PW" "$PW" > keystore.properties && unset PW && chmod 600 keystore.properties`
+- Controle sleutel: md5 `.jks` = `bf45e7909fdb0f6f411f28ac01a29bd6`; APK-handtekening SHA-256 =
+  `1376d56dbed3c03480574a753e1ba1561f52ae239af5650d77f856a60c55e3ff`.
+- `git add -A` of `git add .` **niet** gebruiken; altijd gericht toevoegen.
+
+## Omgeving (Codespace)
+
+- Na elke (her)start van de Codespace: `source ~/setup-android-env.sh` (Java 21 + Android-SDK in
+  `~/android-sdk`). Standaard staat Java 25 aan; Gradle 8.14.3 heeft **Java 21** nodig.
+- Een Codespace wordt na **30 dagen** zonder gebruik verwijderd. Dan opnieuw inrichten: Java 21
+  (`~/java/21.*`), cmdline-tools in `~/android-sdk/cmdline-tools/latest`, `sdkmanager "platform-tools"
+  "platforms;android-36" "build-tools;36.0.0"`, `npm ci` in `app/`, sleutel terugzetten (Peter).
+- Wikidata/Overpass blokkeren soms het gedeelde Codespace-IP (403/406): eerst daaraan denken.
+
+## Structuur
+
+- `src/` — gedeelde pure modules (CommonJS/UMD, ook in Node te testen): `wikidata-search.js`,
+  `osm-fallback.js`, `wikipedia-summary.js`, `artikel-via-ligging.js`, `poi-categories.js`,
+  `route-buffer.js`, `europoi-csv.js`, `commons-foto.js`, `gemeente-terugval.js`, … UMD-patroon:
+  `module.exports` en `window.X` in **twee losse `if`-blokken**, nooit `if/else if` (Vite-bug).
+- `app/` — de app. `app/src/App.jsx` (stappen 1–7), `app/src/onderweg/` (stap 8: `useOnderweg.js`,
+  `trigger.js`, `poiKeuze.js`, `track.js`, `positieFilter.js`, `positieBron.js`, `voorleestekst.js`,
+  `EcoScherm.jsx`, `KeuzeVenster.jsx`, `logboek.js`, `simulatie.js`, `mp3bron.js`, `audioOpslag.js`),
+  `app/src/over/` (Welkom, Over WikiPoi, Instellingen, updatecontrole), `app/src/components/RouteMap.jsx`.
+- **Vertaling**: `app/src/vertaal.js` + `app/src/talen/{nl,en,de}.js`. Elke zichtbare tekst via `t('sleutel')`;
+  nieuwe sleutels in **alle** talen (test-vertaling.js controleert sleutels en `{plaatshouders}`).
+  Logboek altijd Nederlands; CSV-importfouten (gedeeld met EuroPoi) Nederlands.
+  Duits: *du*-vorm; "POI" in de bediening, "Sehenswürdigkeit" in gesproken tekst.
+- Pure logica in losse modules zodat ze in Node te testen zijn; `useOnderweg.js` is niet in Node te
+  importeren (fietsbel.mp3). In de hook: callbacks die elkaar aanroepen via refs.
+
+## Codestijl
+
+- Enkele aanhalingstekens, geen puntkomma's, regelbreedte 110. Prettier alleen zo:
+  `npx prettier --single-quote --no-semi --print-width 110 --trailing-comma es5 --write <bestand>`.
+  **`App.jsx` nooit door prettier.** Gewone `npx prettier --write` niet gebruiken.
+- `npx oxlint src` (in `app/`): de bestaande waarschuwingen (o.a. RouteMap.jsx refs) mogen blijven;
+  geen nieuwe fouten.
+
+## Tests (netwerkloos)
+
+Alles in één keer, vanuit de hoofdmap:
+
+```
+cd src && for t in test-*.js; do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ../app && for t in $(find src -name 'test-*.js' | sort); do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ..
+```
+
+Verwacht: 26 regels, alle "geslaagd" (11 in `src/`, 15 in `app/src/`). `| tail -1` verbergt de foutcode:
+bij twijfel de volledige uitvoer van die test bekijken. Nieuwe pure logica krijgt een `test-*.js`.
+
+## Bouwen en controleren (release-APK)
+
+Vanuit de hoofdmap, versie x.y.z (versionCode = major·10000 + minor·100 + patch, bijv. 0.23.2 → 2302):
+
+```
+cd app && npm version x.y.z --no-git-tag-version && npm run build && npx cap sync android && cd android && source ~/setup-android-env.sh && ./gradlew assembleRelease -q && BT=$(ls -d $ANDROID_HOME/build-tools/*/ | tail -1) && APK=app/build/outputs/apk/release/WikiPoi-x.y.z-release.apk && ls -lh $APK && ${BT}aapt2 dump badging $APK | head -1 && ${BT}apksigner verify --print-certs $APK | grep SHA-256 && cd ../..
+```
+
+Controleer versionCode/versionName en de SHA-256 hierboven. De APK blijft in `app/android/app/build/`
+(genegeerd); Peter zet hem zelf op de telefoon.
+
+## Klikproeven in de browser (optioneel)
+
+`npm run build`, `dist` serveren met `python3 -m http.server <poort>` (per proef een nieuwe poort) en
+Playwright/Chromium headless (eerst installeren). GPX op `input[type=file]` nr. 0, CSV nr. 1;
+"Alleen eigen POI's" via label; stap 8 = `locator('section').last`. GPS nabootsen met
+`permissions=['geolocation']` + `set_geolocation`; voorlezen nabootsen met een nep-`speechSynthesis`
+via `add_init_script`. Taal testen met `locale='de-DE'` e.d. Controleer op afgekapte tekst en op
+`scrollWidth` > schermbreedte.
+
+## Stand en planning
+
+Gedaan t/m 0.23.2: trigger bij POI én routepunt, grote cirkel om zelf gekozen POI's (0.23.1),
+pluscode als locatie, samenvattingen ophalen bij start (0.20.0), welkom + Over (0.21.0),
+instellingen + updatecontrole (0.22.x), vertaling nl/en (0.23.0) en de (0.23.2).
+
+Open / eerstvolgend:
+1. **Frans (0.23.3)** — `talen/fr.js`, zelfde aanpak als Duits (vouvoiement of tutoiement: voorstel doen).
+2. **Testrit 0.23.1** nog te rijden (Cammock/Twentekanaal met "ook bij de route melden"); daarna
+   beslissen over **W1/E1** (kleine POI binnen een grote cirkel belandt vaak in "Later beluisteren").
+3. **APK in de repo** (`WikiPoi-0.23.1-release.apk`, commit `61549b8`): voorstel om te verwijderen;
+   nog akkoord van Peter nodig.
+4. Planning daarna: foutafhandeling + `Api-User-Agent` + Esri-voorwaarden (0.24.0), eigen icoon en
+   splash (0.25.0), handleiding + privacyverklaring + installatie-instructie (0.26.0), eerste
+   GitHub Release **0.30.0-beta** (vooraf `TEST_SIMULATIE`/`TEST_ACHTERGROND` herzien, README,
+   derde offline kopie van de `.jks`).
+5. Na de bèta: DeepL voor de inhoud, straal per POI/ElevenLabs/meldingen met knoppen, README + CI
+   (GitHub Actions met de netwerkloze tests), vóór 1.0.0 `TEST_SIMULATIE = false`.
+6. Geparkeerd: Android Auto (vereist Google Play), native FLP-plugin, offline rijden (O1/O2/O5).
+
+## Bewust niet veranderen
+
+UTF-8-BOM en CRLF in EuroPoi-CSV; `radius` 0 in export; npm-kwetsbaarheden; geen
+`ACCESS_BACKGROUND_LOCATION`; geen `@capacitor/preferences`; geen APK's in de repo.
+
+## Seintjes voor EuroPoi
+
+Wijzigingen die ook voor EuroPoi nuttig zijn (keuzevenster, Later beluisteren, track-segmenten,
+positiefilter met terugval, CSV-foutmeldingen nog Nederlands) niet in EuroPoi zelf doorvoeren, maar
+aan Peter melden.
