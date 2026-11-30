@@ -18,9 +18,9 @@
  * - Zolang zetTaal() niet is aangeroepen (bijv. in de tests in Node) is de
  *   bediening Nederlands en volgt het voorlezen de telefoon, zoals vóór 0.23.0.
  *
- * Gesproken aankondigingen (E1): stemTaal() is de stem van de bedieningstaal
- * ('nl-NL', 'en-GB', …); spreekTaal() is bij 'auto' de taal van de telefoon
- * (ongewijzigd), anders stemTaal().
+ * Gesproken aankondigingen: sinds 0.24.2 (T1a) in de taal van de telefoon,
+ * zie aankondigtaal.js; stemTaal() (stem van de bedieningstaal, 'nl-NL',
+ * 'en-GB', …) is daar de terugval.
  *
  * Puur (geen React), zodat het in Node te testen is (test-vertaling.js).
  */
@@ -175,7 +175,12 @@ export function getal(waarde, decimalen) {
  * eerste letter als hoofdletter ('Twee').
  */
 export function telwoord(n, hoofdletter = false) {
-  const lijst = (TALEN[actief] && TALEN[actief].telwoorden) || TALEN[BRON].telwoorden
-  const w = Number.isInteger(n) && n >= 0 && n < lijst.length ? lijst[n] : String(n)
+  const w = telwoordIn(actief, n)
   return hoofdletter ? w.charAt(0).toUpperCase() + w.slice(1) : w
+}
+
+/** Getal als woord in een bepaalde taal (aankondigingen, 0.24.2): telwoordIn('de', 2) → 'zwei'. */
+export function telwoordIn(taal, n) {
+  const lijst = (TALEN[taal] && TALEN[taal].telwoorden) || TALEN[BRON].telwoorden
+  return Number.isInteger(n) && n >= 0 && n < lijst.length ? lijst[n] : String(n)
 }

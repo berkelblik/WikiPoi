@@ -421,6 +421,12 @@ export default {
     'inst.voorlees2': '2.ª opción',
     'inst.voorleesBediening': 'Como la aplicación ({taal})',
     'inst.voorleesGeen': 'Ninguno',
+    'inst.aankondiging':
+      'Avisos en ruta (dirección, distancia, «Aquí hay dos…»): {taal}, el idioma del teléfono.',
+    'inst.aankondigingGeenStem':
+      'Avisos en ruta: {taal}. El teléfono no tiene voz para este idioma ({telefoon}).',
+    'inst.aankondigingNietInLijst':
+      'Avisos en ruta: {taal}. No hay avisos en el idioma del teléfono ({telefoon}).',
     'inst.grens': 'Límite para POI propios',
     'inst.grensUitleg':
       'Los POI propios participan hasta esta distancia de la ruta (con «anunciar siempre»). Fuera del ' +
@@ -528,5 +534,9 @@ export default {
     'taal.ru': 'ruso',
     'taal.uk': 'ucraniano',
     'taal.tr': 'turco',
+    'taal.ar': 'árabe',
+    'taal.ur': 'urdu',
+    'taal.hi': 'hindi',
+    'taal.zh': 'chino',
   },
 }

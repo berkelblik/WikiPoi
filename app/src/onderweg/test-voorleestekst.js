@@ -166,7 +166,8 @@ test('afstandZin: zes talen, decimale komma, enkelvoud', () => {
   assert.strictEqual(afstandZin(915, 'it-IT').tekst, 'A 900 metri:')
   assert.strictEqual(afstandZin(1000, 'it').tekst, 'A 1 chilometro:')
   assert.strictEqual(afstandZin(1530, 'it').tekst, 'A 1,5 chilometri:')
-  assert.strictEqual(afstandZin(915, 'pt'), null)
+  assert.strictEqual(afstandZin(915, 'pt').tekst, 'A 900 metros:') // 0.24.2: aankondigtaal.js
+  assert.strictEqual(afstandZin(915, 'ja'), null)
 })
 
 test('klokZin: Spaans (0.23.4) en Italiaans (0.23.5)', () => {
@@ -174,7 +175,8 @@ test('klokZin: Spaans (0.23.4) en Italiaans (0.23.5)', () => {
   assert.strictEqual(klokZin(3, 'es').tekst, 'A las 3.')
   assert.strictEqual(klokZin(3, 'fr').tekst, 'À 3 heures.')
   assert.strictEqual(klokZin(1, 'it-IT').tekst, 'A ore 1.')
-  assert.strictEqual(klokZin(3, 'pt'), null)
+  assert.strictEqual(klokZin(3, 'pt').tekst, 'Às 3 horas.') // 0.24.2, K1a
+  assert.strictEqual(klokZin(3, 'ru'), null)
 })
 
 test('afstandNoemen: pas boven 300 m', () => {

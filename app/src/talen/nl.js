@@ -387,6 +387,12 @@ export default {
     'inst.voorlees2': '2e keus',
     'inst.voorleesBediening': 'Zoals de bediening ({taal})',
     'inst.voorleesGeen': 'Geen',
+    'inst.aankondiging':
+      'Aankondigingen onderweg (richting, afstand, "Hier twee …"): {taal}, de taal van de telefoon.',
+    'inst.aankondigingGeenStem':
+      'Aankondigingen onderweg: {taal}. De telefoon heeft geen stem voor {telefoon}.',
+    'inst.aankondigingNietInLijst':
+      'Aankondigingen onderweg: {taal}. In de taal van de telefoon ({telefoon}) zijn er geen aankondigingen.',
     'inst.grens': "Grens eigen POI's",
     'inst.grensUitleg':
       'Eigen POI\'s doen mee tot deze afstand van de route (bij "altijd melden"). Buiten de corridor worden ' +
@@ -493,5 +499,9 @@ export default {
     'taal.ru': 'Russisch',
     'taal.uk': 'Oekraïens',
     'taal.tr': 'Turks',
+    'taal.ar': 'Arabisch',
+    'taal.ur': 'Urdu',
+    'taal.hi': 'Hindi',
+    'taal.zh': 'Chinees',
   },
 }

@@ -410,6 +410,11 @@ export default {
     'inst.voorlees2': '2. Wahl',
     'inst.voorleesBediening': 'Wie die Bedienung ({taal})',
     'inst.voorleesGeen': 'Keine',
+    'inst.aankondiging':
+      'Ansagen unterwegs (Richtung, Entfernung, „Hier sind zwei …“): {taal}, die Sprache des Telefons.',
+    'inst.aankondigingGeenStem': 'Ansagen unterwegs: {taal}. Das Telefon hat keine Stimme für {telefoon}.',
+    'inst.aankondigingNietInLijst':
+      'Ansagen unterwegs: {taal}. In der Sprache des Telefons ({telefoon}) gibt es keine Ansagen.',
     'inst.grens': 'Grenze für eigene POIs',
     'inst.grensUitleg':
       'Eigene POIs sind bis zu dieser Entfernung von der Route dabei (mit „immer ansagen“). Außerhalb des ' +
@@ -514,5 +519,9 @@ export default {
     'taal.ru': 'Russisch',
     'taal.uk': 'Ukrainisch',
     'taal.tr': 'Türkisch',
+    'taal.ar': 'Arabisch',
+    'taal.ur': 'Urdu',
+    'taal.hi': 'Hindi',
+    'taal.zh': 'Chinesisch',
   },
 }

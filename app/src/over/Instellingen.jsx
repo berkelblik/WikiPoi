@@ -8,7 +8,10 @@
  * 0.23.0: taal van de bediening (onderwerp 6, B1) bovenaan.
  * 0.24.0: voorleestaal 1e en 2e keus (T2, V2a) daaronder, als keuzelijsten
  * (ruim 30 talen, V1b; taalvolgorde.js).
+ * 0.24.2: één regel ter info over de taal van de aankondigingen onderweg
+ * (T1a, I1): de telefoontaal, of de bediening als terugval (stemmen.js).
  */
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   CORRIDOR_MAX_METERS,
@@ -21,7 +24,29 @@ import {
 } from '../instellingen.js'
 import { t, BEDIENINGS_TALEN, EIGEN_NAAM, bedieningsTaal } from '../vertaal.js'
 import { VOORLEES_BEDIENING, VOORLEES_GEEN, taalNaam, voorleesOpties } from '../taalvolgorde.js'
+import { bepaalAankondigTaal } from '../stemmen.js'
 import './Over.css'
+
+// Naam van een taal; zonder naam in talen/*.js (bijv. 'ja') die van de browser.
+function naamVanTaal(code) {
+  const naam = taalNaam(code)
+  if (naam !== code) return naam
+  try {
+    return new Intl.DisplayNames([bedieningsTaal()], { type: 'language' }).of(code) || code
+  } catch {
+    return code
+  }
+}
+
+// Regel over de taal van de aankondigingen (I1), of '' zolang onbekend.
+function aankondigRegel(k) {
+  if (!k) return ''
+  const taal = taalNaam(k.taal)
+  if (k.reden === 'telefoon') return t('inst.aankondiging', { taal })
+  const telefoon = naamVanTaal(k.telefoon)
+  if (k.reden === 'geenStem') return t('inst.aankondigingGeenStem', { taal, telefoon })
+  return t('inst.aankondigingNietInLijst', { taal, telefoon })
+}
 
 // "20-10 14:05"
 function momentTekst(ms) {
@@ -78,6 +103,19 @@ function Taallijst({ id, label, eerste, waarde, onKies }) {
 
 function Instellingen({ instellingen, versie, update, onWijzig, onStandaard, onControleer, onSluiten }) {
   const i = instellingen
+  // Taal van de aankondigingen (I1); hangt via de terugval af van de bediening.
+  const [aankondig, setAankondig] = useState(null)
+  useEffect(() => {
+    let actief = true
+    bepaalAankondigTaal({ zet: false })
+      .then((k) => {
+        if (actief) setAankondig(k)
+      })
+      .catch(() => {})
+    return () => {
+      actief = false
+    }
+  }, [i.taal])
   return createPortal(
     <div
       className="over-achtergrond"
@@ -118,6 +156,7 @@ function Instellingen({ instellingen, versie, update, onWijzig, onStandaard, onC
           waarde={i.voorlees2}
           onKies={(w) => onWijzig({ voorlees2: w })}
         />
+        {aankondig && <p className="over-klein">{aankondigRegel(aankondig)}</p>}
 
         <h3 className="over-kop">{t('inst.grens')}</h3>
         <p className="over-klein">{t('inst.grensUitleg')}</p>

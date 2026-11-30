@@ -13,24 +13,26 @@
  *   aankondiging onderweg.
  * - afstandZin(): begin van de aankondiging van een POI die ver weg ligt
  *   ("Op 900 meter:"), 0.19.3, T3b.
- *   Beide (0.23.0, E1): bij taal 'Automatisch' in de taal van het toestel,
- *   bij een gekozen bedieningstaal in die taal (spreekTaal()).
+ *   Beide sinds 0.24.2 (T1a) in de taal van de aankondigingen: de taal van
+ *   de telefoon, met de bedieningstaal als terugval (aankondigtaal.js).
+ *   Talen buiten de zes bedieningstalen: zinnen uit aankondigtaal.js.
  * - toelichtingTaal(): in welke taal de toelichting van een POI is, zodat
  *   die met een passende stem wordt voorgelezen.
  * - labelTaal(): in welke taal de naam van een POI is, voor het uitspreken
  *   van de naam bij POI's zonder toelichting.
  */
 
-import { stemTaal, spreekTaal } from './vertaal.js'
+import { stemTaal } from './vertaal.js'
+import { aankondigTaal, afstandTekst, klokTekst } from './aankondigtaal.js'
 
 /** Stem van de bedieningstaal (0.23.0, E1); vóór 0.23.0 altijd 'nl-NL'. */
 export function appTaal() {
   return stemTaal()
 }
 
-/** Taal van klokzin en afstandszin: gekozen bedieningstaal, of de telefoon. */
+/** Taal van klokzin en afstandszin: die van de aankondigingen (0.24.2, T1a). */
 function zinTaal() {
-  return spreekTaal() || telefoonTaal()
+  return aankondigTaal()
 }
 
 const TAALCODE_RE = /^[a-z]{2,3}(-[a-z0-9]+)*$/i
@@ -123,7 +125,8 @@ const KLOK_ZINNEN = {
 export function klokZin(uur, taal = zinTaal()) {
   if (!Number.isInteger(uur) || uur < 1 || uur > 12) return null
   const maak = KLOK_ZINNEN[basisTaal(taal)]
-  return maak ? { tekst: maak(uur), lang: taal } : null
+  const tekst = maak ? maak(uur) : klokTekst(taal, uur)
+  return tekst ? { tekst, lang: taal } : null
 }
 
 /**
@@ -185,6 +188,8 @@ const AFSTAND_ZINNEN = {
  */
 export function afstandZin(meters, taal = zinTaal()) {
   const a = afstandAfgerond(meters)
+  if (!a) return null
   const maak = AFSTAND_ZINNEN[basisTaal(taal)]
-  return a && maak ? { tekst: maak(a), lang: taal } : null
+  const tekst = maak ? maak(a) : afstandTekst(taal, a)
+  return tekst ? { tekst, lang: taal } : null
 }

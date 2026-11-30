@@ -393,6 +393,13 @@ export default {
     'inst.voorlees2': '2nd choice',
     'inst.voorleesBediening': 'Same as the app ({taal})',
     'inst.voorleesGeen': 'None',
+    'inst.aankondiging':
+      'Announcements on the way (direction, distance, "Here are two …"): {taal}, the language of the ' +
+      'phone.',
+    'inst.aankondigingGeenStem': 'Announcements on the way: {taal}. The phone has no voice for {telefoon}.',
+    'inst.aankondigingNietInLijst':
+      'Announcements on the way: {taal}. There are no announcements in the language of the ' +
+      'phone ({telefoon}).',
     'inst.grens': 'Limit for own POIs',
     'inst.grensUitleg':
       'Own POIs take part up to this distance from the route (with "always announce"). Outside the corridor ' +
@@ -496,5 +503,9 @@ export default {
     'taal.ru': 'Russian',
     'taal.uk': 'Ukrainian',
     'taal.tr': 'Turkish',
+    'taal.ar': 'Arabic',
+    'taal.ur': 'Urdu',
+    'taal.hi': 'Hindi',
+    'taal.zh': 'Chinese',
   },
 }

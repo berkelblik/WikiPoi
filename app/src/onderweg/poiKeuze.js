@@ -39,7 +39,8 @@
  * PAUZE_HERHAAL_MS, tenzij er iets nieuws in "Later" staat
  * (magPauzeAanbieden).
  */
-import { t, telwoord } from '../vertaal.js'
+import { t } from '../vertaal.js'
+import { aankondigingIn, pauzeIn } from '../aankondigtaal.js'
 
 export const KEUZE_MS = 10000
 export const PAUZE_KEUZE_MS = 30000
@@ -167,7 +168,8 @@ export function pauzeKeuze({ gepauzeerd, later, bezig = false, keuze = null }) {
   return { soort: 'pauze', ids: [...later] }
 }
 
-// Teksten (ook gesproken) in de taal van de bediening (0.23.0, E1).
+// Opsomming in de taal van de bediening (0.23.0, E1); de gesproken teksten
+// daaronder volgen sinds 0.24.2 de telefoon (T1a).
 
 /** "A", "A en B", "A, B en C". */
 export function opsomming(namen) {
@@ -179,22 +181,15 @@ export function opsomming(namen) {
 /**
  * "Hier twee bezienswaardigheden: A en B."; bij meer dan AANKONDIGING_MAX
  * namen: "Hier vijf bezienswaardigheden: A, B, C en nog twee."
+ * Sinds 0.24.2 (T1a) in de taal van de aankondigingen (aankondigtaal.js).
  */
-export function aankondigingTekst(namen) {
-  const n = (namen || []).filter(Boolean)
-  const namenTekst =
-    n.length <= AANKONDIGING_MAX
-      ? opsomming(n)
-      : t('keuze.enNog', {
-          lijst: n.slice(0, AANKONDIGING_MAX).join(', '),
-          telwoord: telwoord(n.length - AANKONDIGING_MAX),
-        })
-  return t('keuze.aankondiging', { telwoord: telwoord(n.length), namen: namenTekst })
+export function aankondigingTekst(namen, taal) {
+  return aankondigingIn(namen, taal)
 }
 
-/** "Je hebt één bezienswaardigheid om te beluisteren." */
-export function pauzeTekst(aantal) {
-  return t('keuze.pauzeTekst', { aantal, telwoord: telwoord(aantal) })
+/** "Je hebt één bezienswaardigheid om te beluisteren." (taal: zie aankondigingTekst) */
+export function pauzeTekst(aantal, taal) {
+  return pauzeIn(aantal, taal)
 }
 
 /** Ids zonder dubbelen toevoegen aan een lijst (volgorde blijft). */

@@ -422,6 +422,12 @@ export default {
     'inst.voorlees2': '2ª scelta',
     'inst.voorleesBediening': 'Come l’app ({taal})',
     'inst.voorleesGeen': 'Nessuna',
+    'inst.aankondiging':
+      'Annunci durante il percorso (direzione, distanza, «Ecco due…»): {taal}, la lingua del telefono.',
+    'inst.aankondigingGeenStem':
+      'Annunci durante il percorso: {taal}. Il telefono non ha una voce per questa lingua ({telefoon}).',
+    'inst.aankondigingNietInLijst':
+      'Annunci durante il percorso: {taal}. Non ci sono annunci nella lingua del telefono ({telefoon}).',
     'inst.grens': 'Limite per i POI personali',
     'inst.grensUitleg':
       'I POI personali partecipano fino a questa distanza dal percorso (con «annuncia sempre»). Fuori dal ' +
@@ -529,5 +535,9 @@ export default {
     'taal.ru': 'russo',
     'taal.uk': 'ucraino',
     'taal.tr': 'turco',
+    'taal.ar': 'arabo',
+    'taal.ur': 'urdu',
+    'taal.hi': 'hindi',
+    'taal.zh': 'cinese',
   },
 }

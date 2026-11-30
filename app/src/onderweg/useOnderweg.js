@@ -94,6 +94,8 @@ import { maakPositieFilter, MAX_SNELHEID_KMU, tellersTekst } from './positieFilt
 import { track, segmentenVan } from './track.js'
 import { groteCirkel, triggerAfstand, triggerStraalVan, triggerTekst } from './trigger.js'
 import { tIn } from '../vertaal.js'
+import { aankondigTaal } from '../aankondigtaal.js'
+import { aankondigLogTekst, bepaalAankondigTaal } from '../stemmen.js'
 import {
   besluitBinnen,
   keuzeVerlopen,
@@ -265,6 +267,11 @@ function beginLogboek(bron) {
   logboek.begin(bron, toestelTekst())
   const ontkoppel = koppelBrowser(logboek)
   zetDiagnose((soort, tekst) => logboek.noteer(soort, tekst))
+  // Taal van de aankondigingen (0.24.2, T1a): telefoontaal als daar zinnen
+  // én een stem voor zijn, anders de bedieningstaal.
+  bepaalAankondigTaal()
+    .then((k) => logboek.noteer('info', aankondigLogTekst(k)))
+    .catch((err) => console.warn('Taal van de aankondigingen bepalen mislukt:', err))
   return () => {
     zetDiagnose(null)
     logboek.stop()
@@ -781,7 +788,7 @@ export function useOnderweg(
         logboek.noteer('keuze', `venster ${r.keuze.soort}: ${namen.join(', ')}`)
         if (r.aankondig) {
           bel()
-          spreek(aankondigingTekst(namen))
+          spreek(aankondigingTekst(namen), { lang: aankondigTaal() })
         }
       }
       if (r.speel) speelAuto(r.speel, { zonderBel: uitVenster })
@@ -851,7 +858,7 @@ export function useOnderweg(
     vorigAanbodRef.current = { tijd: nu, ids: k.ids }
     zetKeuze(k)
     logboek.noteer('keuze', `pauze: ${k.ids.length} later beluisteren aangeboden`)
-    spreek(pauzeTekst(k.ids.length))
+    spreek(pauzeTekst(k.ids.length), { lang: aankondigTaal() })
   }, [zetKeuze])
 
   useEffect(() => {

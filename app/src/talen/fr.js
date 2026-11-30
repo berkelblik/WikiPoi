@@ -428,6 +428,12 @@ export default {
     'inst.voorlees2': '2e choix',
     'inst.voorleesBediening': 'Comme l’application ({taal})',
     'inst.voorleesGeen': 'Aucune',
+    'inst.aankondiging':
+      'Annonces en route (direction, distance, « Voici deux… ») : {taal}, la langue du téléphone.',
+    'inst.aankondigingGeenStem':
+      'Annonces en route : {taal}. Le téléphone n’a pas de voix pour cette langue ({telefoon}).',
+    'inst.aankondigingNietInLijst':
+      'Annonces en route : {taal}. Il n’y a pas d’annonces dans la langue du téléphone ({telefoon}).',
     'inst.grens': 'Limite pour les POI personnels',
     'inst.grensUitleg':
       'Les POI personnels sont inclus jusqu’à cette distance de l’itinéraire (avec « toujours annoncer »). ' +
@@ -536,5 +542,9 @@ export default {
     'taal.ru': 'russe',
     'taal.uk': 'ukrainien',
     'taal.tr': 'turc',
+    'taal.ar': 'arabe',
+    'taal.ur': 'ourdou',
+    'taal.hi': 'hindi',
+    'taal.zh': 'chinois',
   },
 }
