@@ -44,8 +44,8 @@ const NL = TALEN.nl.teksten
 const vormen = (w) => (w && typeof w === 'object' ? Object.values(w) : [w])
 const plaatshouders = (w) => [...new Set(vormen(w).flatMap((v) => v.match(/\{\w+\}/g) || []))].sort()
 
-test('talen: nl, en en de, keuzes en eigen namen', () => {
-  assert.deepStrictEqual(BEDIENINGS_TALEN.slice(0, 3), ['nl', 'en', 'de'])
+test('talen: nl, en, de en fr, keuzes en eigen namen', () => {
+  assert.deepStrictEqual(BEDIENINGS_TALEN, ['nl', 'en', 'de', 'fr'])
   assert.deepStrictEqual(TAAL_INSTELLINGEN, ['auto', 'nl', 'en', 'de', 'fr'])
   BEDIENINGS_TALEN.forEach((c) => assert.ok(EIGEN_NAAM[c], c))
 })
@@ -77,7 +77,10 @@ test('vorm: tekst of { een, meer } met {aantal}; vet in paren; meervoudsregel en
     for (const [k, w] of Object.entries(P.teksten)) {
       if (typeof w === 'object') {
         assert.deepStrictEqual(Object.keys(w).sort(), ['een', 'meer'], `${taal}: ${k}`)
-        assert.ok(plaatshouders(w).includes('{aantal}') || k === 'keuze.pauzeTekst', `${taal}: ${k} zonder {aantal}`)
+        assert.ok(
+          plaatshouders(w).includes('{aantal}') || k === 'keuze.pauzeTekst',
+          `${taal}: ${k} zonder {aantal}`
+        )
       } else {
         assert.strictEqual(typeof w, 'string', `${taal}: ${k}`)
       }
@@ -97,7 +100,8 @@ function bronbestanden(map) {
 
 test('elke sleutel uit de broncode bestaat', () => {
   const src = dirname(fileURLToPath(import.meta.url))
-  const RE = /'((?:alg|kop|update|stap\d|vervoer|onderweg|ophalen|gps|eco|keuze|kaart|inst|welkom|over|bron|taal)\.[A-Za-z0-9.]+)'/g
+  const RE =
+    /'((?:alg|kop|update|stap\d|vervoer|onderweg|ophalen|gps|eco|keuze|kaart|inst|welkom|over|bron|taal)\.[A-Za-z0-9.]+)'/g
   const gevonden = new Set()
   for (const pad of bronbestanden(src)) {
     for (const m of readFileSync(pad, 'utf8').matchAll(RE)) gevonden.add(m[1])
@@ -137,6 +141,8 @@ test('taalkeuze: automatisch uit de telefoontaal, anders Engels', () => {
   assert.strictEqual(automatischeTaal('it-IT'), 'en')
   assert.strictEqual(automatischeTaal('de-AT'), 'de')
   assert.strictEqual(automatischeTaal('de_CH'), 'de')
+  assert.strictEqual(automatischeTaal('fr-BE'), 'fr')
+  assert.strictEqual(automatischeTaal('fr_CH'), 'fr')
   assert.strictEqual(automatischeTaal(''), 'en')
   assert.strictEqual(taalVoorKeuze('nl', 'en-US'), 'nl')
   assert.strictEqual(taalVoorKeuze('auto', 'nl-NL'), 'nl')
@@ -165,14 +171,56 @@ test('Duits (0.23.2): komma, telwoorden, meervoud, du-vorm en zachte afbreekpunt
   assert.strictEqual(telwoord(5, true), 'Fünf')
   assert.strictEqual(t('stap4.gevonden', { aantal: 1 }), '**1** POI gefunden')
   assert.strictEqual(t('stap4.gevonden', { aantal: 3 }), '**3** POIs gefunden')
-  assert.strictEqual(t('keuze.aankondiging', { telwoord: 'zwei', namen: 'A und B' }), 'Hier sind zwei Sehenswürdigkeiten: A und B.')
+  assert.strictEqual(
+    t('keuze.aankondiging', { telwoord: 'zwei', namen: 'A und B' }),
+    'Hier sind zwei Sehenswürdigkeiten: A und B.'
+  )
   assert.ok(/Sehens\u00adwürdig\u00adkeiten/.test(t('kop.ondertitel')))
   assert.ok(/^de/.test(stemTaal()))
   // Geen u-vorm (Sie/Ihr) in de bediening (G1: du).
   const sie = Object.entries(TALEN.de.teksten).filter(([, w]) =>
     vormen(w).some((v) => /\b(Sie|Ihre?[nmrs]?)\b/.test(v))
   )
-  assert.deepStrictEqual(sie.map(([k]) => k), [])
+  assert.deepStrictEqual(
+    sie.map(([k]) => k),
+    []
+  )
+  zetTaal('nl')
+})
+
+test('Frans (0.23.3): komma, telwoorden, meervoud 0/1, vous-vorm en vaste spaties', () => {
+  const NBSP = '\u00a0'
+  assert.strictEqual(zetTaal('fr'), 'fr')
+  assert.strictEqual(getal(1.5, 1), '1,5')
+  assert.strictEqual(telwoord(2), 'deux')
+  assert.strictEqual(telwoord(3, true), 'Trois')
+  // F4a: 0 en 1 enkelvoud; "POI" onveranderlijk (F2a).
+  assert.strictEqual(t('stap4.gevonden', { aantal: 0 }), '**0** POI trouvé')
+  assert.strictEqual(t('stap4.gevonden', { aantal: 1 }), '**1** POI trouvé')
+  assert.strictEqual(t('stap4.gevonden', { aantal: 3 }), '**3** POI trouvés')
+  // F3a: "lieu d'intérêt" in gesproken tekst, met vaste spatie vóór de dubbele punt (F5a).
+  assert.strictEqual(
+    t('keuze.aankondiging', { telwoord: 'deux', namen: 'A et B' }),
+    `Voici deux lieux d’intérêt${NBSP}: A et B.`
+  )
+  assert.ok(/^fr/.test(stemTaal()))
+  const F = Object.entries(TALEN.fr.teksten)
+  // F1a: geen tu-vorm.
+  const tu = F.filter(([, w]) =>
+    vormen(w).some((v) => /(?<!\p{L})(tu|te|toi|ton|ta|tes)(?!\p{L})|(?<!\p{L})t’/iu.test(v))
+  )
+  assert.deepStrictEqual(
+    tu.map(([k]) => k),
+    []
+  )
+  // F5a: nooit een gewone spatie vóór : ; ! ? of binnen « ».
+  const spatie = F.filter(([, w]) => vormen(w).some((v) => / [:;!?]|« | »/.test(v)))
+  assert.deepStrictEqual(
+    spatie.map(([k]) => k),
+    []
+  )
+  // Wel een vaste spatie vóór ; ! ? (dubbele punt: zie aankondiging).
+  assert.ok(t('onderweg.track.weggooienVraag').endsWith(`trace${NBSP}?`))
   zetTaal('nl')
 })
 

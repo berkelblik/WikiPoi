@@ -3,7 +3,7 @@
  *
  * Vertaling van de bediening (0.23.0, onderwerp 6, keuzes A1–F1).
  *
- * - Per taal een bestand in talen/ (nl.js, en.js, de.js sinds 0.23.2; later fr.js) met
+ * - Per taal een bestand in talen/ (nl.js, en.js, de.js sinds 0.23.2, fr.js sinds 0.23.3) met
  *   platte sleutels ('stap1.titel') en een meervoudsregel.
  * - t('sleutel', { aantal, naam, … }): de tekst in de bedieningstaal, met
  *   {naam} vervangen door de waarde. Een tekst kan een meervoud hebben:
@@ -26,8 +26,9 @@
 import nl from './talen/nl.js'
 import en from './talen/en.js'
 import de from './talen/de.js'
+import fr from './talen/fr.js'
 
-export const TALEN = { nl, en, de }
+export const TALEN = { nl, en, de, fr }
 
 /** Talen waarin de bediening er is, in volgorde van de keuzelijst. */
 export const BEDIENINGS_TALEN = ['nl', 'en', 'de', 'fr'].filter((c) => TALEN[c])
@@ -149,7 +150,7 @@ export function heeft(sleutel) {
 
 /**
  * Getal met de decimaalteken van de bedieningstaal: getal(1.5, 1) →
- * '1,5' (nl, de) of '1.5' (en). Zonder decimalen: zoals het is (2 → '2',
+ * '1,5' (nl, de, fr) of '1.5' (en). Zonder decimalen: zoals het is (2 → '2',
  * 0.5 → '0,5').
  */
 export function getal(waarde, decimalen) {
