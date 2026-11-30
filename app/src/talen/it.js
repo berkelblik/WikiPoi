@@ -57,17 +57,7 @@ export default {
     'stap2.bron.beide': 'Entrambi',
     'stap2.bron.beide.uitleg': 'Wikidata/Wikipedia e i tuoi POI personali.',
     'stap2.voegCsvToe': 'Aggiungi qui sotto un CSV con i tuoi POI personali.',
-    'stap2.taalTitel': 'Lingua dei testi',
-    'stap2.automatisch': 'Automatico',
-    'stap2.automatischUitleg':
-      '{taal} (la lingua del tuo telefono), poi la lingua del paese del percorso, poi inglese, francese e tedesco.',
-    'stap2.eigenVolgorde': 'Ordine personale',
-    'stap2.eigenVolgordeUitleg': 'Scegli tu le lingue (al massimo {max}) e il loro ordine.',
-    'stap2.omhoog': 'Sposta su {taal}',
-    'stap2.omlaag': 'Sposta giù {taal}',
-    'stap2.taalUitleg':
-      'Se un POI non ha un articolo nella prima lingua, il passo 6 cerca nello stesso luogo un articolo in ' +
-      'una lingua più in alto nell’elenco. Se cambi questa impostazione, i risultati della ricerca vengono cancellati.',
+    'stap2.voorlees': 'Lingua di lettura: {talen} (modificala in ⚙).',
     'stap2.csvAnder': 'Altri POI personali (CSV)',
     'stap2.csvToevoegen': 'Aggiungi POI personali (CSV)',
     'stap2.verwijderen': 'Rimuovi',
@@ -167,8 +157,10 @@ export default {
     'stap4.vervangen': ', {aantal} sostituiti da un POI personale',
     'stap4.samengevoegd': { een: ', {aantal} doppione unito', meer: ', {aantal} doppioni uniti' },
     'stap4.viaOsm': ', di cui {aantal} tramite OpenStreetMap',
-    'stap4.taal': 'Lingua dei testi: {volgorde}',
-    'stap4.taalEigen': ' (ordine personale).',
+    'stap4.voorlees': 'Lingua di lettura: {volgorde}',
+    'stap4.voorleesLand': ', poi la lingua del paese ({taal}).',
+    'stap4.voorleesGewijzigd':
+      'La lingua di lettura è cambiata: cerca di nuovo per avere i testi nella nuova lingua.',
     'stap4.taalLand': ' (lingua del paese: {taal}).',
     'stap4.taalLandFout': ' (lingua del paese non determinata).',
     'stap4.teVer': {
@@ -422,6 +414,14 @@ export default {
     // ---- Impostazioni ----
     'inst.taal': 'Lingua',
     'inst.taalAuto': 'Automatica (telefono)',
+    'inst.voorlees': 'Lingua di lettura',
+    'inst.voorleesUitleg':
+      'Per ogni POI, WikiPoi cerca un articolo nella 1ª scelta, altrimenti nella 2ª scelta, altrimenti ' +
+      'nella lingua del paese. Vale dalla prossima ricerca.',
+    'inst.voorlees1': '1ª scelta',
+    'inst.voorlees2': '2ª scelta',
+    'inst.voorleesBediening': 'Come l’app ({taal})',
+    'inst.voorleesGeen': 'Nessuna',
     'inst.grens': 'Limite per i POI personali',
     'inst.grensUitleg':
       'I POI personali partecipano fino a questa distanza dal percorso (con «annuncia sempre»). Fuori dal ' +

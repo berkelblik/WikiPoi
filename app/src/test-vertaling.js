@@ -30,7 +30,7 @@ import {
   spreekTaal,
 } from './vertaal.js'
 import { VERVOER_KEUZES } from './instellingen.js'
-import { TAAL_KEUZES } from './taalvolgorde.js'
+import { VOORLEES_TALEN } from './taalvolgorde.js'
 import { BRONNEN } from './over/bronnen.js'
 
 let geslaagd = 0
@@ -114,7 +114,7 @@ test('elke sleutel uit de broncode bestaat', () => {
   })
   ;['geenFetch', 'wachten', 'status', 'verbinding'].forEach((c) => gevonden.add(`inst.update.reden.${c}`))
   BRONNEN.forEach((b) => gevonden.add(`bron.${b.sleutel}`))
-  TAAL_KEUZES.forEach((c) => gevonden.add(`taal.${c}`))
+  VOORLEES_TALEN.forEach((c) => gevonden.add(`taal.${c}`))
   const ontbreekt = [...gevonden].filter((k) => !(k in NL))
   assert.deepStrictEqual(ontbreekt, [])
   assert.ok(gevonden.size > 300, `maar ${gevonden.size} sleutels gevonden`)

@@ -14,7 +14,6 @@ import { Share } from '@capacitor/share'
 import RouteMap from './components/RouteMap.jsx'
 import Onderweg from './onderweg/Onderweg.jsx'
 import CategoryDot from './components/CategoryDot.jsx'
-import { telefoonTaal } from './taal.js'
 import { t, getal, zetTaal, bedieningsTaal } from './vertaal.js'
 import { tr } from './rijk.jsx'
 import { pluscode } from './onderweg/pluscode.js'
@@ -42,6 +41,7 @@ import {
   CORRIDOR_STEP_METERS,
   leesInstellingen,
   bewaarInstellingen,
+  migreerTaalKeuze,
   standaardTerug,
   kmTekst,
 } from './instellingen.js'
@@ -55,19 +55,7 @@ import {
   leesEigenMelden,
   bewaarEigenMelden,
 } from './zoekbron.js'
-import {
-  MAX_TALEN,
-  basis,
-  taalNaam,
-  effectieveVolgorde,
-  beginTalen,
-  lijstRijen,
-  wisselTaal,
-  verplaatsTaal,
-  volgordeTekst,
-  leesTaalKeuze,
-  bewaarTaalKeuze,
-} from './taalvolgorde.js'
+import { basis, taalNaam, voorleesTalen, zoekVolgorde, volgordeTekst, lijstTekst } from './taalvolgorde.js'
 
 // WikiPoi — één doorlopende flow in acht stappen (sinds 0.16.0):
 //   1. Route (GPX)  2. Bronnen (zoeken in + eigen POI's uit een CSV)
@@ -78,9 +66,9 @@ import {
 // categorieën of de OSM-schakelaar wijzigt, maakt eerdere zoekresultaten
 // ongeldig; die worden dan gewist (resetResults). Bij "Alleen eigen POI's"
 // zijn stap 3 en 6 ingeklapt (niet nodig).
-// Taal van de teksten (0.17.0, stap 2, taalvolgorde.js): automatisch
-// (telefoontaal → taal van het land → en → fr → de) of een eigen volgorde.
-// Heeft een POI geen artikel in de eerste taal, dan zoekt stap 6 op
+// Taal van de teksten (taalvolgorde.js): sinds 0.24.0 de Voorleestaal uit
+// Instellingen (1e keus → 2e keus → taal van het land → en → fr → de);
+// tot en met 0.23.5 een keuze in stap 2. Heeft een POI geen artikel in de eerste taal, dan zoekt stap 6 op
 // dezelfde plek naar een artikel in een taal die hoger staat dan zijn eigen
 // artikel (artikel-via-ligging.js; sinds 0.17.3 niet alleen de eerste taal).
 // Eigen POI's (CSV, stap 2) staan los van de zoekresultaten: importeren of
@@ -272,6 +260,8 @@ function App() {
   // Instellingen (0.22.0, onderwerp 5): standaardwaarden, ⚙ in de kopregel.
   // Taal van de bediening (0.23.0, B1): vóór de eerste weergave instellen.
   const [instellingen, setInstellingen] = useState(() => {
+    // Eigen volgorde uit stap 2 (vóór 0.24.0) één keer overnemen (V4b).
+    migreerTaalKeuze()
     const i = leesInstellingen()
     zetTaal(i.taal)
     return i
@@ -333,10 +323,9 @@ function App() {
   // bewaard en bij het starten teruggezet (zoekbron.js).
   const [bron, setBron] = useState(leesBron)
   const [eigenMelden, setEigenMelden] = useState(leesEigenMelden)
-  // Taal van de teksten (0.17.0): { modus: 'auto'|'eigen', talen } —
-  // bewaard (taalvolgorde.js). taalInfo: de volgorde die bij het laatste
-  // zoeken gold { modus, talen, landTaal, landFout }, of null.
-  const [taalKeuze, setTaalKeuze] = useState(leesTaalKeuze)
+  // Voorleestaal (0.24.0, T2): uit de instellingen. taalInfo: wat bij het
+  // laatste zoeken gold { voorlees, talen, landTaal, landFout }, of null.
+  const voorlees = voorleesTalen(instellingen, taal)
   const [taalInfo, setTaalInfo] = useState(null)
 
   const isNative = Capacitor.isNativePlatform()
@@ -710,28 +699,6 @@ function App() {
     resetResults()
   }
 
-  // Andere taal van de teksten: de artikelen moeten opnieuw opgehaald
-  // worden, dus eerdere resultaten gelden niet meer.
-  function kiesTaalKeuze(nieuw) {
-    if (searchLoading) return
-    setTaalKeuze(nieuw)
-    bewaarTaalKeuze(nieuw)
-    resetResults()
-  }
-
-  function kiesTaalModus(modus) {
-    if (modus === taalKeuze.modus) return
-    kiesTaalKeuze(
-      modus === 'eigen'
-        ? { modus: 'eigen', talen: beginTalen(taalKeuze, telefoonTaal()) }
-        : { modus: 'auto', talen: taalKeuze.talen }
-    )
-  }
-
-  function wijzigEigenTalen(talen) {
-    kiesTaalKeuze({ modus: 'eigen', talen })
-  }
-
   // Wanneer eigen POI's meedoen: alleen een filter, geen nieuwe zoekactie.
   function kiesEigenMelden(nieuw) {
     if (searchLoading) return
@@ -1051,12 +1018,13 @@ function App() {
         return
       }
 
-      // Taal van de teksten (0.17.0). Automatisch: eerst de taal van het
-      // land rond het beginpunt van de route (één Wikidata-verzoek). Lukt
-      // dat niet, dan zoeken we zonder; dat staat dan bij stap 4.
+      // Taal van de teksten (0.24.0, T4a): voorleestaal 1 en 2, dan de taal
+      // van het land rond het beginpunt van de route (één Wikidata-verzoek;
+      // per POI pas in 0.24.2). Lukt dat niet, dan zoeken we zonder; dat
+      // staat dan bij stap 4.
       let landTaal = null
       let landFout = false
-      if (taalKeuze.modus !== 'eigen' && routeInfo.points && routeInfo.points.length > 0) {
+      if (routeInfo.points && routeInfo.points.length > 0) {
         setSearchProgress(t('stap4.landTaal'))
         try {
           landTaal = await window.WikiPoiWikidataSearch.fetchLandTaal(routeInfo.points[0])
@@ -1066,8 +1034,8 @@ function App() {
           landFout = true
         }
       }
-      const talen = effectieveVolgorde(taalKeuze, telefoonTaal(), landTaal)
-      setTaalInfo({ modus: taalKeuze.modus, talen, landTaal, landFout })
+      const talen = zoekVolgorde(instellingen, taal, landTaal)
+      setTaalInfo({ voorlees, talen, landTaal, landFout })
 
       const qidCategories = selected.filter((c) => c.qids.length > 0)
       const wikidataJobs = []
@@ -1075,7 +1043,7 @@ function App() {
         wikidataJobs.push({
           label: qidCategories.length === 1 ? qidCategories[0].label : t('stap4.alleCategorieen'),
           query: {
-            // Artikel en naam in de taalvolgorde van stap 2 (0.17.0).
+            // Artikel en naam in de taalvolgorde (voorleestaal, 0.24.0).
             languages: talen,
             instanceOf: qidCategories.flatMap((c) => c.qids),
             limit: WIKIDATA_LIMIT_PER_CATEGORY * qidCategories.length,
@@ -1279,7 +1247,7 @@ function App() {
   }
 
   // Artikel via de ligging (0.17.0): voor POI's zonder artikel in de eerste
-  // taal van de taalvolgorde (keuze bij stap 2) een artikel op dezelfde plek
+  // taal van de taalvolgorde (voorleestaal 1, 0.24.0) een artikel op dezelfde plek
   // zoeken. Sinds 0.17.3 (B1) in alle talen die hoger staan dan het eigen
   // artikel, in volgorde; de eerste vondst wint. Geeft { id: vondst } terug;
   // mislukt het, dan {}.
@@ -1632,84 +1600,7 @@ function App() {
             )}
           </fieldset>
           {!alleenEigen && (
-            <fieldset className="keuze-groep keuze-groep-boven">
-              <legend>{t('stap2.taalTitel')}</legend>
-              <label className={searchLoading ? 'toggle-row is-disabled' : 'toggle-row'}>
-                <input
-                  type="radio"
-                  name="taalkeuze"
-                  checked={taalKeuze.modus !== 'eigen'}
-                  disabled={searchLoading}
-                  onChange={() => kiesTaalModus('auto')}
-                />
-                <span>
-                  {t('stap2.automatisch')}
-                  <br />
-                  <span className="muted">{t('stap2.automatischUitleg', { taal: taalNaam(telefoonTaal()) })}</span>
-                </span>
-              </label>
-              <label className={searchLoading ? 'toggle-row is-disabled' : 'toggle-row'}>
-                <input
-                  type="radio"
-                  name="taalkeuze"
-                  checked={taalKeuze.modus === 'eigen'}
-                  disabled={searchLoading}
-                  onChange={() => kiesTaalModus('eigen')}
-                />
-                <span>
-                  {t('stap2.eigenVolgorde')}
-                  <br />
-                  <span className="muted">{t('stap2.eigenVolgordeUitleg', { max: MAX_TALEN })}</span>
-                </span>
-              </label>
-              {taalKeuze.modus === 'eigen' && (
-                <ol className="taal-lijst">
-                  {lijstRijen(taalKeuze.talen).map((r, i) => {
-                    const vol = !r.gekozen && taalKeuze.talen.length >= MAX_TALEN
-                    const laatste = r.gekozen && taalKeuze.talen.length === 1
-                    return (
-                      <li key={r.code} className={r.gekozen ? 'taal-rij is-gekozen' : 'taal-rij'}>
-                        <label className={searchLoading || vol || laatste ? 'is-disabled' : ''}>
-                          <input
-                            type="checkbox"
-                            checked={r.gekozen}
-                            disabled={searchLoading || vol || laatste}
-                            onChange={() => wijzigEigenTalen(wisselTaal(taalKeuze.talen, r.code))}
-                          />
-                          <span>
-                            {r.gekozen && <span className="taal-nr">{i + 1}.</span>}
-                            {r.naam}
-                          </span>
-                        </label>
-                        {r.gekozen && (
-                          <span className="taal-pijlen">
-                            <button
-                              type="button"
-                              className="btn btn-indigo btn-klein"
-                              aria-label={t('stap2.omhoog', { taal: r.naam })}
-                              disabled={searchLoading || i === 0}
-                              onClick={() => wijzigEigenTalen(verplaatsTaal(taalKeuze.talen, r.code, -1))}
-                            >
-                              ↑
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-indigo btn-klein"
-                              aria-label={t('stap2.omlaag', { taal: r.naam })}
-                              disabled={searchLoading || i === taalKeuze.talen.length - 1}
-                              onClick={() => wijzigEigenTalen(verplaatsTaal(taalKeuze.talen, r.code, 1))}
-                            >
-                              ↓
-                            </button>
-                          </span>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ol>
-              )}
-              <p className="muted">{t('stap2.taalUitleg')}</p>
-            </fieldset>
+            <p className="muted">{t('stap2.voorlees', { talen: lijstTekst(voorlees) })}</p>
           )}
           <div className="eigen-pois">
             <label className={searchLoading ? 'btn btn-indigo btn-small is-disabled' : 'btn btn-indigo btn-small'}>
@@ -1962,15 +1853,18 @@ function App() {
           )}
           {searchDone && taalInfo && (
             <p className="muted">
-              {t('stap4.taal', { volgorde: volgordeTekst(taalInfo.talen) })}
-              {taalInfo.modus === 'eigen'
-                ? t('stap4.taalEigen')
-                : taalInfo.landTaal
+              {t('stap4.voorlees', { volgorde: volgordeTekst(taalInfo.voorlees) })}
+              {taalInfo.landTaal
+                ? taalInfo.voorlees.includes(taalInfo.landTaal)
                   ? t('stap4.taalLand', { taal: taalNaam(taalInfo.landTaal) })
-                  : taalInfo.landFout
-                    ? t('stap4.taalLandFout')
-                    : '.'}
+                  : t('stap4.voorleesLand', { taal: taalNaam(taalInfo.landTaal) })
+                : taalInfo.landFout
+                  ? t('stap4.taalLandFout')
+                  : '.'}
             </p>
+          )}
+          {searchDone && taalInfo && taalInfo.voorlees.join() !== voorlees.join() && (
+            <p className="muted">{t('stap4.voorleesGewijzigd')}</p>
           )}
           {searchDone && eigenTeVer > 0 && (
             <p className="muted">{t('stap4.teVer', { aantal: eigenTeVer, km: kmTekst(eigenMaxM) })}</p>

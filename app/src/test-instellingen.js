@@ -1,7 +1,8 @@
 /**
  * test-instellingen.js
  *
- * Netwerkloze tests voor instellingen.js (0.22.0; taal sinds 0.23.0).
+ * Netwerkloze tests voor instellingen.js (0.22.0; taal sinds 0.23.0;
+ * voorleestaal en overname oude taalkeuze sinds 0.24.0).
  * Uitvoeren: node src/test-instellingen.js (vanuit app/)
  */
 import assert from 'node:assert'
@@ -12,6 +13,8 @@ import {
   leesInstellingen,
   bewaarInstellingen,
   standaardTerug,
+  migreerTaalKeuze,
+  OUDE_TAALKEUZE_SLEUTEL,
   kmTekst,
 } from './instellingen.js'
 import { grensMeters, EIGEN_MAX_METERS } from './zoekbron.js'
@@ -45,7 +48,7 @@ const kapot = {
   },
 }
 
-test('standaard: 2 km, zonder tekst uit, 250 m, fietser, 10 s, update aan, taal automatisch', () => {
+test('standaard: 2 km, zonder tekst uit, 250 m, fietser, 10 s, update aan, taal automatisch, voorlezen bediening/en', () => {
   assert.deepStrictEqual(leesInstellingen(nepOpslag()), {
     eigenMaxM: 2000,
     ookZonderTekst: false,
@@ -54,13 +57,25 @@ test('standaard: 2 km, zonder tekst uit, 250 m, fietser, 10 s, update aan, taal 
     keuzeS: 10,
     updateAuto: true,
     taal: 'auto',
+    voorlees1: 'bediening',
+    voorlees2: 'en',
   })
   assert.strictEqual(STANDAARD_INSTELLINGEN.eigenMaxM, EIGEN_MAX_METERS)
 })
 
 test('bewaren en teruglezen', () => {
   const o = nepOpslag()
-  const inst = { eigenMaxM: 1000, ookZonderTekst: true, corridorM: 150, vervoer: 'wandelaar', keuzeS: 15, updateAuto: false, taal: 'en' }
+  const inst = {
+    eigenMaxM: 1000,
+    ookZonderTekst: true,
+    corridorM: 150,
+    vervoer: 'wandelaar',
+    keuzeS: 15,
+    updateAuto: false,
+    taal: 'en',
+    voorlees1: 'es',
+    voorlees2: 'geen',
+  }
   assert.deepStrictEqual(bewaarInstellingen(inst, o), inst)
   assert.deepStrictEqual(leesInstellingen(o), inst)
   assert.ok(o.d[INSTELLINGEN_SLEUTEL].includes('"eigenMaxM":1000'))
@@ -77,6 +92,49 @@ test('ongeldige waarden vallen per veld terug op de standaard', () => {
 test('taal: auto, nl, en, de, fr, es, it; iets anders → auto', () => {
   for (const taal of ['auto', 'nl', 'en', 'de', 'fr', 'es', 'it']) assert.strictEqual(normaliseer({ taal }).taal, taal)
   for (const taal of ['pt', 'NL', '', null, 3]) assert.strictEqual(normaliseer({ taal }).taal, 'auto')
+})
+
+test('voorleestaal: ongeldige waarden → bediening / en', () => {
+  assert.strictEqual(normaliseer({ voorlees1: 'tr' }).voorlees1, 'tr')
+  assert.strictEqual(normaliseer({ voorlees1: 'geen' }).voorlees1, 'bediening')
+  assert.strictEqual(normaliseer({ voorlees1: 'xx' }).voorlees1, 'bediening')
+  assert.strictEqual(normaliseer({ voorlees2: 'geen' }).voorlees2, 'geen')
+  assert.strictEqual(normaliseer({ voorlees2: 'bediening' }).voorlees2, 'en')
+})
+
+test('oude eigen volgorde uit stap 2 wordt één keer voorleestaal 1/2 (V4b)', () => {
+  const o = nepOpslag()
+  // Instellingen zoals 0.23.5 ze bewaarde: zonder voorleestaal.
+  o.setItem(INSTELLINGEN_SLEUTEL, JSON.stringify({ keuzeS: 15, taal: 'auto' }))
+  o.setItem(OUDE_TAALKEUZE_SLEUTEL, JSON.stringify({ modus: 'eigen', talen: ['de', 'nl'] }))
+  assert.strictEqual(migreerTaalKeuze(o), true)
+  const i = leesInstellingen(o)
+  assert.strictEqual(i.voorlees1, 'de')
+  assert.strictEqual(i.voorlees2, 'nl')
+  assert.strictEqual(i.keuzeS, 15)
+  assert.ok(!(OUDE_TAALKEUZE_SLEUTEL in o.d))
+  // tweede keer: niets meer te doen
+  assert.strictEqual(migreerTaalKeuze(o), false)
+})
+
+test('oude keuze automatisch, kapot of voorleestaal al ingesteld: alleen opruimen', () => {
+  const a = nepOpslag()
+  a.setItem(OUDE_TAALKEUZE_SLEUTEL, JSON.stringify({ modus: 'auto', talen: [] }))
+  assert.strictEqual(migreerTaalKeuze(a), false)
+  assert.ok(!(OUDE_TAALKEUZE_SLEUTEL in a.d))
+  assert.ok(!(INSTELLINGEN_SLEUTEL in a.d))
+  const b = nepOpslag()
+  b.setItem(OUDE_TAALKEUZE_SLEUTEL, '{kapot')
+  assert.strictEqual(migreerTaalKeuze(b), false)
+  assert.ok(!(OUDE_TAALKEUZE_SLEUTEL in b.d))
+  const c = nepOpslag()
+  bewaarInstellingen({ voorlees1: 'fr' }, c)
+  c.setItem(OUDE_TAALKEUZE_SLEUTEL, JSON.stringify({ modus: 'eigen', talen: ['de'] }))
+  assert.strictEqual(migreerTaalKeuze(c), false)
+  assert.strictEqual(leesInstellingen(c).voorlees1, 'fr')
+  assert.strictEqual(migreerTaalKeuze(nepOpslag()), false)
+  assert.strictEqual(migreerTaalKeuze(kapot), false)
+  assert.strictEqual(migreerTaalKeuze(null), false)
 })
 
 test('kapotte JSON of opslag zonder toegang → standaard', () => {

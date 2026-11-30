@@ -55,17 +55,7 @@ export default {
     'stap2.bron.beide': 'Beide',
     'stap2.bron.beide.uitleg': "Wikidata/Wikipedia én de eigen POI's.",
     'stap2.voegCsvToe': "Voeg hieronder een CSV toe voor eigen POI's.",
-    'stap2.taalTitel': 'Taal van de teksten',
-    'stap2.automatisch': 'Automatisch',
-    'stap2.automatischUitleg':
-      '{taal} (taal van je telefoon), dan de taal van het land van de route, dan Engels, Frans en Duits.',
-    'stap2.eigenVolgorde': 'Eigen volgorde',
-    'stap2.eigenVolgordeUitleg': 'Kies zelf de talen (hoogstens {max}) en hun volgorde.',
-    'stap2.omhoog': '{taal} omhoog',
-    'stap2.omlaag': '{taal} omlaag',
-    'stap2.taalUitleg':
-      'Heeft een POI geen artikel in de eerste taal, dan zoekt stap 6 op dezelfde plek naar een artikel in ' +
-      'een taal die hoger in de lijst staat. Een andere keuze wist de zoekresultaten.',
+    'stap2.voorlees': 'Voorleestaal: {talen} (wijzigen via ⚙).',
     'stap2.csvAnder': "Andere eigen POI's (CSV)",
     'stap2.csvToevoegen': "Eigen POI's toevoegen (CSV)",
     'stap2.verwijderen': 'Verwijderen',
@@ -163,8 +153,10 @@ export default {
     'stap4.vervangen': ', {aantal} vervangen door een eigen POI',
     'stap4.samengevoegd': ', {aantal} dubbele samengevoegd',
     'stap4.viaOsm': ', waarvan {aantal} via OpenStreetMap',
-    'stap4.taal': 'Taal van de teksten: {volgorde}',
-    'stap4.taalEigen': ' (eigen volgorde).',
+    'stap4.voorlees': 'Voorleestaal: {volgorde}',
+    'stap4.voorleesLand': ', daarna de taal van het land ({taal}).',
+    'stap4.voorleesGewijzigd':
+      'De voorleestaal is gewijzigd: zoek opnieuw om de teksten in de nieuwe taal te krijgen.',
     'stap4.taalLand': ' (taal van het land: {taal}).',
     'stap4.taalLandFout': ' (taal van het land niet bepaald).',
     'stap4.teVer': {
@@ -387,6 +379,14 @@ export default {
     // ---- Instellingen ----
     'inst.taal': 'Taal · Language',
     'inst.taalAuto': 'Automatisch (telefoon)',
+    'inst.voorlees': 'Voorleestaal',
+    'inst.voorleesUitleg':
+      'WikiPoi zoekt per POI een artikel in de 1e keus, anders in de 2e keus, anders in de taal van ' +
+      'het land. Geldt vanaf de volgende zoekactie.',
+    'inst.voorlees1': '1e keus',
+    'inst.voorlees2': '2e keus',
+    'inst.voorleesBediening': 'Zoals de bediening ({taal})',
+    'inst.voorleesGeen': 'Geen',
     'inst.grens': "Grens eigen POI's",
     'inst.grensUitleg':
       'Eigen POI\'s doen mee tot deze afstand van de route (bij "altijd melden"). Buiten de corridor worden ' +

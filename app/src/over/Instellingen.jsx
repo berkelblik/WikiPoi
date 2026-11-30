@@ -6,6 +6,8 @@
  * (B1–B5), "Standaardwaarden terugzetten" (B6) en de updatecontrole (D3).
  * Waarden en opslag: instellingen.js; updatecontrole: update.js.
  * 0.23.0: taal van de bediening (onderwerp 6, B1) bovenaan.
+ * 0.24.0: voorleestaal 1e en 2e keus (T2, V2a) daaronder, als keuzelijsten
+ * (ruim 30 talen, V1b; taalvolgorde.js).
  */
 import { createPortal } from 'react-dom'
 import {
@@ -17,7 +19,8 @@ import {
   VERVOER_KEUZES,
   kmTekst,
 } from '../instellingen.js'
-import { t, BEDIENINGS_TALEN, EIGEN_NAAM } from '../vertaal.js'
+import { t, BEDIENINGS_TALEN, EIGEN_NAAM, bedieningsTaal } from '../vertaal.js'
+import { VOORLEES_BEDIENING, VOORLEES_GEEN, taalNaam, voorleesOpties } from '../taalvolgorde.js'
 import './Over.css'
 
 // "20-10 14:05"
@@ -56,6 +59,23 @@ function Keuzeknoppen({ waarden, waarde, tekst, onKies }) {
   )
 }
 
+// Keuzelijst met een eerste, bijzondere keuze (bediening/geen) en de talen.
+function Taallijst({ id, label, eerste, waarde, onKies }) {
+  return (
+    <label className="inst-taallijst" htmlFor={id}>
+      <span>{label}</span>
+      <select id={id} value={waarde} onChange={(e) => onKies(e.target.value)}>
+        <option value={eerste.waarde}>{eerste.tekst}</option>
+        {voorleesOpties().map((o) => (
+          <option key={o.code} value={o.code}>
+            {o.naam}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 function Instellingen({ instellingen, versie, update, onWijzig, onStandaard, onControleer, onSluiten }) {
   const i = instellingen
   return createPortal(
@@ -77,6 +97,26 @@ function Instellingen({ instellingen, versie, update, onWijzig, onStandaard, onC
           waarde={TAAL_KNOPPEN.includes(i.taal) ? i.taal : 'auto'}
           tekst={(w) => (w === 'auto' ? t('inst.taalAuto') : EIGEN_NAAM[w])}
           onKies={(w) => onWijzig({ taal: w })}
+        />
+
+        <h3 className="over-kop">{t('inst.voorlees')}</h3>
+        <p className="over-klein">{t('inst.voorleesUitleg')}</p>
+        <Taallijst
+          id="inst-voorlees1"
+          label={t('inst.voorlees1')}
+          eerste={{
+            waarde: VOORLEES_BEDIENING,
+            tekst: t('inst.voorleesBediening', { taal: taalNaam(bedieningsTaal()) }),
+          }}
+          waarde={i.voorlees1}
+          onKies={(w) => onWijzig({ voorlees1: w })}
+        />
+        <Taallijst
+          id="inst-voorlees2"
+          label={t('inst.voorlees2')}
+          eerste={{ waarde: VOORLEES_GEEN, tekst: t('inst.voorleesGeen') }}
+          waarde={i.voorlees2}
+          onKies={(w) => onWijzig({ voorlees2: w })}
         />
 
         <h3 className="over-kop">{t('inst.grens')}</h3>

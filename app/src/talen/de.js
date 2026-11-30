@@ -55,17 +55,7 @@ export default {
     'stap2.bron.beide': 'Beides',
     'stap2.bron.beide.uitleg': 'Wikidata/Wikipedia und deine eigenen POIs.',
     'stap2.voegCsvToe': 'Füge unten eine CSV mit deinen eigenen POIs hinzu.',
-    'stap2.taalTitel': 'Sprache der Texte',
-    'stap2.automatisch': 'Automatisch',
-    'stap2.automatischUitleg':
-      '{taal} (Sprache deines Telefons), dann die Sprache des Landes der Route, dann Englisch, Französisch und Deutsch.',
-    'stap2.eigenVolgorde': 'Eigene Reihenfolge',
-    'stap2.eigenVolgordeUitleg': 'Wähle die Sprachen selbst (höchstens {max}) und ihre Reihenfolge.',
-    'stap2.omhoog': '{taal} nach oben',
-    'stap2.omlaag': '{taal} nach unten',
-    'stap2.taalUitleg':
-      'Hat ein POI keinen Artikel in der ersten Sprache, sucht Schritt 6 an derselben Stelle nach einem Artikel ' +
-      'in einer Sprache weiter oben in der Liste. Eine Änderung löscht die Suchergebnisse.',
+    'stap2.voorlees': 'Vorlesesprache: {talen} (ändern über ⚙).',
     'stap2.csvAnder': 'Andere eigene POIs (CSV)',
     'stap2.csvToevoegen': 'Eigene POIs hinzufügen (CSV)',
     'stap2.verwijderen': 'Entfernen',
@@ -165,8 +155,10 @@ export default {
     'stap4.vervangen': ', {aantal} durch einen eigenen POI ersetzt',
     'stap4.samengevoegd': { een: ', {aantal} doppelter zusammengeführt', meer: ', {aantal} doppelte zusammengeführt' },
     'stap4.viaOsm': ', davon {aantal} über OpenStreetMap',
-    'stap4.taal': 'Sprache der Texte: {volgorde}',
-    'stap4.taalEigen': ' (eigene Reihenfolge).',
+    'stap4.voorlees': 'Vorlesesprache: {volgorde}',
+    'stap4.voorleesLand': ', danach die Sprache des Landes ({taal}).',
+    'stap4.voorleesGewijzigd':
+      'Die Vorlesesprache wurde geändert: Suche erneut, um die Texte in der neuen Sprache zu bekommen.',
     'stap4.taalLand': ' (Sprache des Landes: {taal}).',
     'stap4.taalLandFout': ' (Sprache des Landes nicht ermittelt).',
     'stap4.teVer': {
@@ -410,6 +402,14 @@ export default {
     // ---- Einstellungen ----
     'inst.taal': 'Sprache',
     'inst.taalAuto': 'Automatisch (Telefon)',
+    'inst.voorlees': 'Vorlesesprache',
+    'inst.voorleesUitleg':
+      'Für jeden POI sucht WikiPoi einen Artikel in der 1. Wahl, sonst in der 2. Wahl, sonst in der ' +
+      'Sprache des Landes. Gilt ab der nächsten Suche.',
+    'inst.voorlees1': '1. Wahl',
+    'inst.voorlees2': '2. Wahl',
+    'inst.voorleesBediening': 'Wie die Bedienung ({taal})',
+    'inst.voorleesGeen': 'Keine',
     'inst.grens': 'Grenze für eigene POIs',
     'inst.grensUitleg':
       'Eigene POIs sind bis zu dieser Entfernung von der Route dabei (mit „immer ansagen“). Außerhalb des ' +

@@ -19,11 +19,21 @@
  *   updateAuto     Automatisch op updates controleren (D3)
  *   taal           Taal van de bediening (0.23.0, onderwerp 6, B1): 'auto'
  *                  (telefoon) of 'nl'/'en'/'de'/'fr'/'es'/'it'
+ *   voorlees1      Voorleestaal, 1e keus (0.24.0, T2): 'bediening' (zoals de
+ *                  bedieningstaal) of een taal uit VOORLEES_TALEN
+ *   voorlees2      Voorleestaal, 2e keus: een taal of 'geen'
+ *
+ * migreerTaalKeuze() neemt één keer de eigen volgorde uit stap 2 (sleutel
+ * wikipoi.taalkeuze, vóór 0.24.0) over als voorleestaal 1/2 (V4b) en wist
+ * die oude sleutel.
  */
 import { EIGEN_MAX_METERS } from './zoekbron.js'
 import { TAAL_INSTELLINGEN, getal } from './vertaal.js'
+import { geldigeVoorlees1, geldigeVoorlees2, voorleesUitOudeKeuze } from './taalvolgorde.js'
 
 export const INSTELLINGEN_SLEUTEL = 'wikipoi.instellingen'
+// Keuze "Taal van de teksten" uit stap 2 (0.17.0–0.23.5).
+export const OUDE_TAALKEUZE_SLEUTEL = 'wikipoi.taalkeuze'
 
 export const CORRIDOR_MIN_METERS = 50
 export const CORRIDOR_MAX_METERS = 500
@@ -43,6 +53,8 @@ export const STANDAARD_INSTELLINGEN = Object.freeze({
   keuzeS: 10,
   updateAuto: true,
   taal: 'auto',
+  voorlees1: 'bediening',
+  voorlees2: 'en',
 })
 
 function standaardOpslag() {
@@ -74,6 +86,8 @@ export function normaliseer(ruw) {
     keuzeS: KEUZE_S_KEUZES.includes(r.keuzeS) ? r.keuzeS : s.keuzeS,
     updateAuto: typeof r.updateAuto === 'boolean' ? r.updateAuto : s.updateAuto,
     taal: TAAL_INSTELLINGEN.includes(r.taal) ? r.taal : s.taal,
+    voorlees1: geldigeVoorlees1(r.voorlees1) || s.voorlees1,
+    voorlees2: geldigeVoorlees2(r.voorlees2) || s.voorlees2,
   }
 }
 
@@ -95,6 +109,35 @@ export function bewaarInstellingen(inst, opslag = standaardOpslag()) {
     // Bewaren is een gemak, geen voorwaarde.
   }
   return n
+}
+
+/**
+ * Eenmalig bij het opstarten (V4b): staat er nog een keuze uit stap 2 van
+ * vóór 0.24.0, dan wordt een eigen volgorde voorleestaal 1/2 (tenzij de
+ * voorleestaal al eerder is ingesteld) en verdwijnt de oude sleutel.
+ * @returns {boolean} true als de instellingen zijn gewijzigd
+ */
+export function migreerTaalKeuze(opslag = standaardOpslag()) {
+  try {
+    const oudTekst = opslag ? opslag.getItem(OUDE_TAALKEUZE_SLEUTEL) : null
+    if (oudTekst === null || oudTekst === undefined) return false
+    opslag.removeItem(OUDE_TAALKEUZE_SLEUTEL)
+    let oud = null
+    try {
+      oud = JSON.parse(oudTekst)
+    } catch {
+      oud = null
+    }
+    const v = voorleesUitOudeKeuze(oud)
+    if (!v) return false
+    const tekst = opslag.getItem(INSTELLINGEN_SLEUTEL)
+    const huidig = tekst ? JSON.parse(tekst) : {}
+    if (huidig && typeof huidig === 'object' && 'voorlees1' in huidig) return false
+    bewaarInstellingen({ ...normaliseer(huidig), ...v }, opslag)
+    return true
+  } catch {
+    return false
+  }
 }
 
 /** "Standaardwaarden terugzetten" (B6). */

@@ -53,17 +53,7 @@ export default {
     'stap2.bron.beide': 'Both',
     'stap2.bron.beide.uitleg': 'Wikidata/Wikipedia and your own POIs.',
     'stap2.voegCsvToe': 'Add a CSV below for your own POIs.',
-    'stap2.taalTitel': 'Language of the texts',
-    'stap2.automatisch': 'Automatic',
-    'stap2.automatischUitleg':
-      "{taal} (your phone's language), then the language of the route's country, then English, French and German.",
-    'stap2.eigenVolgorde': 'Custom order',
-    'stap2.eigenVolgordeUitleg': 'Choose the languages yourself (at most {max}) and their order.',
-    'stap2.omhoog': '{taal} up',
-    'stap2.omlaag': '{taal} down',
-    'stap2.taalUitleg':
-      'If a POI has no article in the first language, step 6 looks at the same location for an article in ' +
-      'a language higher up the list. Changing this clears the search results.',
+    'stap2.voorlees': 'Reading language: {talen} (change via ⚙).',
     'stap2.csvAnder': 'Other own POIs (CSV)',
     'stap2.csvToevoegen': 'Add own POIs (CSV)',
     'stap2.verwijderen': 'Remove',
@@ -162,8 +152,10 @@ export default {
     'stap4.vervangen': ', {aantal} replaced by an own POI',
     'stap4.samengevoegd': { een: ', {aantal} duplicate merged', meer: ', {aantal} duplicates merged' },
     'stap4.viaOsm': ', {aantal} of them via OpenStreetMap',
-    'stap4.taal': 'Language of the texts: {volgorde}',
-    'stap4.taalEigen': ' (custom order).',
+    'stap4.voorlees': 'Reading language: {volgorde}',
+    'stap4.voorleesLand': ", then the country's language ({taal}).",
+    'stap4.voorleesGewijzigd':
+      'The reading language has changed: search again to get the texts in the new language.',
     'stap4.taalLand': " (country's language: {taal}).",
     'stap4.taalLandFout': " (country's language not determined).",
     'stap4.teVer': {
@@ -393,6 +385,14 @@ export default {
     // ---- Settings ----
     'inst.taal': 'Language',
     'inst.taalAuto': 'Automatic (phone)',
+    'inst.voorlees': 'Reading language',
+    'inst.voorleesUitleg':
+      'For each POI, WikiPoi looks for an article in the 1st choice, otherwise in the 2nd choice, ' +
+      'otherwise in the language of the country. Applies from the next search.',
+    'inst.voorlees1': '1st choice',
+    'inst.voorlees2': '2nd choice',
+    'inst.voorleesBediening': 'Same as the app ({taal})',
+    'inst.voorleesGeen': 'None',
     'inst.grens': 'Limit for own POIs',
     'inst.grensUitleg':
       'Own POIs take part up to this distance from the route (with "always announce"). Outside the corridor ' +

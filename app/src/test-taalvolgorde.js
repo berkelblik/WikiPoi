@@ -1,28 +1,28 @@
 /**
  * test-taalvolgorde.js
  *
- * Netwerkloze test voor taalvolgorde.js (0.17.0): automatische en eigen
- * taalvolgorde, de lijst bij "Eigen volgorde" (aan/uit, omhoog/omlaag) en
- * het bewaren/teruglezen van de keuze (met een nagebootste localStorage).
+ * Netwerkloze test voor taalvolgorde.js (0.24.0, taalrollen T2 + T4a):
+ * voorleestaal 1/2, de zoekvolgorde (1e → 2e → land → en → fr → de), de
+ * keuzelijst en het overnemen van de oude eigen volgorde uit stap 2 (V4b).
  *
  * Uitvoeren vanuit app/:  node src/test-taalvolgorde.js
  */
 import assert from 'node:assert'
 import {
   MAX_TALEN,
+  VOORLEES_TALEN,
   basis,
   taalNaam,
-  automatischeVolgorde,
-  schoonKeuze,
-  effectieveVolgorde,
-  beginTalen,
-  lijstRijen,
-  wisselTaal,
-  verplaatsTaal,
+  geldigeVoorlees1,
+  geldigeVoorlees2,
+  voorleesTalen,
+  zoekVolgorde,
+  voorleesOpties,
   volgordeTekst,
-  leesTaalKeuze,
-  bewaarTaalKeuze,
+  lijstTekst,
+  voorleesUitOudeKeuze,
 } from './taalvolgorde.js'
+import { heeft, zetTaal } from './vertaal.js'
 
 let geslaagd = 0
 function test(naam, fn) {
@@ -31,16 +31,7 @@ function test(naam, fn) {
   console.log(`ok - ${naam}`)
 }
 
-function nepOpslag() {
-  const data = {}
-  return {
-    getItem: (k) => (k in data ? data[k] : null),
-    setItem: (k, v) => {
-      data[k] = String(v)
-    },
-    data,
-  }
-}
+zetTaal('nl')
 
 test('basis en taalNaam', () => {
   assert.strictEqual(basis('nl-NL'), 'nl')
@@ -49,96 +40,100 @@ test('basis en taalNaam', () => {
   assert.strictEqual(taalNaam('xx'), 'xx')
 })
 
-test('automatisch: telefoon → land → en → fr → de, zonder dubbele', () => {
-  assert.deepStrictEqual(automatischeVolgorde('nl-NL', 'nl'), ['nl', 'en', 'fr', 'de'])
-  assert.deepStrictEqual(automatischeVolgorde('fr-FR', 'nl'), ['fr', 'nl', 'en', 'de'])
-  assert.deepStrictEqual(automatischeVolgorde('nl-NL', 'it'), ['nl', 'it', 'en', 'fr', 'de'])
-  assert.deepStrictEqual(automatischeVolgorde('nl-NL', null), ['nl', 'en', 'fr', 'de'])
-  assert.deepStrictEqual(automatischeVolgorde('ja-JP', 'cs'), ['ja', 'cs', 'en', 'fr', 'de'])
+test('voorleestalen: ruim 30, uniek, elk met een naam (V1b)', () => {
+  assert.ok(VOORLEES_TALEN.length >= 30)
+  assert.strictEqual(new Set(VOORLEES_TALEN).size, VOORLEES_TALEN.length)
+  VOORLEES_TALEN.forEach((c) => assert.ok(heeft(`taal.${c}`), c))
+  assert.ok(!VOORLEES_TALEN.includes('nb'))
 })
 
-test('automatisch: hoogstens MAX_TALEN, ongeldige codes vallen weg', () => {
-  assert.ok(automatischeVolgorde('nl', 'pl').length <= MAX_TALEN)
-  assert.deepStrictEqual(automatischeVolgorde('n!', 'de'), ['de', 'en', 'fr'])
+test('geldige keuzes: 1e = bediening of taal, 2e = taal of geen', () => {
+  assert.strictEqual(geldigeVoorlees1('bediening'), 'bediening')
+  assert.strictEqual(geldigeVoorlees1('es'), 'es')
+  assert.strictEqual(geldigeVoorlees1('geen'), null)
+  assert.strictEqual(geldigeVoorlees1('ja'), null)
+  assert.strictEqual(geldigeVoorlees2('geen'), 'geen')
+  assert.strictEqual(geldigeVoorlees2('pl'), 'pl')
+  assert.strictEqual(geldigeVoorlees2('bediening'), null)
+  assert.strictEqual(geldigeVoorlees2(undefined), null)
 })
 
-test('schoonKeuze: ongeldig → auto; eigen zonder talen → auto', () => {
-  assert.deepStrictEqual(schoonKeuze(null), { modus: 'auto', talen: [] })
-  assert.deepStrictEqual(schoonKeuze({ modus: 'eigen', talen: [] }), { modus: 'auto', talen: [] })
-  assert.deepStrictEqual(schoonKeuze({ modus: 'eigen', talen: ['de', 'xx', 'de', 'NL'] }), {
-    modus: 'eigen',
-    talen: ['de', 'nl'],
-  })
-  assert.deepStrictEqual(schoonKeuze({ modus: 'raar', talen: ['fr'] }), { modus: 'auto', talen: ['fr'] })
+test('voorleestalen: bediening volgt de bedieningstaal; gelijke 2e keus telt niet', () => {
+  assert.deepStrictEqual(voorleesTalen({ voorlees1: 'bediening', voorlees2: 'en' }, 'nl'), ['nl', 'en'])
+  assert.deepStrictEqual(voorleesTalen({ voorlees1: 'bediening', voorlees2: 'en' }, 'en'), ['en'])
+  assert.deepStrictEqual(voorleesTalen({ voorlees1: 'es', voorlees2: 'en' }, 'nl'), ['es', 'en'])
+  assert.deepStrictEqual(voorleesTalen({ voorlees1: 'es', voorlees2: 'geen' }, 'nl'), ['es'])
+  assert.deepStrictEqual(voorleesTalen({ voorlees1: 'de', voorlees2: 'de' }, 'nl'), ['de'])
+  // Ontbrekend of ongeldig: standaard (bediening, geen 2e)
+  assert.deepStrictEqual(voorleesTalen(null, 'fr'), ['fr'])
 })
 
-test('effectieveVolgorde: auto gebruikt landtaal, eigen niet', () => {
-  assert.deepStrictEqual(effectieveVolgorde({ modus: 'auto', talen: ['de'] }, 'fr-FR', 'nl'), ['fr', 'nl', 'en', 'de'])
-  assert.deepStrictEqual(effectieveVolgorde({ modus: 'eigen', talen: ['de', 'nl'] }, 'fr-FR', 'it'), ['de', 'nl'])
+test('zoekvolgorde: 1e → 2e → land → en → fr → de (T4a, V3a)', () => {
+  // Peters voorbeeld: Spaans en Engels, in Spanje
+  assert.deepStrictEqual(zoekVolgorde({ voorlees1: 'es', voorlees2: 'en' }, 'en', 'es'), [
+    'es',
+    'en',
+    'fr',
+    'de',
+  ])
+  // Nederlands/Engels in Italië
+  assert.deepStrictEqual(zoekVolgorde({ voorlees1: 'bediening', voorlees2: 'en' }, 'nl', 'it'), [
+    'nl',
+    'en',
+    'it',
+    'fr',
+    'de',
+  ])
+  // Land onbekend
+  assert.deepStrictEqual(zoekVolgorde({ voorlees1: 'pl', voorlees2: 'geen' }, 'nl', null), [
+    'pl',
+    'en',
+    'fr',
+    'de',
+  ])
+  // Hoogstens MAX_TALEN
+  const v = zoekVolgorde({ voorlees1: 'pl', voorlees2: 'cs' }, 'nl', 'hu')
+  assert.deepStrictEqual(v, ['pl', 'cs', 'hu', 'en', 'fr', 'de'])
+  assert.ok(v.length <= MAX_TALEN)
 })
 
-test('beginTalen: bewaarde lijst, anders automatisch zonder landtaal', () => {
-  assert.deepStrictEqual(beginTalen({ modus: 'auto', talen: ['de', 'nl'] }, 'nl-NL'), ['de', 'nl'])
-  assert.deepStrictEqual(beginTalen({ modus: 'auto', talen: [] }, 'nl-NL'), ['nl', 'en', 'fr', 'de'])
-  assert.deepStrictEqual(beginTalen(null, 'ja-JP'), ['en', 'fr', 'de'])
-})
-
-test('lijstRijen: gekozen eerst in volgorde, daarna de rest', () => {
-  const rijen = lijstRijen(['de', 'nl'])
+test('keuzelijst op alfabet van de naam in de bedieningstaal', () => {
+  const o = voorleesOpties()
+  assert.strictEqual(o.length, VOORLEES_TALEN.length)
+  const namen = o.map((x) => x.naam)
   assert.deepStrictEqual(
-    rijen.slice(0, 3).map((r) => [r.code, r.gekozen]),
-    [
-      ['de', true],
-      ['nl', true],
-      ['en', false],
-    ]
+    namen,
+    [...namen].sort((a, b) => a.localeCompare(b))
   )
-  assert.strictEqual(rijen.length, 10)
-  assert.strictEqual(rijen[0].naam, 'Duits')
+  assert.strictEqual(o[0].naam, 'Baskisch')
+  zetTaal('en')
+  assert.strictEqual(voorleesOpties()[0].naam, 'Basque')
+  zetTaal('nl')
 })
 
-test('wisselTaal: aan achteraan, uit; nooit 0, nooit meer dan MAX_TALEN', () => {
-  assert.deepStrictEqual(wisselTaal(['nl'], 'de'), ['nl', 'de'])
-  assert.deepStrictEqual(wisselTaal(['nl', 'de'], 'nl'), ['de'])
-  assert.deepStrictEqual(wisselTaal(['nl'], 'nl'), ['nl'])
-  const vol = ['nl', 'en', 'de', 'fr', 'es', 'it']
-  assert.deepStrictEqual(wisselTaal(vol, 'pt'), vol)
-  assert.deepStrictEqual(wisselTaal(['nl'], 'xx'), ['nl'])
+test('teksten: "Spaans → Engels" en "Spaans, Engels"', () => {
+  assert.strictEqual(volgordeTekst(['es', 'en']), 'Spaans → Engels')
+  assert.strictEqual(lijstTekst(['es', 'en']), 'Spaans, Engels')
+  assert.strictEqual(lijstTekst([]), '')
 })
 
-test('verplaatsTaal: omhoog, omlaag, niet voorbij de rand', () => {
-  assert.deepStrictEqual(verplaatsTaal(['nl', 'en', 'de'], 'de', -1), ['nl', 'de', 'en'])
-  assert.deepStrictEqual(verplaatsTaal(['nl', 'en', 'de'], 'nl', 1), ['en', 'nl', 'de'])
-  assert.deepStrictEqual(verplaatsTaal(['nl', 'en'], 'nl', -1), ['nl', 'en'])
-  assert.deepStrictEqual(verplaatsTaal(['nl', 'en'], 'en', 1), ['nl', 'en'])
-  assert.deepStrictEqual(verplaatsTaal(['nl', 'en'], 'fr', 1), ['nl', 'en'])
-})
-
-test('volgordeTekst', () => {
-  assert.strictEqual(volgordeTekst(['nl', 'en', 'fr']), 'Nederlands → Engels → Frans')
-})
-
-test('bewaren en teruglezen', () => {
-  Object.defineProperty(globalThis, 'localStorage', { value: nepOpslag(), configurable: true })
-  assert.deepStrictEqual(leesTaalKeuze(), { modus: 'auto', talen: [] })
-  bewaarTaalKeuze({ modus: 'eigen', talen: ['de', 'nl'] })
-  assert.deepStrictEqual(leesTaalKeuze(), { modus: 'eigen', talen: ['de', 'nl'] })
-  localStorage.setItem('wikipoi.taalkeuze', '{kapot')
-  assert.deepStrictEqual(leesTaalKeuze(), { modus: 'auto', talen: [] })
-})
-
-test('opslag onbruikbaar → standaard, geen fout', () => {
-  const kapot = {
-    getItem: () => {
-      throw new Error('kapot')
-    },
-    setItem: () => {
-      throw new Error('kapot')
-    },
-  }
-  Object.defineProperty(globalThis, 'localStorage', { value: kapot, configurable: true })
-  bewaarTaalKeuze({ modus: 'eigen', talen: ['de'] })
-  assert.deepStrictEqual(leesTaalKeuze(), { modus: 'auto', talen: [] })
+test('oude eigen volgorde → 1e en 2e keus (V4b)', () => {
+  assert.deepStrictEqual(voorleesUitOudeKeuze({ modus: 'eigen', talen: ['de', 'nl', 'en'] }), {
+    voorlees1: 'de',
+    voorlees2: 'nl',
+  })
+  assert.deepStrictEqual(voorleesUitOudeKeuze({ modus: 'eigen', talen: ['sv'] }), {
+    voorlees1: 'sv',
+    voorlees2: 'geen',
+  })
+  assert.deepStrictEqual(voorleesUitOudeKeuze({ modus: 'eigen', talen: ['xx', 'it'] }), {
+    voorlees1: 'it',
+    voorlees2: 'geen',
+  })
+  assert.strictEqual(voorleesUitOudeKeuze({ modus: 'auto', talen: ['de'] }), null)
+  assert.strictEqual(voorleesUitOudeKeuze({ modus: 'eigen', talen: [] }), null)
+  assert.strictEqual(voorleesUitOudeKeuze(null), null)
+  assert.strictEqual(voorleesUitOudeKeuze('kapot'), null)
 })
 
 console.log(`\n${geslaagd} tests geslaagd.`)

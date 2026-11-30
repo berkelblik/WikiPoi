@@ -136,6 +136,25 @@
   font-size: 14px;
 }
 
+.inst-taallijst {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+  font-size: 14px;
+}
+
+.inst-taallijst span {
+  min-width: 5.5em;
+}
+
+.inst-taallijst select {
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+  font-size: 14px;
+}
+
 .inst-uitkomst {
   font-size: 14px;
 }
