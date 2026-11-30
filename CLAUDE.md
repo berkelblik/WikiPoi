@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 30 november 2026, versie **0.23.3** (bediening nl/en/de/fr).
+Stand: 30 november 2026, versie **0.23.5** (bediening nl/en/de/fr/es/it).
 
 ## Wat is WikiPoi
 
@@ -61,13 +61,20 @@ Stand: 30 november 2026, versie **0.23.3** (bediening nl/en/de/fr).
   `trigger.js`, `poiKeuze.js`, `track.js`, `positieFilter.js`, `positieBron.js`, `voorleestekst.js`,
   `EcoScherm.jsx`, `KeuzeVenster.jsx`, `logboek.js`, `simulatie.js`, `mp3bron.js`, `audioOpslag.js`),
   `app/src/over/` (Welkom, Over WikiPoi, Instellingen, updatecontrole), `app/src/components/RouteMap.jsx`.
-- **Vertaling**: `app/src/vertaal.js` + `app/src/talen/{nl,en,de,fr}.js`. Elke zichtbare tekst via `t('sleutel')`;
+- **Vertaling**: `app/src/vertaal.js` + `app/src/talen/{nl,en,de,fr,es,it}.js`. Elke zichtbare tekst via `t('sleutel')`;
   nieuwe sleutels in **alle** talen (test-vertaling.js controleert sleutels en `{plaatshouders}`).
   Logboek altijd Nederlands; CSV-importfouten (gedeeld met EuroPoi) Nederlands.
   Duits: *du*-vorm; "POI" in de bediening, "Sehenswürdigkeit" in gesproken tekst.
   Frans: *vous*-vorm; "POI" in de bediening (onveranderlijk: "3 POI"), "lieu d’intérêt" in gesproken
   tekst; meervoud: 0 en 1 enkelvoud; vaste spatie (U+00A0) vóór `: ; ! ?` en binnen `« »` (niet in
   commentaar: oxlint); typografische apostrof ’; taalnamen met kleine letter.
+  Spaans: *tú*-vorm, Spaans van Spanje (stem es-ES); "POI" onveranderlijk, "lugar de interés" in gesproken
+  tekst; meervoud: alleen 1 enkelvoud; ¿ en ¡ bij vragen en uitroepen.
+  Italiaans: *tu*-vorm; "POI" onveranderlijk, "luogo di interesse" in gesproken tekst; meervoud: alleen 1
+  enkelvoud; typografische apostrof ’.
+  Bij een nieuwe taal ook: `TAAL_INSTELLINGEN`/`EIGEN_NAAM`/`STEM` (vertaal.js), `KLOK_ZINNEN` en
+  `AFSTAND_ZINNEN` (taal.js), categorienamen in `src/poi-categories.js` (anders terugval op Nederlands),
+  `test-instellingen.js`.
 - Pure logica in losse modules zodat ze in Node te testen zijn; `useOnderweg.js` is niet in Node te
   importeren (fietsbel.mp3). In de hook: callbacks die elkaar aanroepen via refs.
 
@@ -107,14 +114,14 @@ Controleer versionCode/versionName en de SHA-256 hierboven. De APK blijft in `ap
 Playwright/Chromium headless (eerst installeren). GPX op `input[type=file]` nr. 0, CSV nr. 1;
 "Alleen eigen POI's" via label; stap 8 = `locator('section').last`. GPS nabootsen met
 `permissions=['geolocation']` + `set_geolocation`; voorlezen nabootsen met een nep-`speechSynthesis`
-via `add_init_script`. Taal testen met `locale='de-DE'`, `'fr-FR'` e.d. Controleer op afgekapte tekst en op
+via `add_init_script`. Taal testen met `locale='de-DE'`, `'fr-FR'`, `'es-ES'`, `'it-IT'` e.d. Controleer op afgekapte tekst en op
 `scrollWidth` > schermbreedte.
 
 ## Stand en planning
 
 Gedaan t/m 0.23.3: trigger bij POI én routepunt, grote cirkel om zelf gekozen POI's (0.23.1),
 pluscode als locatie, samenvattingen ophalen bij start (0.20.0), welkom + Over (0.21.0),
-instellingen + updatecontrole (0.22.x), vertaling nl/en (0.23.0), de (0.23.2) en fr (0.23.3).
+instellingen + updatecontrole (0.22.x), vertaling nl/en (0.23.0), de (0.23.2), fr (0.23.3), es (0.23.4) en it (0.23.5).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
