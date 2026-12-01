@@ -1,8 +1,8 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 1 december 2026, versie **0.24.5** (bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
-aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI).
+Stand: 1 december 2026, versie **0.24.6** (bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL).
 
 ## Wat is WikiPoi
 
@@ -60,6 +60,9 @@ aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord;
   (`~/java/21.*`), cmdline-tools in `~/android-sdk/cmdline-tools/latest`, `sdkmanager "platform-tools"
   "platforms;android-36" "build-tools;36.0.0"`, `npm ci` in `app/`, sleutel terugzetten (Peter).
 - Wikidata/Overpass blokkeren soms het gedeelde Codespace-IP (403/406): eerst daaraan denken.
+- Cloudsessie: omgeving **"WikiPoi"** (persoonlijk) geeft toegang tot query/www.wikidata.org en
+  nl/de/en/fr.wikipedia.org. Node-scripts: `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt`
+  en een eigen `User-Agent` (anders 403 van Wikidata).
 
 ## Structuur
 
@@ -99,6 +102,14 @@ aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord;
   (N4a) labeltalen in de SPARQL: [taal 1, landtaal (`landLanguage`), 'mul', overige]; N5a: een naam
   zonder taal ('mul') krijgt de stem van de toelichting (`labelTaal(poi, toelichtingTaal)`, niet bij eigen
   POI's); N6a: namen worden nooit vertaald (ook niet met DeepL).
+  **DeepL** (0.24.6, D1–D5, V1a–V9a): `app/src/deepl.js` (puur, in Node getest: `deeplCode`, `controleerSleutel`
+  via `/v2/usage`, `vertaalTeksten` max. 50 per verzoek, `kiesDeeplArtikel` = artikel in de landtaal van de POI,
+  `vertaalSamenvattingen` met opslag `wikipoi.deeplCache`, `deeplLogTekst`) + `app/src/deeplHttp.js`
+  (CapacitorHttp, alleen in de app; webversie: geen DeepL). Sleutel los bewaard (`wikipoi.deepl`), nooit in
+  logboek/export; vertalen alleen na geslaagde controle, bij het ophalen van de samenvattingen
+  (`fetchMissingSummaries`), alleen `extractShort` van Wikipedia (niet de naam, niet de Wikidata-zin).
+  Vertaalde entry: `summary.lang` = voorleestaal 1, `summary.origineel`, `vertaling: { van, door }`; mislukt:
+  `vertaalFout` + regel in stap 6. Instellingen → "Vertalen met DeepL"; Over → Privacy (`over.privacyDeepl`).
   Instellingen in `instellingen.js`; een oude eigen volgorde uit stap 2 (`wikipoi.taalkeuze`) wordt bij
   de start één keer overgenomen (`migreerTaalKeuze`).
 - **Aankondigingen** (0.24.2, T1a, `aankondigtaal.js`): klokrichting, afstand, "Hier twee …" en de
@@ -130,7 +141,7 @@ Alles in één keer, vanuit de hoofdmap:
 cd src && for t in test-*.js; do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ../app && for t in $(find src -name 'test-*.js' | sort); do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ..
 ```
 
-Verwacht: 28 regels, alle "geslaagd" (12 in `src/`, 16 in `app/src/`). `| tail -1` verbergt de foutcode:
+Verwacht: 29 regels, alle "geslaagd" (12 in `src/`, 17 in `app/src/`). `| tail -1` verbergt de foutcode:
 bij twijfel de volledige uitvoer van die test bekijken. Nieuwe pure logica krijgt een `test-*.js`.
 
 ## Bouwen en controleren (release-APK)
@@ -155,27 +166,27 @@ via `add_init_script`. Taal testen met `locale='de-DE'`, `'fr-FR'`, `'es-ES'`, `
 
 ## Stand en planning
 
-Gedaan t/m 0.24.5: trigger bij POI én routepunt, grote cirkel om zelf gekozen POI's (0.23.1),
+Gedaan t/m 0.24.6: trigger bij POI én routepunt, grote cirkel om zelf gekozen POI's (0.23.1),
 pluscode als locatie, samenvattingen ophalen bij start (0.20.0), welkom + Over (0.21.0),
 instellingen + updatecontrole (0.22.x), vertaling nl/en (0.23.0), de (0.23.2), fr (0.23.3), es (0.23.4) en it (0.23.5),
 Voorleestaal 1/2 in Instellingen (0.24.0, T2 + T4a; stap 2 "Taal van de teksten" vervallen),
 naam in de taal van het artikel als er geen naam in voorleestaal 1 is (0.24.1, N1a),
 aankondigingen in de telefoontaal (0.24.2, T1a), naam in de taal van het land + categoriewoord (0.24.3), webversie (0.24.4),
-land en landtaal per POI (0.24.5, T3a).
+land en landtaal per POI (0.24.5, T3a), vertalen met DeepL (0.24.6).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
 1. **Testrit 0.23.1** nog te rijden (Cammock/Twentekanaal met "ook bij de route melden"); daarna
    beslissen over **W1/E1** (kleine POI binnen een grote cirkel belandt vaak in "Later beluisteren").
-2. **Taalrollen 0.24.x** (afgesproken ontwerp, zie `OVERDRACHT.md`; 0.24.0–0.24.5 gedaan; volgende:
-   **0.24.6 DeepL**;
-   ElevenLabs later (0.24.7, eerst kostenvoorstel).
+2. **Taalrollen 0.24.x** (afgesproken ontwerp, zie `OVERDRACHT.md`; 0.24.0–0.24.6 gedaan; volgende:
+   ElevenLabs (0.24.7, eerst kostenvoorstel) of door naar 0.25.0 (keuze Peter).
    Daarna: foutafhandeling + `Api-User-Agent` + Esri-voorwaarden (0.25.0), eigen icoon en
    splash (0.26.0), handleiding + privacyverklaring + installatie-instructie (0.27.0), eerste
    GitHub Release **0.30.0-beta** (vooraf `TEST_SIMULATIE`/`TEST_ACHTERGROND` herzien, README,
    derde offline kopie van de `.jks`).
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
    Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).
+   Idee: Burg Bentheim e.d. ("Schloss" i.p.v. "Burg" in Wikidata) worden door Kastelen gemist.
 4. Geparkeerd: Android Auto (vereist Google Play), native FLP-plugin, offline rijden (O1/O2/O5).
 
 ## Bewust niet veranderen
