@@ -5,7 +5,7 @@ dit document vult dat aan met de stand van deze chat en het afgesproken ontwerp 
 
 ## 1. Stand
 
-- Versie op GitHub: **0.24.6**. Peter bouwt de APK zelf in zijn Codespace: `cd /workspaces/WikiPoi && git pull`,
+- Versie op GitHub: **0.24.7**. Peter bouwt de APK zelf in zijn Codespace: `cd /workspaces/WikiPoi && git pull`,
   daarna het bouwcommando uit `CLAUDE.md` **zonder** het `npm version`-deel (het versienummer staat al in
   `app/package.json`). Let op: eerst pullen, anders bouwt hij de oude versie (gebeurde bij 0.24.2).
 - **Webversie live**: https://wikipoi.europoi.nl (HTTPS afgedwongen, installeerbaar als PWA). Wordt
@@ -85,7 +85,8 @@ dit document vult dat aan met de stand van deze chat en het afgesproken ontwerp 
 | 0.24.4 | ✔ Webversie wikipoi.europoi.nl |
 | 0.24.5 | ✔ T3a: land en landtaal per POI (L1c, L2a, L3a, L4a, L6a, L7a, L8a); "artikel via de ligging" per landtaal |
 | 0.24.6 | ✔ D1–D5 + V1a–V9a: DeepL-sleutel, vertalen, opslag, meldingen, privacytekst |
-| **0.24.7 (of later)** | **L1: ElevenLabs (eerst kostenvoorstel)** — of door naar 0.25.0 |
+| 0.24.7 | ✔ S2a: melding "Nog niet opgeslagen — tik op Controleren" bij de DeepL-sleutel |
+| **0.24.8 (of later)** | **L1: ElevenLabs (eerst kostenvoorstel)** — of door naar 0.25.0 |
 | 0.25.0 e.v. | Foutafhandeling + `Api-User-Agent` + Esri-voorwaarden, icoon en splash, handleiding + privacy + installatie-instructie, eerste Release **0.30.0-beta** |
 
 Ideeën voor later (nog geen akkoord): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw
@@ -98,6 +99,11 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 
 ## 5. Technische aantekeningen voor de bouwer
 
+- **Proef 0.24.6 (Peter, 1 dec, telefoon):** sleutel geldig (tegoed 1.000.000 tekens/maand), Burg Altena
+  (Schüttorf) uit de Duitse Wikipedia correct vertaald met "Vertaald uit het Duits met DeepL.". Peter miste
+  een bewaarknop → 0.24.7 S2a. Niet gekozen: S1a (knop "Opslaan en controleren"), S3a (uitleg zonder
+  "500.000"). Let op: Peter deelde een schermafdruk met (een deel van) de sleutel zichtbaar; geadviseerd
+  een nieuwe sleutel te maken.
 - **0.24.6 (DeepL)** gebouwd: zie CLAUDE.md (Taalvolgorde → DeepL). Klikproef alleen met nagebootste DeepL
   (tijdelijk `deeplBeschikbaar = true` + fetch in `deeplHttp.js`, niet vastgelegd). Echte proef: Peter met
   eigen sleutel in de app. Proef 0.24.5 (De Lutte–Schüttorf–Ochtrup, 1 dec): zoeken en landtaal klopten
@@ -144,5 +150,5 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.24.6. Lees CLAUDE.md en OVERDRACHT.md.
-> Eerst de proefresultaten van 0.24.6 (DeepL) bespreken; daarna 0.24.7 (ElevenLabs, kostenvoorstel) of 0.25.0.
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.24.7. Lees CLAUDE.md en OVERDRACHT.md.
+> Eerst kiezen: 0.24.8 (ElevenLabs, kostenvoorstel) of door naar 0.25.0; daarna een voorstel met codes.
