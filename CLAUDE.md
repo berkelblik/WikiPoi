@@ -1,8 +1,8 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 30 november 2026, versie **0.24.2** (bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
-aankondigingen in de telefoontaal).
+Stand: 1 december 2026, versie **0.24.3** (bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord).
 
 ## Wat is WikiPoi
 
@@ -78,8 +78,11 @@ aankondigingen in de telefoontaal).
   `test-instellingen.js`.
 - **Taalvolgorde** (0.24.0, `taalvolgorde.js`): voorleestaal 1e keus (`voorlees1`: `'bediening'` of een taal
   uit `VOORLEES_TALEN`, ±30) → 2e keus (`voorlees2`, of `'geen'`) → taal van het land (nog één per route,
-  per POI in 0.24.4) → en → fr → de. Naam: `naamUitArtikel` (`src/wikidata-search.js`); sinds 0.24.1
-  (N1a) de artikeltitel in de artikeltaal als artikel én naam niet in voorleestaal 1 zijn.
+  per POI in 0.24.5) → en → fr → de. Naam: `naamUitArtikel` (`src/wikidata-search.js`); sinds 0.24.1
+  (N1a) de artikeltitel in de artikeltaal als artikel én naam niet in voorleestaal 1 zijn. Sinds 0.24.3
+  (N4a) labeltalen in de SPARQL: [taal 1, landtaal (`landLanguage`), 'mul', overige]; N5a: een naam
+  zonder taal ('mul') krijgt de stem van de toelichting (`labelTaal(poi, toelichtingTaal)`, niet bij eigen
+  POI's); N6a: namen worden nooit vertaald (ook niet met DeepL).
   Instellingen in `instellingen.js`; een oude eigen volgorde uit stap 2 (`wikipoi.taalkeuze`) wordt bij
   de start één keer overgenomen (`migreerTaalKeuze`).
 - **Aankondigingen** (0.24.2, T1a, `aankondigtaal.js`): klokrichting, afstand, "Hier twee …" en de
@@ -89,6 +92,9 @@ aankondigingen in de telefoontaal).
   bedieningstalen + pt. Taal bepaald bij de start van stap 8 (`stemmen.js`: `bepaalAankondigTaal`, via
   `TextToSpeech.getSupportedLanguages()` / `speechSynthesis.getVoices()`), regel in het logboek en in
   Instellingen onder Voorleestaal. Zichtbare teksten van het keuzevenster blijven in de bedieningstaal.
+  Categoriewoord (0.24.3, C1a–C5a, `categorieWoord`): klinkt de naam in een andere taal dan de
+  aankondiging, dan eerst "Iglesia:" e.d. in de aankondigtaal; alleen kerken/molens/musea/kastelen/natuur,
+  30 talen, niet bij eigen POI's; geen plaatsnaam (C4a).
 - Pure logica in losse modules zodat ze in Node te testen zijn; `useOnderweg.js` is niet in Node te
   importeren (fietsbel.mp3). In de hook: callbacks die elkaar aanroepen via refs.
 
@@ -133,22 +139,22 @@ via `add_init_script`. Taal testen met `locale='de-DE'`, `'fr-FR'`, `'es-ES'`, `
 
 ## Stand en planning
 
-Gedaan t/m 0.24.2: trigger bij POI én routepunt, grote cirkel om zelf gekozen POI's (0.23.1),
+Gedaan t/m 0.24.3: trigger bij POI én routepunt, grote cirkel om zelf gekozen POI's (0.23.1),
 pluscode als locatie, samenvattingen ophalen bij start (0.20.0), welkom + Over (0.21.0),
 instellingen + updatecontrole (0.22.x), vertaling nl/en (0.23.0), de (0.23.2), fr (0.23.3), es (0.23.4) en it (0.23.5),
 Voorleestaal 1/2 in Instellingen (0.24.0, T2 + T4a; stap 2 "Taal van de teksten" vervallen),
 naam in de taal van het artikel als er geen naam in voorleestaal 1 is (0.24.1, N1a),
-aankondigingen in de telefoontaal (0.24.2, T1a).
+aankondigingen in de telefoontaal (0.24.2, T1a), naam in de taal van het land + categoriewoord (0.24.3).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
 1. **Testrit 0.23.1** nog te rijden (Cammock/Twentekanaal met "ook bij de route melden"); daarna
    beslissen over **W1/E1** (kleine POI binnen een grote cirkel belandt vaak in "Later beluisteren").
-2. **Taalrollen 0.24.x** (afgesproken ontwerp, zie `OVERDRACHT.md`; 0.24.0–0.24.2 gedaan; volgende:
-   **0.24.3 webversie** (Web-W1a–W5a: GitHub Pages via Actions,
+2. **Taalrollen 0.24.x** (afgesproken ontwerp, zie `OVERDRACHT.md`; 0.24.0–0.24.3 gedaan; volgende:
+   **0.24.4 webversie** (Web-W1a–W5a: GitHub Pages via Actions,
    `wikipoi.europoi.nl` — DNS-regel bij Mijndomein staat er al, Pages-instelling nog door Peter;
-   browser-aanpassingen; PWA), dan 0.24.4 T3 land per POI; 0.24.5 DeepL;
-   ElevenLabs later (0.24.6, eerst kostenvoorstel).
+   browser-aanpassingen; PWA), dan 0.24.5 T3 land per POI; 0.24.6 DeepL;
+   ElevenLabs later (0.24.7, eerst kostenvoorstel).
    Daarna: foutafhandeling + `Api-User-Agent` + Esri-voorwaarden (0.25.0), eigen icoon en
    splash (0.26.0), handleiding + privacyverklaring + installatie-instructie (0.27.0), eerste
    GitHub Release **0.30.0-beta** (vooraf `TEST_SIMULATIE`/`TEST_ACHTERGROND` herzien, README,
