@@ -78,7 +78,11 @@
   // Terugvaltalen voor het Wikipedia-artikel, na de eerste (telefoon)taal.
   // Elke taal is een extra OPTIONAL in de query; houd de lijst kort.
   const DEFAULT_FALLBACK_LANGUAGES = ['en', 'fr', 'de'];
-  const MAX_LANGUAGES = 6;
+  // 8 sinds 0.24.5 (T3a): twee voorleestalen + soms twee landtalen + en/fr/de.
+  const MAX_LANGUAGES = 8;
+  // Hoogstens zoveel landtalen langs één route krijgen een eigen naamveld
+  // (?land0, ?land1, …) in de query (0.24.5, T3a).
+  const MAX_LAND_LANGUAGES = 4;
   // Extra labeltaal direct na de eerste taal: 'mul' = taalonafhankelijk
   // label (Wikidata, sinds 2024), vaak gevuld bij eigennamen.
   const LABEL_EXTRA_LANGUAGES = ['mul'];
@@ -132,6 +136,26 @@
   }
 
   /**
+   * Landtalen langs de route (0.24.5, T3a): geldige basiscodes, uniek, in
+   * volgorde, hoogstens MAX_LAND_LANGUAGES. Leeg zonder options.landLanguages.
+   *
+   * @param {object} [options]
+   * @returns {string[]}
+   */
+  function resolveLandLanguages(options) {
+    const raw = options && Array.isArray(options.landLanguages) ? options.landLanguages : [];
+    const out = [];
+    for (const code of raw) {
+      if (typeof code !== 'string') continue;
+      const c = code.trim().toLowerCase().replace(/_/g, '-').split('-')[0];
+      if (!/^[a-z]{2,3}$/.test(c) || out.includes(c)) continue;
+      out.push(c);
+      if (out.length >= MAX_LAND_LANGUAGES) break;
+    }
+    return out;
+  }
+
+  /**
    * Bouwt de SPARQL-query voor een bounding-box-zoekopdracht.
    *
    * Per taal uit resolveLanguages() een aparte OPTIONAL-variabele ?art0,
@@ -159,6 +183,11 @@
    *   resultaat als `propertyValue` (zie parseSparqlResults()).
    * @param {string} [options.landLanguage] - taal van het land (0.24.3, N4a):
    *   komt voor de naam direct na de eerste taal, vóór 'mul' en de overige talen
+   * @param {string[]} [options.landLanguages] - alle landtalen langs de route
+   *   (0.24.5, T3a): per taal een extra veld ?land0, ?land1, … met de naam
+   *   van het item in die taal, zodat de app daarna per POI de naam in de
+   *   taal van zijn eigen land kan kiezen (kiesVoorLand()). De eerste telt
+   *   ook als options.landLanguage als die ontbreekt.
    * @param {boolean} [options.optimizerHint=false] - zet de queryoptimizer
    *   van de server uit (hint:Query hint:optimizer "None"), zodat de stappen
    *   in de geschreven volgorde worden uitgevoerd. Metingen (sept. 2026)
@@ -212,8 +241,18 @@
     // van het land (options.landLanguage), dan 'mul', dan de overige talen.
     // Zo krijgt een Nederlandse kerk zonder Spaanse naam de Nederlandse naam
     // en niet de Engelse (die een Engelse stem onverstaanbaar uitsprak).
-    const land = String(options.landLanguage || '').trim().toLowerCase();
+    const landTalen = resolveLandLanguages(options);
+    const land = String(options.landLanguage || landTalen[0] || '').trim().toLowerCase();
     const landLabel = LANGUAGE_CODE_RE.test(land) ? [land] : [];
+    // Naam per landtaal (0.24.5, T3a): los van de labelservice, die per
+    // query maar één voorkeursvolgorde kent.
+    const landVars = landTalen.map((l, i) => '?land' + i);
+    const landClauses = landTalen
+      .map(
+        (l, i) =>
+          '  OPTIONAL { ?item rdfs:label ?land' + i + ' . FILTER(LANG(?land' + i + ') = "' + l + '") }\n'
+      )
+      .join('');
     const labelLanguages = [];
     [languages[0]]
       .concat(landLabel, LABEL_EXTRA_LANGUAGES, languages.slice(1))
@@ -224,6 +263,7 @@
     return (
       'SELECT ?item ?itemLabel ?itemDescription ?location ?sitelinks ' +
       articleVars.join(' ') +
+      (landVars.length > 0 ? ' ' + landVars.join(' ') : '') +
       propertyValueSelect +
       ' WHERE {\n' +
       hintClause +
@@ -244,6 +284,7 @@
       typeClause +
       '?item wikibase:sitelinks ?sitelinks .\n' +
       articleClauses +
+      landClauses +
       requireClause +
       '  SERVICE wikibase:label { bd:serviceParam wikibase:language "' +
       labelLanguages.join(',') +
@@ -286,12 +327,16 @@
    *   liever het artikel in de lokale taal dan het Engelse).
    *   `propertyValue` is alleen aanwezig als de query met options.hasProperty
    *   is opgebouwd en de binding een waarde voor ?propertyValue bevat.
+   *   `naamBron` is de naam zoals Wikidata hem gaf ({ label, labelLanguage }),
+   *   `landLabels` ({ taal: naam }, alleen met landLanguages) de namen in de
+   *   landtalen langs de route (0.24.5, T3a; zie kiesVoorLand()).
    *   `matchedTypes` is alleen aanwezig als de query met options.instanceOf
    *   is opgebouwd: de QID uit die lijst waarlangs dit item gevonden is.
    *   Eén item kan dan meerdere keren voorkomen (één keer per QID);
    *   dedupeById() voegt de matchedTypes van zulke dubbelen samen.
    */
-  function parseSparqlResults(sparqlJson, languages) {
+  function parseSparqlResults(sparqlJson, languages, landLanguages) {
+    const landTalen = Array.isArray(landLanguages) ? landLanguages : [];
     const bindings =
       (sparqlJson && sparqlJson.results && sparqlJson.results.bindings) || [];
 
@@ -335,6 +380,16 @@
         const m = /^https?:\/\/([a-z0-9-]+)\.wikipedia\.org\//i.exec(b.article.value);
         result.articleLanguage = m ? m[1].toLowerCase() : null;
         if (result.articleLanguage) result.articles[result.articleLanguage] = result.wikipediaUrl;
+      }
+      // Naam zoals Wikidata hem gaf, vóór naamUitArtikel(): nodig om per POI
+      // opnieuw te kiezen (kiesVoorLand(), 0.24.5).
+      result.naamBron = { label: result.label, labelLanguage: result.labelLanguage };
+      if (landTalen.length > 0) {
+        result.landLabels = {};
+        landTalen.forEach((l, i) => {
+          const v = b['land' + i];
+          if (v && v.value) result.landLabels[l] = v.value;
+        });
       }
       naamUitArtikel(result, languages);
       if (b.propertyValue && b.propertyValue.value !== undefined) {
@@ -422,6 +477,47 @@
     if (!zonderNaam) result.naamWikidata = result.label;
     result.label = naam;
     result.labelLanguage = eerste;
+  }
+
+  /**
+   * Artikel en naam per POI opnieuw kiezen voor de taal van zijn eigen land
+   * (0.24.5, T3a). `languages` is de volgorde voor déze POI (voorleestaal 1
+   * → 2 → landtaal van de POI → en → fr → de):
+   *   - artikel: het eerste uit `articles` in die volgorde (zonder treffer
+   *     blijft het bestaande artikel staan);
+   *   - naam: de naam van Wikidata (naamBron); is die niet in de eerste taal
+   *     en is er een naam in de landtaal van de POI (landLabels), dan die
+   *     (zelfde voorrang als N4a: taal 1 → landtaal → 'mul' → overige);
+   *   - daarna naamUitArtikel() zoals bij het zoeken.
+   * Geeft een nieuw object terug met `landTaal`; zonder naamBron (oude
+   * resultaten) alleen het artikel en de landtaal.
+   *
+   * @param {object} result - één resultaat van parseSparqlResults
+   * @param {string[]} languages - volgorde voor deze POI
+   * @param {?string} landTaal - bijv. 'de', of null
+   * @returns {object}
+   */
+  function kiesVoorLand(result, languages, landTaal) {
+    const r = Object.assign({}, result, { landTaal: landTaal || null });
+    const talen = resolveLanguages({ languages: languages });
+    const artikelen = r.articles || {};
+    const taalArtikel = talen.find((l) => artikelen[l]);
+    if (taalArtikel) {
+      r.wikipediaUrl = artikelen[taalArtikel];
+      r.articleLanguage = taalArtikel;
+    }
+    if (!r.naamBron) return r;
+    delete r.naamWikidata;
+    r.label = r.naamBron.label;
+    r.labelLanguage = r.naamBron.labelLanguage;
+    const basisTaal = (c) => String(c || '').toLowerCase().split('-')[0];
+    const landNaam = landTaal && r.landLabels ? r.landLabels[landTaal] : null;
+    if (landNaam && basisTaal(r.labelLanguage) !== talen[0]) {
+      r.label = landNaam;
+      r.labelLanguage = landTaal;
+    }
+    naamUitArtikel(r, talen);
+    return r;
   }
 
   /**
@@ -765,7 +861,7 @@
         // hiërarchie aan het instanceOf-filter voldoet. Dedupliceren
         // voorkomt dat de aanroeper (en uiteindelijk de CSV) hetzelfde
         // punt dubbel krijgt.
-        return dedupeById(parseSparqlResults(data, languages));
+        return dedupeById(parseSparqlResults(data, languages, resolveLandLanguages(options)));
       } catch (err) {
         lastError = err;
         const hasRetriesLeft = attempt < maxRetries;
@@ -787,6 +883,8 @@
     parseWktPoint,
     parseSparqlResults,
     naamUitArtikel,
+    resolveLandLanguages,
+    kiesVoorLand,
     dedupeById,
     dedupeByProximity,
     searchWikidataBox,

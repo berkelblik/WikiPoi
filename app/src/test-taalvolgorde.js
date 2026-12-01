@@ -17,6 +17,8 @@ import {
   geldigeVoorlees2,
   voorleesTalen,
   zoekVolgorde,
+  volgordeVoorPoi,
+  routeVolgorde,
   voorleesOpties,
   volgordeTekst,
   lijstTekst,
@@ -95,6 +97,26 @@ test('zoekvolgorde: 1e → 2e → land → en → fr → de (T4a, V3a)', () => {
   const v = zoekVolgorde({ voorlees1: 'pl', voorlees2: 'cs' }, 'nl', 'hu')
   assert.deepStrictEqual(v, ['pl', 'cs', 'hu', 'en', 'fr', 'de'])
   assert.ok(v.length <= MAX_TALEN)
+})
+
+test('0.24.5 (T3a): volgorde per POI en voor de hele route', () => {
+  assert.deepStrictEqual(volgordeVoorPoi(['es', 'en'], 'de'), ['es', 'en', 'de', 'fr'])
+  assert.deepStrictEqual(volgordeVoorPoi(['es'], null), ['es', 'en', 'fr', 'de'])
+  assert.deepStrictEqual(routeVolgorde(['es', 'it'], ['nl', 'de']), ['es', 'it', 'nl', 'de', 'en', 'fr'])
+  assert.deepStrictEqual(routeVolgorde(['pl', 'cs'], ['nl', 'fr', 'de']), [
+    'pl',
+    'cs',
+    'nl',
+    'fr',
+    'de',
+    'en',
+  ])
+  assert.deepStrictEqual(routeVolgorde(['nl'], []), ['nl', 'en', 'fr', 'de'])
+  // zoekVolgorde blijft gelijk aan volgordeVoorPoi met de voorleestalen
+  assert.deepStrictEqual(
+    zoekVolgorde({ voorlees1: 'es', voorlees2: 'en' }, 'nl', 'it'),
+    volgordeVoorPoi(['es', 'en'], 'it')
+  )
 })
 
 test('keuzelijst op alfabet van de naam in de bedieningstaal', () => {

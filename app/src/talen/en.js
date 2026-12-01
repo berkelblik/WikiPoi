@@ -158,6 +158,9 @@ export default {
       'The reading language has changed: search again to get the texts in the new language.',
     'stap4.taalLand': " (country's language: {taal}).",
     'stap4.taalLandFout': " (country's language not determined).",
+    'stap4.talenLanden': "; the countries' languages: {lijst}.",
+    'stap4.voorleesLanden': ", then the country's language: {lijst}.",
+    'stap4.landPois': { een: '{taal} ({aantal} POI)', meer: '{taal} ({aantal} POIs)' },
     'stap4.teVer': {
       een: '{aantal} own POI is further than {km} from the route: visible on the map, but not included.',
       meer: '{aantal} own POIs are further than {km} from the route: visible on the map, but not included.',

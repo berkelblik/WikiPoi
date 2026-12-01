@@ -16,6 +16,7 @@ const {
   buildBoxQuery,
   parseSparqlResults,
   dedupeById,
+  kiesVoorLand,
 } = require('./wikidata-search.js');
 
 let passed = 0;
@@ -381,6 +382,108 @@ test('N1a: geen naam (label = QID) → titel in artikeltaal', () => {
   assert.strictEqual(r.label, 'Hervormde kerk');
   assert.strictEqual(r.labelLanguage, 'nl');
   assert.strictEqual(r.naamWikidata, undefined);
+});
+
+// --- 0.24.5 (T3a): landtaal per POI ------------------------------------------
+
+test('T3a: landLanguages → naamveld per landtaal, eerste telt als landLanguage', () => {
+  const q = buildBoxQuery(bbox, { languages: ['es', 'nl', 'de', 'en'], landLanguages: ['nl', 'de', 'x"y'] });
+  assert.ok(q.includes('?land0 ?land1'));
+  assert.ok(q.includes('OPTIONAL { ?item rdfs:label ?land0 . FILTER(LANG(?land0) = "nl") }'));
+  assert.ok(q.includes('OPTIONAL { ?item rdfs:label ?land1 . FILTER(LANG(?land1) = "de") }'));
+  assert.ok(!q.includes('?land2'));
+  assert.ok(q.includes('wikibase:language "es,nl,mul,de,en"'));
+  // Zonder landLanguages: geen extra velden (zoals vóór 0.24.5).
+  assert.ok(!buildBoxQuery(bbox, { languages: ['es', 'en'] }).includes('?land0'));
+});
+
+// Grenskerk in Duitsland, gevonden met route-landtalen nl → de.
+const route = ['es', 'nl', 'de', 'en', 'fr'];
+const grens = (label, lang, arts, landen) => ({
+  results: {
+    bindings: [
+      Object.assign(
+        {
+          item: { value: 'http://www.wikidata.org/entity/Q7' },
+          itemLabel: lang ? { value: label, 'xml:lang': lang } : { value: label },
+          location: { value: 'Point(7.0 52.2)' },
+          sitelinks: { value: '3' },
+        },
+        arts,
+        landen
+      ),
+    ],
+  },
+});
+
+test('T3a: parse bewaart naamBron en landLabels', () => {
+  const r = parseSparqlResults(
+    grens('Kerk Gronau', 'nl', {}, { land0: { value: 'Kerk Gronau' }, land1: { value: 'Kirche Gronau' } }),
+    route,
+    ['nl', 'de']
+  )[0];
+  assert.deepStrictEqual(r.naamBron, { label: 'Kerk Gronau', labelLanguage: 'nl' });
+  assert.deepStrictEqual(r.landLabels, { nl: 'Kerk Gronau', de: 'Kirche Gronau' });
+});
+
+test('T3a: kiesVoorLand → Duitse naam en Duits artikel voor een POI in Duitsland', () => {
+  const r = parseSparqlResults(
+    grens(
+      'Kerk Gronau',
+      'nl',
+      {
+        art1: { value: 'https://nl.wikipedia.org/wiki/Kerk_(Gronau)' },
+        art2: { value: 'https://de.wikipedia.org/wiki/Stadtkirche_Gronau' },
+      },
+      { land0: { value: 'Kerk Gronau' }, land1: { value: 'Kirche Gronau' } }
+    ),
+    route,
+    ['nl', 'de']
+  )[0];
+  assert.strictEqual(r.articleLanguage, 'nl'); // route-volgorde: nl vóór de
+  const d = kiesVoorLand(r, ['es', 'de', 'en', 'fr'], 'de');
+  assert.strictEqual(d.landTaal, 'de');
+  assert.strictEqual(d.articleLanguage, 'de');
+  assert.strictEqual(d.wikipediaUrl, 'https://de.wikipedia.org/wiki/Stadtkirche_Gronau');
+  // Naam: niet in taal 1 (es), wel in de landtaal → Duitse naam; daarna N1a niet nodig (zelfde taal).
+  assert.strictEqual(d.labelLanguage, 'de');
+  assert.strictEqual(d.label, 'Kirche Gronau');
+  // Origineel onveranderd.
+  assert.strictEqual(r.articleLanguage, 'nl');
+});
+
+test('T3a: kiesVoorLand → naam in voorleestaal 1 blijft', () => {
+  const r = parseSparqlResults(
+    grens('Iglesia de Gronau', 'es', {}, { land1: { value: 'Kirche Gronau' } }),
+    route,
+    ['nl', 'de']
+  )[0];
+  const d = kiesVoorLand(r, ['es', 'de', 'en', 'fr'], 'de');
+  assert.strictEqual(d.label, 'Iglesia de Gronau');
+  assert.strictEqual(d.labelLanguage, 'es');
+});
+
+test('T3a: kiesVoorLand → geen naam in de landtaal: N1a met het artikel van het land', () => {
+  const r = parseSparqlResults(
+    grens('Gronau church', 'en', { art2: { value: 'https://de.wikipedia.org/wiki/Stadtkirche_Gronau' } }, {}),
+    route,
+    ['nl', 'de']
+  )[0];
+  const d = kiesVoorLand(r, ['es', 'de', 'en', 'fr'], 'de');
+  assert.strictEqual(d.label, 'Stadtkirche Gronau');
+  assert.strictEqual(d.labelLanguage, 'de');
+  assert.strictEqual(d.naamWikidata, 'Gronau church');
+});
+
+test('T3a: kiesVoorLand zonder landtaal en zonder naamBron', () => {
+  const d = kiesVoorLand(
+    { id: 'Q1', label: 'X', articles: { en: 'https://en.wikipedia.org/wiki/X' } },
+    ['es', 'en'],
+    null
+  );
+  assert.strictEqual(d.landTaal, null);
+  assert.strictEqual(d.articleLanguage, 'en');
+  assert.strictEqual(d.label, 'X');
 });
 
 console.log('\nAlle ' + passed + ' tests geslaagd.');

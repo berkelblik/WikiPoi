@@ -159,6 +159,9 @@ export default {
       'De voorleestaal is gewijzigd: zoek opnieuw om de teksten in de nieuwe taal te krijgen.',
     'stap4.taalLand': ' (taal van het land: {taal}).',
     'stap4.taalLandFout': ' (taal van het land niet bepaald).',
+    'stap4.talenLanden': '; talen van de landen: {lijst}.',
+    'stap4.voorleesLanden': ', daarna de taal van het land: {lijst}.',
+    'stap4.landPois': "{taal} ({aantal} POI's)",
     'stap4.teVer': {
       een: '{aantal} eigen POI ligt verder dan {km} van de route: zichtbaar op de kaart, maar doet niet mee.',
       meer: "{aantal} eigen POI's liggen verder dan {km} van de route: zichtbaar op de kaart, maar doen niet mee.",

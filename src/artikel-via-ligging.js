@@ -390,8 +390,15 @@
    * lager staat, enzovoort. Per POI dus hoogstens één verzoek per taal die
    * hoger staat dan zijn eigen artikel.
    *
+   * Taal per POI (0.24.5, T3a): `talen` mag ook een functie zijn die per
+   * POI zijn eigen volgorde geeft (voorleestalen → landtaal van de POI →
+   * en → fr → de). Dan wordt per taal, in volgorde van eerste voorkomen,
+   * gezocht voor de POI's in wier lijst die taal hoger staat dan hun eigen
+   * artikel. Een Duitse POI op een grensroute zoekt zo in de Duitse
+   * Wikipedia, een Nederlandse in de Nederlandse.
+   *
    * @param {Array<object>} pois
-   * @param {string[]} talen - taalvolgorde
+   * @param {string[]|function(object):string[]} talen - taalvolgorde, of per POI
    * @param {object} [options] - zie zoekArtikelenViaLigging
    * @param {function(string, Object):Promise<Object>} [zoeker] - voor de test;
    *   standaard zoekArtikelenViaLigging(pois, taal, options)
@@ -401,14 +408,32 @@
     const zoek = zoeker || ((lijst, taal) => zoekArtikelenViaLigging(lijst, taal, options));
     const kandidaten = (pois || []).filter((p) => p && !p.eigen);
     const vondsten = {};
-    const lijst = (talen || []).map(basisTaal).filter(Boolean);
-    for (const taal of lijst) {
-      const nog = kandidaten.filter((p) => !vondsten[p.id] && talenVoorLigging(p, lijst).includes(taal));
-      if (nog.length === 0) continue;
-      const gevonden = (await zoek(nog, taal)) || {};
-      Object.keys(gevonden).forEach((id) => {
-        if (!vondsten[id]) vondsten[id] = gevonden[id];
+    const talenVan =
+      typeof talen === 'function'
+        ? (p) => (talen(p) || []).map(basisTaal).filter(Boolean)
+        : (() => {
+            const vast = (talen || []).map(basisTaal).filter(Boolean);
+            return () => vast;
+          })();
+    // Per ronde k: elke POI zoekt in de k-de taal van zijn eigen lijst; POI's
+    // met dezelfde taal in die ronde gaan samen. Bij één vaste lijst is dat
+    // precies de oude volgorde (B1).
+    const perPoi = new Map(kandidaten.map((p) => [p, talenVoorLigging(p, talenVan(p))]));
+    const rondes = Math.max(0, ...Array.from(perPoi.values()).map((l) => l.length));
+    for (let k = 0; k < rondes; k++) {
+      const groepen = new Map();
+      kandidaten.forEach((p) => {
+        const taal = perPoi.get(p)[k];
+        if (!taal || vondsten[p.id]) return;
+        if (!groepen.has(taal)) groepen.set(taal, []);
+        groepen.get(taal).push(p);
       });
+      for (const [taal, nog] of groepen) {
+        const gevonden = (await zoek(nog, taal)) || {};
+        Object.keys(gevonden).forEach((id) => {
+          if (!vondsten[id]) vondsten[id] = gevonden[id];
+        });
+      }
     }
     return vondsten;
   }

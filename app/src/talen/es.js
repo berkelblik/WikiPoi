@@ -164,6 +164,9 @@ export default {
       'El idioma de lectura ha cambiado: vuelve a buscar para obtener los textos en el nuevo idioma.',
     'stap4.taalLand': ' (idioma del país: {taal}).',
     'stap4.taalLandFout': ' (no se ha podido determinar el idioma del país).',
+    'stap4.talenLanden': '; idiomas de los países: {lijst}.',
+    'stap4.voorleesLanden': ', después el idioma del país: {lijst}.',
+    'stap4.landPois': '{taal} ({aantal} POI)',
     'stap4.teVer': {
       een: '{aantal} POI propio está a más de {km} de la ruta: visible en el mapa, pero no se incluye.',
       meer: '{aantal} POI propios están a más de {km} de la ruta: visibles en el mapa, pero no se incluyen.',

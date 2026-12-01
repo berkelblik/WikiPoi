@@ -163,6 +163,9 @@ export default {
       'La lingua di lettura è cambiata: cerca di nuovo per avere i testi nella nuova lingua.',
     'stap4.taalLand': ' (lingua del paese: {taal}).',
     'stap4.taalLandFout': ' (lingua del paese non determinata).',
+    'stap4.talenLanden': '; lingue dei paesi: {lijst}.',
+    'stap4.voorleesLanden': ', poi la lingua del paese: {lijst}.',
+    'stap4.landPois': '{taal} ({aantal} POI)',
     'stap4.teVer': {
       een: '{aantal} POI personale è a più di {km} dal percorso: visibile sulla mappa, ma non incluso.',
       meer: '{aantal} POI personali sono a più di {km} dal percorso: visibili sulla mappa, ma non inclusi.',

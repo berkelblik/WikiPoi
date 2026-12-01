@@ -165,6 +165,9 @@ export default {
       'La langue de lecture a changé : relancez la recherche pour obtenir les textes dans la nouvelle langue.',
     'stap4.taalLand': ' (langue du pays : {taal}).',
     'stap4.taalLandFout': ' (langue du pays non déterminée).',
+    'stap4.talenLanden': '; langues des pays : {lijst}.',
+    'stap4.voorleesLanden': ', puis la langue du pays : {lijst}.',
+    'stap4.landPois': '{taal} ({aantal} POI)',
     'stap4.teVer': {
       een: '{aantal} POI personnel est à plus de {km} de l’itinéraire : visible sur la carte, mais pas inclus.',
       meer: '{aantal} POI personnels sont à plus de {km} de l’itinéraire : visibles sur la carte, mais pas inclus.',

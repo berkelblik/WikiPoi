@@ -161,6 +161,9 @@ export default {
       'Die Vorlesesprache wurde geändert: Suche erneut, um die Texte in der neuen Sprache zu bekommen.',
     'stap4.taalLand': ' (Sprache des Landes: {taal}).',
     'stap4.taalLandFout': ' (Sprache des Landes nicht ermittelt).',
+    'stap4.talenLanden': '; Sprachen der Länder: {lijst}.',
+    'stap4.voorleesLanden': ', danach die Sprache des Landes: {lijst}.',
+    'stap4.landPois': { een: '{taal} ({aantal} POI)', meer: '{taal} ({aantal} POIs)' },
     'stap4.teVer': {
       een: '{aantal} eigener POI liegt weiter als {km} von der Route: auf der Karte sichtbar, aber nicht dabei.',
       meer: '{aantal} eigene POIs liegen weiter als {km} von der Route: auf der Karte sichtbar, aber nicht dabei.',

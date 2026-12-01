@@ -5,6 +5,7 @@ import '../../src/route-buffer.js'
 import '../../src/osm-fallback.js'
 import '../../src/wikipedia-summary.js'
 import '../../src/artikel-via-ligging.js'
+import '../../src/land-per-poi.js'
 import '../../src/wikidata-zin.js'
 import '../../src/commons-foto.js'
 import '../../src/poi-categories.js'
@@ -56,7 +57,7 @@ import {
   leesEigenMelden,
   bewaarEigenMelden,
 } from './zoekbron.js'
-import { basis, taalNaam, voorleesTalen, zoekVolgorde, volgordeTekst, lijstTekst } from './taalvolgorde.js'
+import { basis, taalNaam, voorleesTalen, volgordeVoorPoi, routeVolgorde, volgordeTekst, lijstTekst } from './taalvolgorde.js'
 
 // WikiPoi — één doorlopende flow in acht stappen (sinds 0.16.0):
 //   1. Route (GPX)  2. Bronnen (zoeken in + eigen POI's uit een CSV)
@@ -654,6 +655,12 @@ function App() {
       })
       .map((taal) => ({ taal, aantal: tel[taal] }))
   })()
+  // Landtalen van de gevonden POI's (0.24.5, L6a): "Nederlands (34 POI's), Duits (12 POI's)".
+  const landTalenTelling =
+    taalInfo && window.WikiPoiLandPerPoi ? window.WikiPoiLandPerPoi.telLandTalen(routeMeasuredPois) : []
+  const landTalenLijst = landTalenTelling
+    .map((x) => t('stap4.landPois', { taal: taalNaam(x.taal), aantal: x.aantal }))
+    .join(', ')
   // De categorie (= routenaam) koppelt de POI's in EuroPoi aan de route;
   // die heet daar standaard naar het GPX-bestand. Waarschuwen bij verschil.
   const fileRouteName = routeInfo ? routeNameFromFileName(routeInfo.fileName) : ''
@@ -1021,23 +1028,23 @@ function App() {
       }
 
       // Taal van de teksten (0.24.0, T4a): voorleestaal 1 en 2, dan de taal
-      // van het land rond het beginpunt van de route (één Wikidata-verzoek;
-      // per POI pas in 0.24.2). Lukt dat niet, dan zoeken we zonder; dat
-      // staat dan bij stap 4.
-      let landTaal = null
-      let landFout = false
+      // van het land. Sinds 0.24.5 (T3a, L1c) per POI: eerst de landtaal op
+      // meetpunten langs de route (± elke 20 km, land-per-poi.js), na het
+      // zoeken per POI het land uit Wikidata (P17). De zoekvraag krijgt alle
+      // landtalen langs de route; per POI wordt daarna gekozen. Lukt het
+      // niet, dan zoeken we zonder; dat staat dan bij stap 4.
+      const LP = window.WikiPoiLandPerPoi
+      let meet = []
       if (routeInfo.points && routeInfo.points.length > 0) {
         setSearchProgress(t('stap4.landTaal'))
-        try {
-          landTaal = await window.WikiPoiWikidataSearch.fetchLandTaal(routeInfo.points[0])
-          if (!landTaal) landFout = true
-        } catch (err) {
-          console.warn('Taal van het land bepalen mislukt:', err)
-          landFout = true
-        }
+        meet = await LP.talenVanMeetpunten(LP.meetpunten(routeInfo.points), (p) =>
+          window.WikiPoiWikidataSearch.fetchLandTaal(p)
+        )
       }
-      const talen = zoekVolgorde(instellingen, taal, landTaal)
-      setTaalInfo({ voorlees, talen, landTaal, landFout })
+      const landTalen = LP.talenLangsRoute(meet)
+      const landTaal = landTalen[0] || null
+      const landFout = meet.length > 0 && landTalen.length === 0
+      const talen = routeVolgorde(voorlees, landTalen)
 
       const qidCategories = selected.filter((c) => c.qids.length > 0)
       const wikidataJobs = []
@@ -1047,8 +1054,10 @@ function App() {
           query: {
             // Artikel en naam in de taalvolgorde (voorleestaal, 0.24.0).
             languages: talen,
-            // Naam bij voorkeur in de taal van het land (0.24.3, N4a).
+            // Naam bij voorkeur in de taal van het land (0.24.3, N4a), en
+            // per landtaal langs de route een eigen naamveld (0.24.5, T3a).
             landLanguage: landTaal,
+            landLanguages: landTalen,
             instanceOf: qidCategories.flatMap((c) => c.qids),
             limit: WIKIDATA_LIMIT_PER_CATEGORY * qidCategories.length,
             optimizerHint: qidCategories.length > 1,
@@ -1061,7 +1070,7 @@ function App() {
         .forEach((c) => {
           wikidataJobs.push({
             label: c.label,
-            query: { languages: talen, landLanguage: landTaal, hasProperty: c.hasProperty },
+            query: { languages: talen, landLanguage: landTaal, landLanguages: landTalen, hasProperty: c.hasProperty },
             categoryKeyFor: () => c.key,
           })
         })
@@ -1081,6 +1090,21 @@ function App() {
         results = results.concat(found.map((item) => ({ ...item, categoryKey: job.categoryKeyFor(item) })))
       }
       results = dedupeFirstWins(results)
+      // Land per POI (0.24.5, T3a, L1c): officiële talen van het land van de
+      // POI (P17); mislukt dat, dan alleen de meetpunten. Daarna per POI
+      // artikel en naam kiezen in zijn eigen volgorde (kiesVoorLand).
+      let p17 = {}
+      if (results.length > 0) {
+        try {
+          p17 = await LP.haalP17Talen(results.map((item) => item.id))
+        } catch (err) {
+          console.warn('Land per POI (P17) mislukt, alleen meetpunten:', err)
+        }
+      }
+      results = results.map((item) => {
+        const land = LP.kiesLandTaal(item, p17[item.id], meet).taal
+        return window.WikiPoiWikidataSearch.kiesVoorLand(item, volgordeVoorPoi(voorlees, land), land)
+      })
       const categoryKeyById = new Map(results.map((item) => [item.id, item.categoryKey]))
 
       // Verschillende QID's op (vrijwel) dezelfde plek samenvoegen, bijv.
@@ -1155,6 +1179,10 @@ function App() {
       ) {
         osm = window.WikiPoiOsmFallback.filterAndDedupeOsmCandidates(osm, results)
       }
+      // OSM-punten: landtaal van het dichtstbijzijnde meetpunt (0.24.5).
+      osm = osm.map((item) => ({ ...item, landTaal: LP.kiesLandTaal(item, null, meet).taal }))
+
+      setTaalInfo({ voorlees, talen, landTaal, landTalen, landFout })
 
       setMergedCount(merged)
       setOsmResults(osm)
@@ -1269,8 +1297,11 @@ function App() {
       if (p.id) andereIds.add(p.id)
       ;(p.mergedFrom || []).forEach((m) => m.id && andereIds.add(m.id))
     })
+    // Per POI zijn eigen volgorde (0.24.5, T3a): de Wikipedia van zijn land.
+    const voorleesBijZoeken = taalInfo ? taalInfo.voorlees : voorlees
+    const talenVan = (p) => (p.landTaal ? volgordeVoorPoi(voorleesBijZoeken, p.landTaal) : talen)
     try {
-      return await L.zoekArtikelenViaLiggingInTalen(zonder, talen, { andereIds })
+      return await L.zoekArtikelenViaLiggingInTalen(zonder, talenVan, { andereIds })
     } catch (err) {
       console.warn('Artikel via ligging mislukt:', err)
       return {}
@@ -1858,7 +1889,11 @@ function App() {
           {searchDone && taalInfo && (
             <p className="muted">
               {t('stap4.voorlees', { volgorde: volgordeTekst(taalInfo.voorlees) })}
-              {taalInfo.landTaal
+              {landTalenTelling.length > 1
+                ? landTalenTelling.every((x) => taalInfo.voorlees.includes(x.taal))
+                  ? t('stap4.talenLanden', { lijst: landTalenLijst })
+                  : t('stap4.voorleesLanden', { lijst: landTalenLijst })
+                : taalInfo.landTaal
                 ? taalInfo.voorlees.includes(taalInfo.landTaal)
                   ? t('stap4.taalLand', { taal: taalNaam(taalInfo.landTaal) })
                   : t('stap4.voorleesLand', { taal: taalNaam(taalInfo.landTaal) })

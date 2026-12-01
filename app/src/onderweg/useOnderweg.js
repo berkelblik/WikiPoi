@@ -263,8 +263,12 @@ function toestelTekst() {
 // Logboek beginnen voor een nieuwe rit en koppelen aan zichtbaarheid,
 // hartslag en de diagnosemeldingen van bel en voorlezen. Geeft een
 // functie terug die alles weer loskoppelt en het logboek afsluit.
-function beginLogboek(bron) {
+function beginLogboek(bron, pois) {
   logboek.begin(bron, toestelTekst())
+  // Landtalen van de POI's (0.24.5, L8a): "landtalen POI's: nl 34, de 12".
+  const LP = typeof window !== 'undefined' ? window.WikiPoiLandPerPoi : null
+  const landRegel = LP ? LP.landTalenLogTekst(pois) : null
+  if (landRegel) logboek.noteer('info', landRegel)
   const ontkoppel = koppelBrowser(logboek)
   zetDiagnose((soort, tekst) => logboek.noteer(soort, tekst))
   // Taal van de aankondigingen (0.24.2, T1a): telefoontaal als daar zinnen
@@ -484,7 +488,7 @@ export function useOnderweg(
     stopBron()
     stopLogboek()
     if (Array.isArray(simulatie) && simulatie.length >= 2) {
-      logboekStopRef.current = beginLogboek('simulatie')
+      logboekStopRef.current = beginLogboek('simulatie', poisRef.current)
       if (trackOpnemen) track.begin('simulatie')
       const sim = maakSimulatie(simulatie, {
         snelheidKmu:
@@ -498,7 +502,7 @@ export function useOnderweg(
       return
     }
     const soort = achtergrond ? 'achtergrond' : 'voorgrond'
-    logboekStopRef.current = beginLogboek(soort)
+    logboekStopRef.current = beginLogboek(soort, poisRef.current)
     if (trackOpnemen) track.begin(soort)
     try {
       const bron = await startPositieBron(soort, {

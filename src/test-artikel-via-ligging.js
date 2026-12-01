@@ -207,6 +207,31 @@ check('Talen: regiocode telt als taal', L.talenVoorLigging({ articleLanguage: 'd
   const leeg = await L.zoekArtikelenViaLiggingInTalen([], talen, {}, zoeker);
   check('Meer talen: geen POI\'s → {}', leeg, {});
 
+  // 0.24.5 (T3a): taalvolgorde per POI (grensroute NL–DE, voorleestaal es).
+  const rondes2 = [];
+  const vondsten2 = {
+    de: { gronau: { taal: 'de', titel: 'Stadtkirche Gronau' } },
+    en: { gronau: { taal: 'en', titel: 'Gronau church' }, losser: { taal: 'en', titel: 'Losser church' } },
+    nl: { losser: { taal: 'nl', titel: 'Kerk Losser' } },
+  };
+  const zoeker2 = async (lijst, taal) => {
+    rondes2.push(taal + ':' + lijst.map((p) => p.id).join(','));
+    const uit = {};
+    lijst.forEach((p) => {
+      if (vondsten2[taal] && vondsten2[taal][p.id]) uit[p.id] = vondsten2[taal][p.id];
+    });
+    return uit;
+  };
+  const grensPois = [
+    { id: 'losser', landTaal: 'nl' },
+    { id: 'gronau', landTaal: 'de' },
+  ];
+  const volgorde = (p) => ['es', p.landTaal, 'en', 'fr', 'de'];
+  const v2 = await L.zoekArtikelenViaLiggingInTalen(grensPois, volgorde, {}, zoeker2);
+  check('Per POI: Duitse POI → Duitse Wikipedia (vóór Engels)', v2.gronau && v2.gronau.titel, 'Stadtkirche Gronau');
+  check('Per POI: Nederlandse POI → Nederlandse Wikipedia', v2.losser && v2.losser.titel, 'Kerk Losser');
+  check('Per POI: rondes per taal gegroepeerd', rondes2, ['es:losser,gronau', 'nl:losser', 'de:gronau']);
+
   console.log(
     mislukt === 0 ? `\nAlle ${geslaagd} tests geslaagd.` : `\n${mislukt} van ${geslaagd + mislukt} tests mislukt.`
   );

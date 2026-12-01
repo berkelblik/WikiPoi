@@ -15,13 +15,15 @@
  * eigen volgorde wordt één keer overgenomen (instellingen.js,
  * migreerTaalKeuze, V4b).
  *
- * De eerste taal van de volgorde is ook de taal waarin "artikel via de
- * ligging" zoekt (artikel-via-ligging.js).
+ * Sinds 0.24.5 (T3a) heeft elke POI zijn eigen landtaal (land-per-poi.js):
+ * volgordeVoorPoi() voor artikel, naam en "artikel via de ligging"
+ * (artikel-via-ligging.js), routeVolgorde() voor de zoekvraag zelf.
  */
 
 import { t, heeft } from './vertaal.js'
 
-export const MAX_TALEN = 6
+// 8 sinds 0.24.5: twee voorleestalen + soms meerdere landtalen + en/fr/de.
+export const MAX_TALEN = 8
 
 // Talen die als voorleestaal te kiezen zijn (V1b): alle talen waarvoor de
 // bediening een naam heeft (taal.<code> in talen/*.js). 'nb' ontbreekt
@@ -102,7 +104,30 @@ export function voorleesTalen(inst, bediening) {
  * @returns {string[]}
  */
 export function zoekVolgorde(inst, bediening, landTaal) {
-  return uniek([...voorleesTalen(inst, bediening), landTaal, ...TERUGVAL_TALEN].filter(Boolean))
+  return volgordeVoorPoi(voorleesTalen(inst, bediening), landTaal)
+}
+
+/**
+ * Volgorde voor één POI (0.24.5, T3a): voorleestalen → landtaal van die POI
+ * → en → fr → de.
+ * @param {string[]} voorlees - bijv. ['es', 'en']
+ * @param {?string} landTaal
+ * @returns {string[]}
+ */
+export function volgordeVoorPoi(voorlees, landTaal) {
+  return uniek([...(voorlees || []), landTaal, ...TERUGVAL_TALEN].filter(Boolean))
+}
+
+/**
+ * Volgorde voor de zoekvraag over de hele route (0.24.5, T3a): voorleestalen
+ * → alle landtalen langs de route → en → fr → de. Zo staan de artikelen in
+ * alle landtalen in het resultaat en kiest de app daarna per POI.
+ * @param {string[]} voorlees
+ * @param {string[]} landTalen
+ * @returns {string[]}
+ */
+export function routeVolgorde(voorlees, landTalen) {
+  return uniek([...(voorlees || []), ...(landTalen || []), ...TERUGVAL_TALEN].filter(Boolean))
 }
 
 /**
