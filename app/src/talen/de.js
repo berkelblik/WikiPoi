@@ -28,6 +28,24 @@ export default {
     'alg.eerstRoute': 'Wähle zuerst in Schritt 1 eine Route.',
     'alg.eerstZoeken': 'Suche zuerst in Schritt 4 nach POIs.',
 
+    // ---- Netwerkfouten (0.25.0, F1a/F2a) ----
+    'fout.verbinding': 'Keine Verbindung zu {dienst}. Prüfe deine Internetverbindung und versuche es erneut.',
+    'fout.traag': '{dienst} antwortet nicht rechtzeitig. Versuche es in einer Minute erneut.',
+    'fout.druk': '{dienst} ist gerade überlastet. Versuche es in einer Minute erneut.',
+    'fout.geweigerd': '{dienst} lehnt die Anfrage ab. Versuche es später erneut.',
+    'fout.nietGevonden': '{dienst} hat das Gesuchte nicht gefunden.',
+    'fout.geenArtikel': 'Kein Wikipedia-Artikel.',
+    'fout.onbekend': 'Bei {dienst} ist etwas schiefgegangen: {bericht}',
+    'fout.reden.verbinding': 'keine Verbindung',
+    'fout.reden.traag': 'antwortet nicht rechtzeitig',
+    'fout.reden.druk': 'überlastet',
+    'fout.reden.geweigerd': 'abgelehnt',
+    'fout.reden.nietGevonden': 'Artikel nicht gefunden',
+    'fout.reden.geenArtikel': 'kein Artikel',
+    'fout.reden.onbekend': '{bericht}',
+    'fout.opnieuw': 'Erneut versuchen',
+    'fout.opnieuwAantal': 'Erneut versuchen ({aantal})',
+
     // ---- Kopfzeile und Update-Hinweis ----
     'kop.ondertitel': 'Sehens­würdig­keiten entlang deiner Route',
     'kop.versie': 'Version {versie} · Beta',

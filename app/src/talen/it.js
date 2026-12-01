@@ -30,6 +30,24 @@ export default {
     'alg.eerstRoute': 'Scegli prima un percorso al passo 1.',
     'alg.eerstZoeken': 'Cerca prima i POI al passo 4.',
 
+    // ---- Netwerkfouten (0.25.0, F1a/F2a) ----
+    'fout.verbinding': 'Nessuna connessione a {dienst}. Controlla la connessione a internet e riprova.',
+    'fout.traag': 'Il servizio {dienst} non risponde in tempo. Riprova tra un minuto.',
+    'fout.druk': 'Il servizio {dienst} è sovraccarico in questo momento. Riprova tra un minuto.',
+    'fout.geweigerd': 'Il servizio {dienst} rifiuta la richiesta. Riprova più tardi.',
+    'fout.nietGevonden': 'Il servizio {dienst} non ha trovato quanto richiesto.',
+    'fout.geenArtikel': 'Nessun articolo di Wikipedia.',
+    'fout.onbekend': 'Qualcosa è andato storto con {dienst}: {bericht}',
+    'fout.reden.verbinding': 'nessuna connessione',
+    'fout.reden.traag': 'non risponde in tempo',
+    'fout.reden.druk': 'servizio sovraccarico',
+    'fout.reden.geweigerd': 'rifiutato',
+    'fout.reden.nietGevonden': 'articolo non trovato',
+    'fout.reden.geenArtikel': 'nessun articolo',
+    'fout.reden.onbekend': '{bericht}',
+    'fout.opnieuw': 'Riprova',
+    'fout.opnieuwAantal': 'Riprova ({aantal})',
+
     // ---- Intestazione e avviso di aggiornamento ----
     'kop.ondertitel': 'Luoghi di interesse lungo il tuo percorso',
     'kop.versie': 'versione {versie} · beta',

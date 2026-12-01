@@ -62,6 +62,17 @@
   const BLOK_GROOTTE = 80;
   const DEFAULT_TIMEOUT_MS = 40000;
 
+  // Afzender voor Wikimedia (0.25.0, A1a): de app zet bij de start
+  // globalThis.WIKIPOI_API_USER_AGENT ("WikiPoi/x.y.z (GitHub-link)").
+  // Browsers laten de echte User-Agent niet aanpassen; Wikimedia leest
+  // daarom de kop Api-User-Agent (CORS toegestaan). Zonder waarde (Node,
+  // tests) blijft de kop weg.
+  function metApiUserAgent(headers) {
+    const aua = typeof globalThis !== 'undefined' ? globalThis.WIKIPOI_API_USER_AGENT : null;
+    if (aua) headers['Api-User-Agent'] = String(aua);
+    return headers;
+  }
+
   const ENTITEIT_RE = /\/entity\/(Q[0-9]+)$/;
   // Waarde van P18 in de query: .../wiki/Special:FilePath/<bestandsnaam>.
   const FILEPATH_RE = /\/Special:FilePath\/([^?#]+)$/;
@@ -588,7 +599,7 @@
     const opts = options || {};
     const fetchImpl = opts.fetchImpl || fetch;
     const url = WIKIDATA_SPARQL_ENDPOINT + '?format=json&query=' + encodeURIComponent(buildZinQuery(ids));
-    const headers = { Accept: 'application/sparql-results+json' };
+    const headers = metApiUserAgent({ Accept: 'application/sparql-results+json' });
     if (opts.userAgent) headers['User-Agent'] = opts.userAgent;
     let laatsteFout = null;
     for (let poging = 0; poging < 2; poging++) {

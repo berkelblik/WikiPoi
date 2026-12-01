@@ -47,6 +47,17 @@
   const STRAAL_METERS = 100;
   const MAX_KANDIDATEN = 10;
   const DEFAULT_TIMEOUT_MS = 15000;
+
+  // Afzender voor Wikimedia (0.25.0, A1a): de app zet bij de start
+  // globalThis.WIKIPOI_API_USER_AGENT ("WikiPoi/x.y.z (GitHub-link)").
+  // Browsers laten de echte User-Agent niet aanpassen; Wikimedia leest
+  // daarom de kop Api-User-Agent (CORS toegestaan). Zonder waarde (Node,
+  // tests) blijft de kop weg.
+  function metApiUserAgent(headers) {
+    const aua = typeof globalThis !== 'undefined' ? globalThis.WIKIPOI_API_USER_AGENT : null;
+    if (aua) headers['Api-User-Agent'] = String(aua);
+    return headers;
+  }
   const DEFAULT_CONCURRENCY = 4;
   const TAALCODE_RE = /^[a-z]{2,3}(-[a-z0-9]+)*$/;
 
@@ -299,18 +310,37 @@
     return kort || String(titel || '').trim();
   }
 
-  async function haalJson(url, timeoutMs) {
+  async function haalJsonEenKeer(url, timeoutMs) {
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
     try {
       const response = await fetch(url, {
-        headers: { Accept: 'application/json' },
+        headers: metApiUserAgent({ Accept: 'application/json' }),
         signal: controller ? controller.signal : undefined,
       });
-      if (!response.ok) throw new Error('Geozoeken mislukt: HTTP ' + response.status);
+      if (!response.ok) {
+        const err = new Error('Geozoeken mislukt: HTTP ' + response.status);
+        err.status = response.status;
+        throw err;
+      }
       return await response.json();
     } finally {
       if (timer) clearTimeout(timer);
+    }
+  }
+
+  // Eén keer opnieuw proberen (0.25.0, F3a) bij een timeout, HTTP 429/5xx
+  // of een verbroken verbinding; daarna geeft de POI gewoon geen vondst.
+  async function haalJson(url, timeoutMs, pauzeMs) {
+    try {
+      return await haalJsonEenKeer(url, timeoutMs);
+    } catch (err) {
+      const tijdelijk =
+        (err && (err.name === 'AbortError' || err.name === 'TypeError')) ||
+        (err && [429, 500, 502, 503, 504].includes(err.status));
+      if (!tijdelijk) throw err;
+      await new Promise((resolve) => setTimeout(resolve, pauzeMs === undefined ? 2000 : pauzeMs));
+      return haalJsonEenKeer(url, timeoutMs);
     }
   }
 
@@ -338,7 +368,7 @@
       while (volgende < lijst.length) {
         const poi = lijst[volgende++];
         try {
-          const json = await haalJson(bouwGeozoekUrl(taal, poi.lat, poi.lng), timeoutMs);
+          const json = await haalJson(bouwGeozoekUrl(taal, poi.lat, poi.lng), timeoutMs, opts.retryDelayMs);
           const eigen = new Set([poi.id].concat((poi.mergedFrom || []).map((m) => m.id)));
           const andere = new Set(Array.from(alle).filter((id) => !eigen.has(id)));
           const k = kiesArtikel(poi, leesGeozoekResultaat(json), { andereIds: andere });

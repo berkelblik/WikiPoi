@@ -40,6 +40,17 @@
   const MAX_MEETPUNTEN = 15;
   const P17_PER_VERZOEK = 200;
   const DEFAULT_TIMEOUT_MS = 30000;
+
+  // Afzender voor Wikimedia (0.25.0, A1a): de app zet bij de start
+  // globalThis.WIKIPOI_API_USER_AGENT ("WikiPoi/x.y.z (GitHub-link)").
+  // Browsers laten de echte User-Agent niet aanpassen; Wikimedia leest
+  // daarom de kop Api-User-Agent (CORS toegestaan). Zonder waarde (Node,
+  // tests) blijft de kop weg.
+  function metApiUserAgent(headers) {
+    const aua = typeof globalThis !== 'undefined' ? globalThis.WIKIPOI_API_USER_AGENT : null;
+    if (aua) headers['Api-User-Agent'] = String(aua);
+    return headers;
+  }
   const DEFAULT_CONCURRENCY = 4;
   // Officiële talen zonder bruikbare Wikipedia (zie ook wikidata-search.js).
   const NEGEREN = ['mul', 'und', 'zxx', 'sgn'];
@@ -176,7 +187,7 @@
     const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
     try {
       const res = await fetch(url, {
-        headers: { Accept: 'application/sparql-results+json' },
+        headers: metApiUserAgent({ Accept: 'application/sparql-results+json' }),
         signal: controller ? controller.signal : undefined,
       });
       if (!res.ok) throw new Error('Wikidata (land per POI): HTTP ' + res.status);

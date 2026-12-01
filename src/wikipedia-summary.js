@@ -33,6 +33,19 @@
   'use strict';
 
   const DEFAULT_TIMEOUT_MS = 15000;
+  const DEFAULT_MAX_RETRIES = 2;
+  const RETRY_BACKOFF_MS = 2000;
+
+  // Afzender voor Wikimedia (0.25.0, A1a): de app zet bij de start
+  // globalThis.WIKIPOI_API_USER_AGENT ("WikiPoi/x.y.z (GitHub-link)").
+  // Browsers laten de echte User-Agent niet aanpassen; Wikimedia leest
+  // daarom de kop Api-User-Agent (CORS toegestaan). Zonder waarde (Node,
+  // tests) blijft de kop weg.
+  function metApiUserAgent(headers) {
+    const aua = typeof globalThis !== 'undefined' ? globalThis.WIKIPOI_API_USER_AGENT : null;
+    if (aua) headers['Api-User-Agent'] = String(aua);
+    return headers;
+  }
   const DEFAULT_MAX_SENTENCES = 3;
   const DEFAULT_CONCURRENCY = 4;
 
@@ -224,7 +237,7 @@
 
     try {
       const response = await fetch(endpoint, {
-        headers: headers,
+        headers: metApiUserAgent(headers),
         signal: controller ? controller.signal : undefined,
       });
       if (!response.ok) return null;
@@ -246,6 +259,59 @@
     }
   }
 
+  // HTTP-statussen waarbij opnieuw proberen zin heeft (zelfde als
+  // wikidata-search.js): te veel verzoeken en tijdelijke serverproblemen.
+  const RETRYABLE_HTTP_STATUS = [429, 500, 502, 503, 504];
+
+  /**
+   * Eén poging om de REST-samenvatting op te halen. Gooit bij een
+   * HTTP-fout een Error met `status` en `retryable`.
+   */
+  async function eenPoging(endpoint, headers, timeoutMs) {
+    const hasAbortController = typeof AbortController !== 'undefined';
+    const controller = hasAbortController ? new AbortController() : null;
+    let timeoutId = null;
+    if (controller) {
+      timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    }
+    let response;
+    try {
+      response = await fetch(endpoint, {
+        headers: metApiUserAgent(headers),
+        signal: controller ? controller.signal : undefined,
+      });
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+    }
+    if (!response.ok) {
+      const err = new Error(
+        'Wikipedia-samenvatting ophalen mislukt: HTTP ' +
+          response.status +
+          ' ' +
+          response.statusText +
+          ' (' +
+          endpoint +
+          ')'
+      );
+      err.status = response.status;
+      err.retryable = RETRYABLE_HTTP_STATUS.includes(response.status);
+      throw err;
+    }
+    return response;
+  }
+
+  /**
+   * Opnieuw proberen bij: timeout (AbortError), HTTP 429/5xx (retryable)
+   * of een verbroken verbinding (TypeError uit fetch).
+   */
+  function isRetryableError(err) {
+    if (!err) return false;
+    if (err.name === 'AbortError') return true;
+    if (err.retryable === true) return true;
+    if (err.name === 'TypeError') return true;
+    return false;
+  }
+
   /**
    * Haalt de samenvatting op voor één Wikipedia-URL.
    *
@@ -253,6 +319,8 @@
    * @param {object} [options]
    * @param {number} [options.maxSentences=3]
    * @param {number} [options.timeoutMs=15000]
+   * @param {number} [options.maxRetries=2] - herhalingen bij timeout, 429/5xx of verbroken verbinding
+   * @param {number} [options.retryDelayMs=2000] - pauze vóór de 1e herhaling (daarna ×2)
    * @param {string} [options.userAgent] - alleen relevant bij server-side gebruik
    * @returns {Promise<{title:string, extract:string, extractShort:string, thumbnailUrl:?string, pageUrl:?string, attribution:string}>}
    */
@@ -267,38 +335,26 @@
 
     const endpoint = buildSummaryEndpoint(parsed.lang, parsed.title);
     const timeoutMs = options.timeoutMs || DEFAULT_TIMEOUT_MS;
-    const hasAbortController = typeof AbortController !== 'undefined';
-    const controller = hasAbortController ? new AbortController() : null;
-    let timeoutId = null;
-    if (controller) {
-      timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-    }
-
     const headers = { Accept: 'application/json' };
     if (options.userAgent) {
       headers['User-Agent'] = options.userAgent; // werkt alleen server-side
     }
 
+    // Opnieuw proberen (0.25.0, F3a), net als bij Wikidata: bij een
+    // timeout, HTTP 429/5xx of een verbroken verbinding nog maximaal
+    // `maxRetries` keer, met een oplopende pauze. Andere fouten (404 e.d.)
+    // meteen doorgeven.
+    const maxRetries = options.maxRetries !== undefined ? options.maxRetries : DEFAULT_MAX_RETRIES;
+    const pauzeMs = options.retryDelayMs !== undefined ? options.retryDelayMs : RETRY_BACKOFF_MS;
     let response;
-    try {
-      response = await fetch(endpoint, {
-        headers: headers,
-        signal: controller ? controller.signal : undefined,
-      });
-    } finally {
-      if (timeoutId) clearTimeout(timeoutId);
-    }
-
-    if (!response.ok) {
-      throw new Error(
-        'Wikipedia-samenvatting ophalen mislukt: HTTP ' +
-          response.status +
-          ' ' +
-          response.statusText +
-          ' (' +
-          endpoint +
-          ')'
-      );
+    for (let poging = 0; ; poging++) {
+      try {
+        response = await eenPoging(endpoint, headers, timeoutMs);
+        break;
+      } catch (err) {
+        if (!isRetryableError(err) || poging >= maxRetries) throw err;
+        await new Promise((resolve) => setTimeout(resolve, pauzeMs * (poging + 1)));
+      }
     }
 
     const data = await response.json();

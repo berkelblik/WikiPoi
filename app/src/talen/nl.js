@@ -28,6 +28,24 @@ export default {
     'alg.eerstRoute': 'Kies eerst een route bij stap 1.',
     'alg.eerstZoeken': "Zoek eerst POI's bij stap 4.",
 
+    // ---- Netwerkfouten (0.25.0, F1a/F2a) ----
+    'fout.verbinding': 'Geen verbinding met {dienst}. Controleer je internetverbinding en probeer het opnieuw.',
+    'fout.traag': '{dienst} reageert niet op tijd. Probeer het over een minuut opnieuw.',
+    'fout.druk': '{dienst} is even te druk. Probeer het over een minuut opnieuw.',
+    'fout.geweigerd': '{dienst} weigert het verzoek. Probeer het later opnieuw.',
+    'fout.nietGevonden': '{dienst} kon het gevraagde niet vinden.',
+    'fout.geenArtikel': 'Geen Wikipedia-artikel.',
+    'fout.onbekend': 'Er ging iets mis bij {dienst}: {bericht}',
+    'fout.reden.verbinding': 'geen verbinding',
+    'fout.reden.traag': 'reageert niet op tijd',
+    'fout.reden.druk': 'te druk',
+    'fout.reden.geweigerd': 'geweigerd',
+    'fout.reden.nietGevonden': 'artikel niet gevonden',
+    'fout.reden.geenArtikel': 'geen artikel',
+    'fout.reden.onbekend': '{bericht}',
+    'fout.opnieuw': 'Opnieuw proberen',
+    'fout.opnieuwAantal': 'Opnieuw proberen ({aantal})',
+
     // ---- Kopregel en updatemelding ----
     'kop.ondertitel': 'Beziens­waardig­heden langs je route',
     'kop.versie': 'versie {versie} · bèta',

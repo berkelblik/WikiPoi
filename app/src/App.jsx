@@ -37,6 +37,7 @@ import { welkomTonen, welkomBegrepen, welkomVergeten } from './over/welkom.js'
 import Instellingen from './over/Instellingen.jsx'
 import { controleer, autoControleNodig, leesLaatste, bewaarLaatste } from './over/update.js'
 import { isWeb, webAchtervoegsel } from './platform.js'
+import { foutUitleg, noteerNetwerkFout, noteerFoutRegel, samenvattingFoutRegel } from './foutmelding.js'
 import {
   CORRIDOR_MAX_METERS,
   CORRIDOR_MIN_METERS,
@@ -220,6 +221,24 @@ function errorText(err) {
   return t('alg.fout', { bericht: err && err.message ? err.message : String(err) })
 }
 
+// Afzender bij elk verzoek aan Wikidata, Wikipedia en Commons (0.25.0, A1a,
+// A2a: alleen de GitHub-link, geen e-mailadres). De modules in src/ lezen
+// dit via de kop Api-User-Agent.
+globalThis.WIKIPOI_API_USER_AGENT = `WikiPoi/${APP_VERSION} (https://github.com/berkelblik/WikiPoi)`
+
+// Netwerkfout in gewone taal (0.25.0, F1a); de technische details gaan
+// naar het logboek (F4a, foutmelding.js).
+function netwerkFoutTekst(err, dienst) {
+  const u = foutUitleg(err, dienst)
+  return t(u.sleutel, u.params)
+}
+
+// Korte reden ("te druk") voor in een zin, bijv. "Geen samenvatting (…)".
+function netwerkFoutReden(err, dienst) {
+  const u = foutUitleg(err, dienst)
+  return t(u.redenSleutel, u.params)
+}
+
 // Routenaam = bestandsnaam van de GPX zonder extensie.
 function routeNameFromFileName(fileName) {
   return String(fileName || '').replace(/\.gpx$/i, '').trim()
@@ -258,6 +277,8 @@ function App() {
   // Seconden sinds de huidige voortgangsmelding verscheen (zie effect hieronder).
   const [progressSeconds, setProgressSeconds] = useState(0)
   const [searchError, setSearchError] = useState('')
+  // Zoeken mislukt door het netwerk: knop "Opnieuw proberen" (0.25.0, F2a).
+  const [searchOpnieuw, setSearchOpnieuw] = useState(false)
   // Melding als OpenStreetMap faalde; de Wikidata-resultaten blijven dan staan.
   const [osmWarning, setOsmWarning] = useState('')
   const [showMap, setShowMap] = useState(true)
@@ -632,6 +653,12 @@ function App() {
   }
   // Eigen POI's hebben hun eigen beschrijving en gaan niet naar Wikipedia.
   const summaryMissingPois = corridorPois.filter((p) => !p.eigen && !(p.id in summariesById))
+  // Ophalen tijdelijk mislukt (geen verbinding, te druk, te traag): met
+  // "Opnieuw proberen" nog eens op te halen (0.25.0, F2a).
+  const summaryOpnieuwPois = corridorPois.filter((p) => {
+    const e = summariesById[p.id]
+    return Boolean(e && !e.summary && e.summaryError && foutUitleg(e.summaryError, 'Wikipedia').tijdelijk)
+  })
   const eigenInCorridorCount = corridorPois.filter((p) => p.eigen).length
   const summaryFoundCount = corridorPois.filter(
     (p) => summariesById[p.id] && summariesById[p.id].summary && !summariesById[p.id].summary.viaWikidata
@@ -677,6 +704,7 @@ function App() {
     setMergedCount(0)
     setSearchProgress('')
     setSearchError('')
+    setSearchOpnieuw(false)
     setOsmWarning('')
     setSummariesById({})
     setDeeplUitkomst(null)
@@ -1043,7 +1071,10 @@ function App() {
       if (routeInfo.points && routeInfo.points.length > 0) {
         setSearchProgress(t('stap4.landTaal'))
         meet = await LP.talenVanMeetpunten(LP.meetpunten(routeInfo.points), (p) =>
-          window.WikiPoiWikidataSearch.fetchLandTaal(p)
+          window.WikiPoiWikidataSearch.fetchLandTaal(p).catch((err) => {
+            noteerNetwerkFout('taal van het land', err, 'Wikidata')
+            throw err
+          })
         )
       }
       const landTalen = LP.talenLangsRoute(meet)
@@ -1104,6 +1135,7 @@ function App() {
           p17 = await LP.haalP17Talen(results.map((item) => item.id))
         } catch (err) {
           console.warn('Land per POI (P17) mislukt, alleen meetpunten:', err)
+          noteerNetwerkFout('land per POI', err, 'Wikidata')
         }
       }
       results = results.map((item) => {
@@ -1155,9 +1187,10 @@ function App() {
           osm = osm.concat(found.map((item) => ({ ...item, categoryKey: category.key })))
           osmSucceeded += 1
         } catch (err) {
+          noteerNetwerkFout('OpenStreetMap ' + category.key, err, 'OpenStreetMap')
           osmFailure = {
             label: category.label,
-            message: err && err.message ? err.message : String(err),
+            message: netwerkFoutReden(err, 'OpenStreetMap'),
           }
         }
       }
@@ -1194,7 +1227,9 @@ function App() {
       setWikidataResults(results)
       setSearchProgress('')
     } catch (err) {
-      setSearchError(errorText(err))
+      noteerNetwerkFout('zoeken', err, 'Wikidata')
+      setSearchError(netwerkFoutTekst(err, 'Wikidata'))
+      setSearchOpnieuw(true)
       setSearchProgress('')
     } finally {
       setSearchLoading(false)
@@ -1205,8 +1240,11 @@ function App() {
   // corridor: wie de slider verbreedt, haalt daarna alleen de nieuwe op.
   // Geeft de volledige, bijgewerkte verzameling terug, zodat de export die
   // direct kan gebruiken zonder op de state-update te wachten.
-  async function fetchMissingSummaries() {
-    const candidates = summaryMissingPois
+  // `nogEens` (0.25.0, F2a): POI's waarvan het ophalen eerder tijdelijk
+  // mislukte; die worden opnieuw geprobeerd en overschrijven hun oude entry.
+  async function fetchMissingSummaries(nogEens = []) {
+    const nogEensIds = new Set(nogEens.map((p) => p.id))
+    const candidates = summaryMissingPois.filter((p) => !nogEensIds.has(p.id)).concat(nogEens)
     if (candidates.length === 0) return summariesById
     if (
       !window.WikiPoiWikipediaSummary ||
@@ -1284,6 +1322,7 @@ function App() {
         })
       } catch (err) {
         console.warn('Zin uit Wikidata mislukt:', err)
+        noteerNetwerkFout('zin uit Wikidata', err, 'Wikidata')
       }
     }
     // Vertalen naar voorleestaal 1 (0.24.6, D2a, D3a, D4a): uit de opslag
@@ -1300,6 +1339,10 @@ function App() {
       }))
     }
     await voegFotosToe(candidates, toevoegen, fotoBestanden)
+    // Per POI mislukt (0.25.0, F4a): één samenvattende regel voor het logboek.
+    noteerFoutRegel(
+      samenvattingFoutRegel(candidates.map((p) => (toevoegen[p.id] && !toevoegen[p.id].summary ? toevoegen[p.id].summaryError : null)))
+    )
     setSummariesById((prev) => ({ ...prev, ...toevoegen }))
     return { ...summariesById, ...toevoegen }
   }
@@ -1346,6 +1389,7 @@ function App() {
       return await L.zoekArtikelenViaLiggingInTalen(zonder, talenVan, { andereIds })
     } catch (err) {
       console.warn('Artikel via ligging mislukt:', err)
+      noteerNetwerkFout('artikel via de ligging', err, 'Wikipedia')
       return {}
     }
   }
@@ -1380,18 +1424,20 @@ function App() {
       })
     } catch (err) {
       console.warn('Maker en licentie van foto\'s (Commons) mislukt:', err)
+      noteerNetwerkFout("foto's", err, 'Wikimedia Commons')
     }
   }
 
-  async function runSummaries() {
+  async function runSummaries(opnieuw = []) {
     setSummaryError('')
     setExportMessage('')
-    if (summaryMissingPois.length === 0) return
+    if (summaryMissingPois.length === 0 && opnieuw.length === 0) return
     setSummaryLoading(true)
     try {
-      await fetchMissingSummaries()
+      await fetchMissingSummaries(opnieuw)
     } catch (err) {
-      setSummaryError(errorText(err))
+      noteerNetwerkFout('samenvattingen', err, 'Wikipedia')
+      setSummaryError(netwerkFoutTekst(err, 'Wikipedia'))
     } finally {
       setSummaryLoading(false)
     }
@@ -1423,7 +1469,8 @@ function App() {
         try {
           summaries = await fetchMissingSummaries()
         } catch (err) {
-          setExportError(t('stap7.samenvattingMislukt', { fout: errorText(err) }))
+          noteerNetwerkFout('samenvattingen (opslaan)', err, 'Wikipedia')
+          setExportError(t('stap7.samenvattingMislukt', { fout: netwerkFoutReden(err, 'Wikipedia') }))
           return
         } finally {
           setSummaryLoading(false)
@@ -1952,6 +1999,11 @@ function App() {
           )}
           {osmWarning && <p className="error">{osmWarning}</p>}
           {searchError && <p className="error">{searchError}</p>}
+          {searchError && searchOpnieuw && !searchLoading && (
+            <button type="button" className="btn btn-indigo btn-small" onClick={runSearch}>
+              {t('fout.opnieuw')}
+            </button>
+          )}
         </Step>
 
         <Step number={5} title={t('stap5.titel')} disabled={!routeInfo} hint={t('alg.eerstRoute')}>
@@ -2139,7 +2191,7 @@ function App() {
           <button
             type="button"
             className="btn btn-green btn-wide"
-            onClick={runSummaries}
+            onClick={() => runSummaries()}
             disabled={summaryLoading || summaryMissingPois.length === 0}
           >
             {summaryLoading
@@ -2157,6 +2209,13 @@ function App() {
             </p>
           )}
           {summaryError && <p className="error">{summaryError}</p>}
+          {!summaryLoading && (summaryError || summaryOpnieuwPois.length > 0) && (
+            <button type="button" className="btn btn-indigo btn-small" onClick={() => runSummaries(summaryOpnieuwPois)}>
+              {summaryOpnieuwPois.length > 0
+                ? t('fout.opnieuwAantal', { aantal: summaryOpnieuwPois.length })
+                : t('fout.opnieuw')}
+            </button>
+          )}
           {corridorPois.some((p) => p.id in summariesById) && (
             <ul className="poi-list summary-list">
               {corridorPois
@@ -2214,7 +2273,11 @@ function App() {
                         </p>
                       ) : (
                         <p className="summary-text muted">
-                          {t('stap6.geenSamenvatting', { reden: entry.summaryError || t('stap6.onbekendeReden') })}
+                          {t('stap6.geenSamenvatting', {
+                            reden: entry.summaryError
+                              ? netwerkFoutReden(entry.summaryError, 'Wikipedia')
+                              : t('stap6.onbekendeReden'),
+                          })}
                           {meldtMee(poi) ? t('stap6.wikidataOmschrijving') : t('stap6.geenTekstPuntKomma')}
                         </p>
                       )}

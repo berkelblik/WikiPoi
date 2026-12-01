@@ -91,6 +91,17 @@
   const LANGUAGE_CODE_RE = /^[a-z]{2,3}(-[a-z0-9]+)*$/;
   const DEFAULT_LIMIT = 300;
   const DEFAULT_TIMEOUT_MS = 40000;
+
+  // Afzender voor Wikimedia (0.25.0, A1a): de app zet bij de start
+  // globalThis.WIKIPOI_API_USER_AGENT ("WikiPoi/x.y.z (GitHub-link)").
+  // Browsers laten de echte User-Agent niet aanpassen; Wikimedia leest
+  // daarom de kop Api-User-Agent (CORS toegestaan). Zonder waarde (Node,
+  // tests) blijft de kop weg.
+  function metApiUserAgent(headers) {
+    const aua = typeof globalThis !== 'undefined' ? globalThis.WIKIPOI_API_USER_AGENT : null;
+    if (aua) headers['Api-User-Agent'] = String(aua);
+    return headers;
+  }
   const DEFAULT_MAX_RETRIES = 2; // 2 automatische herhalingen = max. 3 pogingen totaal
   const RETRY_BACKOFF_MS = 3000; // korte pauze tussen pogingen, oplopend per poging
   // HTTP-statussen waarbij opnieuw proberen zin heeft: te veel verzoeken
@@ -788,7 +799,7 @@
     let response;
     try {
       response = await fetch(url, {
-        headers: headers,
+        headers: metApiUserAgent(Object.assign({}, headers)),
         signal: controller ? controller.signal : undefined,
       });
     } finally {

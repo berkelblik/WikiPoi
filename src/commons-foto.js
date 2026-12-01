@@ -39,6 +39,17 @@
   const MAX_TEKENS_MAKER = 80;
   const DEFAULT_TIMEOUT_MS = 20000;
 
+  // Afzender voor Wikimedia (0.25.0, A1a): de app zet bij de start
+  // globalThis.WIKIPOI_API_USER_AGENT ("WikiPoi/x.y.z (GitHub-link)").
+  // Browsers laten de echte User-Agent niet aanpassen; Wikimedia leest
+  // daarom de kop Api-User-Agent (CORS toegestaan). Zonder waarde (Node,
+  // tests) blijft de kop weg.
+  function metApiUserAgent(headers) {
+    const aua = typeof globalThis !== 'undefined' ? globalThis.WIKIPOI_API_USER_AGENT : null;
+    if (aua) headers['Api-User-Agent'] = String(aua);
+    return headers;
+  }
+
   // upload.wikimedia.org/wikipedia/commons/[thumb/]a/ab/<bestand>[/320px-...]
   const COMMONS_UPLOAD_RE =
     /^https?:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/i;
@@ -169,7 +180,7 @@
 
   async function haalBlok(bestanden, opts) {
     const fetchImpl = opts.fetchImpl || fetch;
-    const headers = { Accept: 'application/json' };
+    const headers = metApiUserAgent({ Accept: 'application/json' });
     if (opts.userAgent) headers['User-Agent'] = opts.userAgent;
     const url = buildInfoUrl(bestanden);
     let laatsteFout = null;

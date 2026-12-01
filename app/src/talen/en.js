@@ -26,6 +26,24 @@ export default {
     'alg.eerstRoute': 'First choose a route in step 1.',
     'alg.eerstZoeken': 'First search for POIs in step 4.',
 
+    // ---- Netwerkfouten (0.25.0, F1a/F2a) ----
+    'fout.verbinding': 'No connection to {dienst}. Check your internet connection and try again.',
+    'fout.traag': '{dienst} is not responding in time. Try again in a minute.',
+    'fout.druk': '{dienst} is busy right now. Try again in a minute.',
+    'fout.geweigerd': '{dienst} refused the request. Try again later.',
+    'fout.nietGevonden': '{dienst} could not find what was requested.',
+    'fout.geenArtikel': 'No Wikipedia article.',
+    'fout.onbekend': 'Something went wrong with {dienst}: {bericht}',
+    'fout.reden.verbinding': 'no connection',
+    'fout.reden.traag': 'not responding in time',
+    'fout.reden.druk': 'busy',
+    'fout.reden.geweigerd': 'refused',
+    'fout.reden.nietGevonden': 'article not found',
+    'fout.reden.geenArtikel': 'no article',
+    'fout.reden.onbekend': '{bericht}',
+    'fout.opnieuw': 'Try again',
+    'fout.opnieuwAantal': 'Try again ({aantal})',
+
     // ---- Header and update notice ----
     'kop.ondertitel': 'Sights along your route',
     'kop.versie': 'version {versie} · beta',

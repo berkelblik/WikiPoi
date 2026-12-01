@@ -97,6 +97,7 @@ import { groteCirkel, triggerAfstand, triggerStraalVan, triggerTekst } from './t
 import { tIn } from '../vertaal.js'
 import { aankondigTaal } from '../aankondigtaal.js'
 import { aankondigLogTekst, bepaalAankondigTaal } from '../stemmen.js'
+import { netwerkFoutRegels, wisNetwerkFouten } from '../foutmelding.js'
 import {
   besluitBinnen,
   keuzeVerlopen,
@@ -273,6 +274,12 @@ function beginLogboek(bron, pois, samenvattingen) {
   // Vertalingen (0.24.6, V8a): "vertaald (DeepL): 12 POI's, 2 zonder vertaling".
   const deeplRegel = deeplLogTekst(pois, samenvattingen)
   if (deeplRegel) logboek.noteer('info', deeplRegel)
+  // Netwerkfouten van vóór de rit (0.25.0, F4a): zoeken, samenvattingen,
+  // foto's … met de technische details en het tijdstip waarop ze gebeurden.
+  netwerkFoutRegels().forEach(({ tijd, regel }) =>
+    logboek.noteer('netwerk-fout', `${new Date(tijd).toTimeString().slice(0, 8)} ${regel}`)
+  )
+  wisNetwerkFouten()
   const ontkoppel = koppelBrowser(logboek)
   zetDiagnose((soort, tekst) => logboek.noteer(soort, tekst))
   // Taal van de aankondigingen (0.24.2, T1a): telefoontaal als daar zinnen

@@ -31,6 +31,24 @@ export default {
     'alg.eerstRoute': 'Elige primero una ruta en el paso 1.',
     'alg.eerstZoeken': 'Busca primero POI en el paso 4.',
 
+    // ---- Netwerkfouten (0.25.0, F1a/F2a) ----
+    'fout.verbinding': 'No hay conexión con {dienst}. Comprueba tu conexión a internet y vuelve a intentarlo.',
+    'fout.traag': 'El servicio {dienst} no responde a tiempo. Vuelve a intentarlo dentro de un minuto.',
+    'fout.druk': 'El servicio {dienst} está saturado en este momento. Vuelve a intentarlo dentro de un minuto.',
+    'fout.geweigerd': 'El servicio {dienst} rechaza la solicitud. Vuelve a intentarlo más tarde.',
+    'fout.nietGevonden': 'El servicio {dienst} no ha encontrado lo solicitado.',
+    'fout.geenArtikel': 'No hay artículo de Wikipedia.',
+    'fout.onbekend': 'Algo ha fallado en {dienst}: {bericht}',
+    'fout.reden.verbinding': 'sin conexión',
+    'fout.reden.traag': 'no responde a tiempo',
+    'fout.reden.druk': 'servicio saturado',
+    'fout.reden.geweigerd': 'rechazado',
+    'fout.reden.nietGevonden': 'artículo no encontrado',
+    'fout.reden.geenArtikel': 'sin artículo',
+    'fout.reden.onbekend': '{bericht}',
+    'fout.opnieuw': 'Reintentar',
+    'fout.opnieuwAantal': 'Reintentar ({aantal})',
+
     // ---- Cabecera y aviso de actualización ----
     'kop.ondertitel': 'Lugares de interés a lo largo de tu ruta',
     'kop.versie': 'versión {versie} · beta',

@@ -31,6 +31,24 @@ export default {
     'alg.eerstRoute': 'Choisissez d’abord un itinéraire à l’étape 1.',
     'alg.eerstZoeken': 'Recherchez d’abord des POI à l’étape 4.',
 
+    // ---- Netwerkfouten (0.25.0, F1a/F2a) ----
+    'fout.verbinding': 'Pas de connexion à {dienst}. Vérifiez votre connexion Internet et réessayez.',
+    'fout.traag': 'Le service {dienst} ne répond pas à temps. Réessayez dans une minute.',
+    'fout.druk': 'Le service {dienst} est surchargé pour le moment. Réessayez dans une minute.',
+    'fout.geweigerd': 'Le service {dienst} refuse la demande. Réessayez plus tard.',
+    'fout.nietGevonden': 'Le service {dienst} n’a pas trouvé l’élément demandé.',
+    'fout.geenArtikel': 'Pas d’article Wikipédia.',
+    'fout.onbekend': 'Une erreur s’est produite avec {dienst} : {bericht}',
+    'fout.reden.verbinding': 'pas de connexion',
+    'fout.reden.traag': 'ne répond pas à temps',
+    'fout.reden.druk': 'service surchargé',
+    'fout.reden.geweigerd': 'refusé',
+    'fout.reden.nietGevonden': 'article introuvable',
+    'fout.reden.geenArtikel': 'pas d’article',
+    'fout.reden.onbekend': '{bericht}',
+    'fout.opnieuw': 'Réessayer',
+    'fout.opnieuwAantal': 'Réessayer ({aantal})',
+
     // ---- En-tête et avis de mise à jour ----
     'kop.ondertitel': 'Lieux d’intérêt le long de votre itinéraire',
     'kop.versie': 'Version {versie} · Bêta',

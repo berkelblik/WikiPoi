@@ -76,7 +76,9 @@ const MAP_TILES = {
   sat: {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     label: 'SAT',
-    attribution: '© Esri · Leaflet',
+    // Volledige naamsvermelding volgens de Esri-voorwaarden (0.25.0, E1a):
+    // "Powered by Esri" plus de bronnen van de luchtfoto's.
+    attribution: 'Powered by Esri · © Esri, Maxar, Earthstar Geographics · Leaflet',
   },
 }
 
