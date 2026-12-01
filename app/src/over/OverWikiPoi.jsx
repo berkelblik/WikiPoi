@@ -60,6 +60,7 @@ function OverWikiPoi({ versie, onSluiten, onWelkomOpnieuw }) {
 
         <h3 className="over-kop">{t('over.privacy')}</h3>
         <p>{t('over.privacyKort')}</p>
+        <p>{t('over.privacyDeepl')}</p>
 
         <div className="over-knoppen">
           <button type="button" className="btn btn-indigo btn-small" onClick={onWelkomOpnieuw}>

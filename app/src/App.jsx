@@ -57,6 +57,8 @@ import {
   leesEigenMelden,
   bewaarEigenMelden,
 } from './zoekbron.js'
+import { bewaarDeepl, kiesDeeplArtikel, leesDeepl, taalVanUrl, vertaalSamenvattingen } from './deepl.js'
+import { actieveDeeplSleutel, deeplHttp } from './deeplHttp.js'
 import { basis, taalNaam, voorleesTalen, volgordeVoorPoi, routeVolgorde, volgordeTekst, lijstTekst } from './taalvolgorde.js'
 
 // WikiPoi — één doorlopende flow in acht stappen (sinds 0.16.0):
@@ -329,6 +331,8 @@ function App() {
   // laatste zoeken gold { voorlees, talen, landTaal, landFout }, of null.
   const voorlees = voorleesTalen(instellingen, taal)
   const [taalInfo, setTaalInfo] = useState(null)
+  // DeepL (0.24.6, D4a): POI's zonder vertaling en de soort fout, of null.
+  const [deeplUitkomst, setDeeplUitkomst] = useState(null)
 
   const isNative = Capacitor.isNativePlatform()
 
@@ -675,6 +679,7 @@ function App() {
     setSearchError('')
     setOsmWarning('')
     setSummariesById({})
+    setDeeplUitkomst(null)
     setSummaryError('')
     setExportMessage('')
     setExportError('')
@@ -1209,11 +1214,27 @@ function App() {
     ) {
       throw new Error(t('alg.nietGeladenKort', { bestand: 'wikipedia-summary.js' }))
     }
-    const vondsten = await zoekViaLigging(candidates)
+    // DeepL (0.24.6, D2a/V1a): met een geldige sleutel het artikel uit het
+    // land van de POI (in zijn landtaal), dat daarna naar voorleestaal 1
+    // wordt vertaald. Zulke POI's zoeken niet via de ligging.
+    const deeplSleutel = actieveDeeplSleutel()
+    const voorlees1 = (taalInfo ? taalInfo.voorlees : voorlees)[0]
+    const uitLand = {}
+    if (deeplSleutel) {
+      candidates.forEach((p) => {
+        const k = kiesDeeplArtikel(p, voorlees1)
+        if (k) uitLand[p.id] = k
+      })
+    }
+    const vondsten = await zoekViaLigging(candidates.filter((p) => !uitLand[p.id]))
+    const urlVan = (p) => (uitLand[p.id] ? uitLand[p.id].url : vondsten[p.id] ? vondsten[p.id].url : p.wikipediaUrl)
     const enriched = await window.WikiPoiWikipediaSummary.fetchSummariesForCandidates(
-      candidates.map((p) => (vondsten[p.id] ? { ...p, wikipediaUrl: vondsten[p.id].url } : p)),
+      candidates.map((p) => (urlVan(p) !== p.wikipediaUrl ? { ...p, wikipediaUrl: urlVan(p) } : p)),
       { maxSentences: SUMMARY_MAX_SENTENCES }
     )
+    // Taal van de samenvatting = taal van het opgehaalde artikel (nodig voor
+    // de stem en om te weten of er vertaald moet worden).
+    const metTaal = (summary, url) => (summary && !summary.lang && taalVanUrl(url) ? { ...summary, lang: taalVanUrl(url) } : summary)
     const added = {}
     enriched.forEach((item, index) => {
       const id = item.id || candidates[index].id
@@ -1221,18 +1242,26 @@ function App() {
       if (lig && item.summary) {
         added[id] = { summary: { ...item.summary, lang: lig.taal }, summaryError: '', viaLigging: lig }
       } else {
-        added[id] = { summary: item.summary || null, summaryError: item.summaryError || '' }
+        added[id] = {
+          summary: metTaal(item.summary || null, urlVan(candidates[index])),
+          summaryError: item.summaryError || '',
+        }
       }
     })
-    // Artikel via de ligging gevonden, maar ophalen mislukt: dan alsnog het
-    // eigen artikel van de POI (als die er is).
-    const opnieuw = candidates.filter((p) => vondsten[p.id] && !added[p.id].summary && p.wikipediaUrl)
+    // Artikel via de ligging (of uit het land) gevonden, maar ophalen
+    // mislukt: dan alsnog het eigen artikel van de POI (als die er is).
+    const opnieuw = candidates.filter(
+      (p) => urlVan(p) !== p.wikipediaUrl && !added[p.id].summary && p.wikipediaUrl
+    )
     if (opnieuw.length > 0) {
       const tweede = await window.WikiPoiWikipediaSummary.fetchSummariesForCandidates(opnieuw, {
         maxSentences: SUMMARY_MAX_SENTENCES,
       })
       tweede.forEach((item, index) => {
-        added[opnieuw[index].id] = { summary: item.summary || null, summaryError: item.summaryError || '' }
+        added[opnieuw[index].id] = {
+          summary: metTaal(item.summary || null, opnieuw[index].wikipediaUrl),
+          summaryError: item.summaryError || '',
+        }
       })
     }
     // Terugval voor Wikidata-items zonder samenvatting: een korte Nederlandse
@@ -1257,9 +1286,22 @@ function App() {
         console.warn('Zin uit Wikidata mislukt:', err)
       }
     }
-    await voegFotosToe(candidates, added, fotoBestanden)
-    setSummariesById((prev) => ({ ...prev, ...added }))
-    return { ...summariesById, ...added }
+    // Vertalen naar voorleestaal 1 (0.24.6, D2a, D3a, D4a): uit de opslag
+    // of via DeepL; mislukt dat, dan blijft de tekst zoals hij is (T4a) en
+    // komt er één regel in stap 6.
+    let toevoegen = added
+    if (deeplSleutel) {
+      const r = await vertaalSamenvattingen(added, candidates, { voorlees1, sleutel: deeplSleutel, http: deeplHttp })
+      toevoegen = r.entries
+      if (r.fout === 'sleutel') bewaarDeepl({ ...leesDeepl(), geldig: false, fout: 'sleutel' })
+      setDeeplUitkomst((prev) => ({
+        zonder: (prev ? prev.zonder : 0) + r.zonder,
+        fout: r.fout || (prev ? prev.fout : null),
+      }))
+    }
+    await voegFotosToe(candidates, toevoegen, fotoBestanden)
+    setSummariesById((prev) => ({ ...prev, ...toevoegen }))
+    return { ...summariesById, ...toevoegen }
   }
 
   // Ontbrekende samenvattingen ophalen bij "Route starten" (0.20.0, R1a):
@@ -2106,6 +2148,14 @@ function App() {
                 ? t('stap6.ophalen', { aantal: summaryMissingPois.length })
                 : t('stap6.allesOpgehaald')}
           </button>
+          {deeplUitkomst && deeplUitkomst.zonder > 0 && (
+            <p className="muted">
+              {t('stap6.deeplFout', {
+                reden: t(`deepl.fout.${deeplUitkomst.fout || 'onbekend'}`),
+                aantal: deeplUitkomst.zonder,
+              })}
+            </p>
+          )}
           {summaryError && <p className="error">{summaryError}</p>}
           {corridorPois.some((p) => p.id in summariesById) && (
             <ul className="poi-list summary-list">
@@ -2144,6 +2194,11 @@ function App() {
                             </p>
                           )}
                           <p className="summary-text">{entry.summary.extractShort}</p>
+                          {entry.vertaling && (
+                            <p className="summary-text muted">
+                              {t('stap6.vertaald', { taal: taalNaam(entry.vertaling.van) })}
+                            </p>
+                          )}
                           {entry.summary.attribution && (
                             <p className="summary-text muted">{entry.summary.attribution}</p>
                           )}

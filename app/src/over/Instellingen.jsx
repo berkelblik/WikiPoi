@@ -10,6 +10,10 @@
  * (ruim 30 talen, V1b; taalvolgorde.js).
  * 0.24.2: één regel ter info over de taal van de aankondigingen onderweg
  * (T1a, I1): de telefoontaal, of de bediening als terugval (stemmen.js).
+ * 0.24.6: DeepL-sleutel (D1a, V5a, V6a) onder Voorleestaal: veld met
+ * puntjes + "Tonen", "Controleren" (/v2/usage) en "Verwijderen". In de
+ * webversie uitgeschakeld (V4a). De sleutel staat los van de instellingen
+ * (deepl.js) en komt nooit in logboek of export.
  */
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -26,6 +30,8 @@ import { t, BEDIENINGS_TALEN, EIGEN_NAAM, bedieningsTaal } from '../vertaal.js'
 import { VOORLEES_BEDIENING, VOORLEES_GEEN, taalNaam, voorleesOpties } from '../taalvolgorde.js'
 import { bepaalAankondigTaal } from '../stemmen.js'
 import { isWeb, webAchtervoegsel } from '../platform.js'
+import { bewaarDeepl, controleerSleutel, leesDeepl, wisDeepl } from '../deepl.js'
+import { deeplBeschikbaar, deeplHttp } from '../deeplHttp.js'
 import './Over.css'
 
 // Naam van een taal; zonder naam in talen/*.js (bijv. 'ja') die van de browser.
@@ -58,10 +64,13 @@ function momentTekst(ms) {
 
 function uitkomstTekst(u, versie) {
   if (!u) return ''
-  if (u.soort === 'nieuw') return t('inst.update.nieuw', { versie: u.versie, beta: u.prerelease ? t('update.beta') : '' })
+  if (u.soort === 'nieuw')
+    return t('inst.update.nieuw', { versie: u.versie, beta: u.prerelease ? t('update.beta') : '' })
   if (u.soort === 'actueel') return t('inst.update.actueel', { versie })
   if (u.soort === 'geen') return t('inst.update.geen')
-  return t('inst.update.fout', { reden: u.code ? t(`inst.update.reden.${u.code}`, { status: u.status }) : u.tekst })
+  return t('inst.update.fout', {
+    reden: u.code ? t(`inst.update.reden.${u.code}`, { status: u.status }) : u.tekst,
+  })
 }
 
 // Keuzes voor de taal: Automatisch en de talen waarin de bediening er is.
@@ -99,6 +108,120 @@ function Taallijst({ id, label, eerste, waarde, onKies }) {
         ))}
       </select>
     </label>
+  )
+}
+
+// "123.456" (nl) / "123,456" (en)
+function duizendtallen(n) {
+  try {
+    return new Intl.NumberFormat(bedieningsTaal()).format(n)
+  } catch {
+    return String(n)
+  }
+}
+
+// Toestand van de sleutel in één regel (V6a).
+function deeplStatus(d, bezig) {
+  if (bezig) return t('inst.deeplBezig')
+  if (!d.sleutel) return t('inst.deeplGeen')
+  if (d.geldig) {
+    return t('inst.deeplGeldig', {
+      gebruikt: duizendtallen(d.gebruikt || 0),
+      limiet: duizendtallen(d.limiet || 0),
+    })
+  }
+  if (d.fout) return t('inst.deeplOngeldig', { reden: t(`deepl.fout.${d.fout}`) })
+  return t('inst.deeplNietGecontroleerd')
+}
+
+// DeepL-sleutel (D1a): alleen in de app; vertalen pas na een geslaagde controle.
+function DeeplSleutel() {
+  const [bewaard, setBewaard] = useState(() => leesDeepl())
+  const [invoer, setInvoer] = useState(bewaard.sleutel)
+  const [tonen, setTonen] = useState(false)
+  const [bezig, setBezig] = useState(false)
+  const gewijzigd = invoer.trim() !== bewaard.sleutel
+  // Een andere sleutel geldt pas na "Controleren".
+  const status = gewijzigd && invoer.trim() ? { sleutel: invoer, geldig: false } : bewaard
+
+  async function controleer() {
+    const sleutel = invoer.trim()
+    if (!sleutel || bezig) return
+    setBezig(true)
+    try {
+      const r = await controleerSleutel(sleutel, deeplHttp)
+      const nieuw = {
+        sleutel,
+        geldig: r.geldig,
+        gebruikt: r.gebruikt ?? null,
+        limiet: r.limiet ?? null,
+        fout: r.geldig ? null : r.fout || 'onbekend',
+      }
+      bewaarDeepl(nieuw)
+      setBewaard(leesDeepl())
+    } finally {
+      setBezig(false)
+    }
+  }
+
+  function verwijder() {
+    wisDeepl()
+    setBewaard(leesDeepl())
+    setInvoer('')
+  }
+
+  return (
+    <>
+      <h3 className="over-kop">{t('inst.deepl')}</h3>
+      <p className="over-klein">{t('inst.deeplUitleg')}</p>
+      {!deeplBeschikbaar && <p className="over-klein">{t('inst.deeplWeb')}</p>}
+      <label className="inst-taallijst" htmlFor="inst-deepl">
+        <span>{t('inst.deeplSleutel')}</span>
+        <input
+          id="inst-deepl"
+          type={tonen ? 'text' : 'password'}
+          autoComplete="off"
+          spellCheck={false}
+          disabled={!deeplBeschikbaar}
+          value={invoer}
+          onChange={(e) => setInvoer(e.target.value)}
+        />
+      </label>
+      {deeplBeschikbaar && (
+        <div className="inst-knoppen">
+          <button type="button" className="btn btn-indigo btn-small" onClick={() => setTonen((v) => !v)}>
+            {tonen ? t('inst.deeplVerbergen') : t('inst.deeplTonen')}
+          </button>
+          <button
+            type="button"
+            className={
+              bezig || !invoer.trim() ? 'btn btn-indigo btn-small is-disabled' : 'btn btn-indigo btn-small'
+            }
+            disabled={bezig || !invoer.trim()}
+            onClick={controleer}
+          >
+            {t('inst.deeplControleren')}
+          </button>
+          <button
+            type="button"
+            className={
+              !bewaard.sleutel && !invoer
+                ? 'btn btn-indigo btn-small is-disabled'
+                : 'btn btn-indigo btn-small'
+            }
+            disabled={!bewaard.sleutel && !invoer}
+            onClick={verwijder}
+          >
+            {t('inst.deeplVerwijderen')}
+          </button>
+        </div>
+      )}
+      {deeplBeschikbaar && (
+        <p className="inst-uitkomst" role="status">
+          {deeplStatus(status, bezig)}
+        </p>
+      )}
+    </>
   )
 }
 
@@ -158,6 +281,8 @@ function Instellingen({ instellingen, versie, update, onWijzig, onStandaard, onC
           onKies={(w) => onWijzig({ voorlees2: w })}
         />
         {aankondig && <p className="over-klein">{aankondigRegel(aankondig)}</p>}
+
+        <DeeplSleutel />
 
         <h3 className="over-kop">{t('inst.grens')}</h3>
         <p className="over-klein">{t('inst.grensUitleg')}</p>

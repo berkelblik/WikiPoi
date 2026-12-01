@@ -148,7 +148,8 @@
   min-width: 5.5em;
 }
 
-.inst-taallijst select {
+.inst-taallijst select,
+.inst-taallijst input {
   flex: 1;
   min-width: 0;
   padding: 4px;

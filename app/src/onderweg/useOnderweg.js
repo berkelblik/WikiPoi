@@ -88,6 +88,7 @@ import { spreek, bel, dubbeleBel, speelAudio, stopSpreken, zetDiagnose } from '.
 import { audioBronnen } from './mp3bron.js'
 import { startPositieBron } from './positieBron.js'
 import { logboek, koppelBrowser } from './logboek.js'
+import { deeplLogTekst } from '../deepl.js'
 import { afstandNoemen, audioOpening, voorleesDelen } from './voorleestekst.js'
 import { maakSimulatie, volgendeDoel, SIM_SNELHEID_KMU, SIM_VOORLOOP_M } from './simulatie.js'
 import { maakPositieFilter, MAX_SNELHEID_KMU, tellersTekst } from './positieFilter.js'
@@ -263,12 +264,15 @@ function toestelTekst() {
 // Logboek beginnen voor een nieuwe rit en koppelen aan zichtbaarheid,
 // hartslag en de diagnosemeldingen van bel en voorlezen. Geeft een
 // functie terug die alles weer loskoppelt en het logboek afsluit.
-function beginLogboek(bron, pois) {
+function beginLogboek(bron, pois, samenvattingen) {
   logboek.begin(bron, toestelTekst())
   // Landtalen van de POI's (0.24.5, L8a): "landtalen POI's: nl 34, de 12".
   const LP = typeof window !== 'undefined' ? window.WikiPoiLandPerPoi : null
   const landRegel = LP ? LP.landTalenLogTekst(pois) : null
   if (landRegel) logboek.noteer('info', landRegel)
+  // Vertalingen (0.24.6, V8a): "vertaald (DeepL): 12 POI's, 2 zonder vertaling".
+  const deeplRegel = deeplLogTekst(pois, samenvattingen)
+  if (deeplRegel) logboek.noteer('info', deeplRegel)
   const ontkoppel = koppelBrowser(logboek)
   zetDiagnose((soort, tekst) => logboek.noteer(soort, tekst))
   // Taal van de aankondigingen (0.24.2, T1a): telefoontaal als daar zinnen
@@ -488,7 +492,7 @@ export function useOnderweg(
     stopBron()
     stopLogboek()
     if (Array.isArray(simulatie) && simulatie.length >= 2) {
-      logboekStopRef.current = beginLogboek('simulatie', poisRef.current)
+      logboekStopRef.current = beginLogboek('simulatie', poisRef.current, samenvattingenRef.current)
       if (trackOpnemen) track.begin('simulatie')
       const sim = maakSimulatie(simulatie, {
         snelheidKmu:
@@ -502,7 +506,7 @@ export function useOnderweg(
       return
     }
     const soort = achtergrond ? 'achtergrond' : 'voorgrond'
-    logboekStopRef.current = beginLogboek(soort, poisRef.current)
+    logboekStopRef.current = beginLogboek(soort, poisRef.current, samenvattingenRef.current)
     if (trackOpnemen) track.begin(soort)
     try {
       const bron = await startPositieBron(soort, {
