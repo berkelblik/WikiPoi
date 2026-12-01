@@ -66,6 +66,19 @@ test('query: geen verplicht artikel, wel OPTIONAL per taal', () => {
   assert.ok(q.includes('VALUES ?type { wd:Q16970 }'));
 });
 
+test('N4a: naam in de taal van het land direct na voorleestaal 1, vóór mul', () => {
+  const q = buildBoxQuery(bbox, { languages: ['es', 'en', 'nl', 'fr', 'de'], landLanguage: 'nl' });
+  assert.ok(q.includes('wikibase:language "es,nl,mul,en,fr,de"'));
+  // Land gelijk aan voorleestaal 1: geen dubbele.
+  const q2 = buildBoxQuery(bbox, { languages: ['nl', 'en'], landLanguage: 'nl' });
+  assert.ok(q2.includes('wikibase:language "nl,mul,en"'));
+  // Ongeldige of geen landtaal: zoals vóór 0.24.3.
+  const q3 = buildBoxQuery(bbox, { languages: ['es', 'en'], landLanguage: 'x"y' });
+  assert.ok(q3.includes('wikibase:language "es,mul,en"'));
+  const q4 = buildBoxQuery(bbox, { languages: ['es', 'en'] });
+  assert.ok(q4.includes('wikibase:language "es,mul,en"'));
+});
+
 test('query: requireArticle voegt FILTER toe', () => {
   const q = buildBoxQuery(bbox, { language: 'fr', requireArticle: true });
   assert.ok(q.includes('FILTER(BOUND(?art0) || BOUND(?art1) || BOUND(?art2))'));

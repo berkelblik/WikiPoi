@@ -157,6 +157,8 @@
    *   eigenschap". Wordt genegeerd als options.instanceOf ook is opgegeven.
    *   De waarde van de eigenschap wordt, indien aanwezig, meegenomen in het
    *   resultaat als `propertyValue` (zie parseSparqlResults()).
+   * @param {string} [options.landLanguage] - taal van het land (0.24.3, N4a):
+   *   komt voor de naam direct na de eerste taal, vóór 'mul' en de overige talen
    * @param {boolean} [options.optimizerHint=false] - zet de queryoptimizer
    *   van de server uit (hint:Query hint:optimizer "None"), zodat de stappen
    *   in de geschreven volgorde worden uitgevoerd. Metingen (sept. 2026)
@@ -206,9 +208,15 @@
     const requireClause = options.requireArticle
       ? '  FILTER(' + articleVars.map((v) => 'BOUND(' + v + ')').join(' || ') + ')\n'
       : '';
+    // Naam (0.24.3, N4a): eerst de eerste taal (voorleestaal 1), dan de taal
+    // van het land (options.landLanguage), dan 'mul', dan de overige talen.
+    // Zo krijgt een Nederlandse kerk zonder Spaanse naam de Nederlandse naam
+    // en niet de Engelse (die een Engelse stem onverstaanbaar uitsprak).
+    const land = String(options.landLanguage || '').trim().toLowerCase();
+    const landLabel = LANGUAGE_CODE_RE.test(land) ? [land] : [];
     const labelLanguages = [];
     [languages[0]]
-      .concat(LABEL_EXTRA_LANGUAGES, languages.slice(1))
+      .concat(landLabel, LABEL_EXTRA_LANGUAGES, languages.slice(1))
       .forEach((l) => {
         if (!labelLanguages.includes(l)) labelLanguages.push(l);
       });

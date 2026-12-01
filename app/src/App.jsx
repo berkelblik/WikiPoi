@@ -1045,6 +1045,8 @@ function App() {
           query: {
             // Artikel en naam in de taalvolgorde (voorleestaal, 0.24.0).
             languages: talen,
+            // Naam bij voorkeur in de taal van het land (0.24.3, N4a).
+            landLanguage: landTaal,
             instanceOf: qidCategories.flatMap((c) => c.qids),
             limit: WIKIDATA_LIMIT_PER_CATEGORY * qidCategories.length,
             optimizerHint: qidCategories.length > 1,
@@ -1057,7 +1059,7 @@ function App() {
         .forEach((c) => {
           wikidataJobs.push({
             label: c.label,
-            query: { languages: talen, hasProperty: c.hasProperty },
+            query: { languages: talen, landLanguage: landTaal, hasProperty: c.hasProperty },
             categoryKeyFor: () => c.key,
           })
         })

@@ -17,8 +17,15 @@
  * van de route), dan begint de aankondiging met de afstand in plaats van de
  * klokrichting, en volgt altijd de naam: "Op 900 meter: Hervormde kerk. …"
  * (keuzes A1, B1, C zonder klok, D1, E1). Ook op het eco-scherm.
+ *
+ * Naam met categoriewoord (0.24.3, C1a–C5a): klinkt de naam in een andere
+ * taal dan de aankondigingen (Spaanse telefoon, Nederlandse kerk), dan gaat
+ * er een categoriewoord in de taal van de aankondigingen aan vooraf:
+ * "Iglesia:" (Spaanse stem) "Hervormde kerk." (Nederlandse stem). Een naam die
+ * niet in voorleestaal 1 is, krijgt de stem van de toelichting (N5a, taal.js).
  */
 import { afstandZin, basisTaal, klokZin, labelTaal, toelichtingTaal } from '../taal.js'
+import { aankondigTaal, categorieWoord } from '../aankondigtaal.js'
 
 /** Vanaf deze afstand (m) tot de POI wordt de afstand genoemd (keuze A1). */
 export const AFSTAND_NOEMEN_M = 300
@@ -105,6 +112,15 @@ function voegSamen(delen) {
   return uit
 }
 
+// Naamdeel, met een categoriewoord ervoor als de naam in een andere taal
+// klinkt dan de aankondigingen (C3a) en de categorie een woord heeft (C1a).
+function metCategorie(poi, naamDeel) {
+  const taal = aankondigTaal()
+  if (basisTaal(naamDeel.lang) === basisTaal(taal)) return [naamDeel]
+  const woord = categorieWoord(poi.categoryKey, taal)
+  return woord ? [{ tekst: woord, lang: taal }, naamDeel] : [naamDeel]
+}
+
 // Afstandszin als de afstand genoemd wordt (en er een vertaling is), anders null.
 function afstandDeel(afstand) {
   return afstandNoemen(afstand) ? afstandZin(afstand) : null
@@ -132,20 +148,21 @@ function afstandDeel(afstand) {
 export function voorleesDelen(poi, samenvattingen, klok, afstand = null) {
   const entry = samenvattingen ? samenvattingen[poi.id] || null : null
   const beschrijving = toelichtingVan(poi, samenvattingen)
+  const toelichting = beschrijving ? { tekst: beschrijving, lang: toelichtingTaal(poi, entry) } : null
   const naam = naamZin(poi.label)
-  const naamDeel = naam ? { tekst: naam, lang: labelTaal(poi) } : null
+  const naamDelen = naam
+    ? metCategorie(poi, { tekst: naam, lang: labelTaal(poi, toelichting && toelichting.lang) })
+    : []
   const ver = afstandDeel(afstand)
   if (ver) {
-    const toelichting = beschrijving ? { tekst: beschrijving, lang: toelichtingTaal(poi, entry) } : null
-    return voegSamen([ver, naamDeel, toelichting].filter(Boolean))
+    return voegSamen([ver, ...naamDelen, toelichting].filter(Boolean))
   }
   const richting = klokZin(klok)
-  if (!beschrijving) {
-    return voegSamen([naamDeel, richting].filter(Boolean))
+  if (!toelichting) {
+    return voegSamen([...naamDelen, richting].filter(Boolean))
   }
-  const toelichting = { tekst: beschrijving, lang: toelichtingTaal(poi, entry) }
-  const metNaam = naamDeel && !naamInTekst(poi.label, beschrijving) ? naamDeel : null
-  return voegSamen([richting, metNaam, toelichting].filter(Boolean))
+  const metNaam = naamDelen.length > 0 && !naamInTekst(poi.label, beschrijving) ? naamDelen : []
+  return voegSamen([richting, ...metNaam, toelichting].filter(Boolean))
 }
 
 /**
@@ -162,7 +179,7 @@ export function audioOpening(poi, klok, afstand = null) {
   const ver = afstandDeel(afstand)
   if (ver) {
     const naam = naamZin(poi.label)
-    return voegSamen([ver, naam ? { tekst: naam, lang: labelTaal(poi) } : null].filter(Boolean))
+    return voegSamen([ver, ...(naam ? metCategorie(poi, { tekst: naam, lang: labelTaal(poi) }) : [])])
   }
   const richting = klokZin(klok)
   return richting ? [richting] : []

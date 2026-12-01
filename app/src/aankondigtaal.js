@@ -411,3 +411,58 @@ export function pauzeIn(aantal, taal = aankondigTaal()) {
   if (bed) return tIn(bed, 'keuze.pauzeTekst', { aantal, telwoord: telwoordIn(bed, aantal) })
   return vul(ZINNEN[b].pauze, String(aantal))
 }
+
+// Categoriewoord vóór een anderstalige naam (0.24.3, C1a–C5a): "Iglesia:
+// Hervormde kerk." Alleen de vijf categorieën met een duidelijk woord (C1a),
+// in alle 30 talen (C2b), enkelvoud. Volgorde: zie CATEGORIE_SLEUTELS.
+const CATEGORIE_SLEUTELS = ['kerken', 'molens', 'musea', 'kastelen', 'natuur']
+// prettier-ignore
+const CATEGORIE_WOORDEN = {
+  nl: ['Kerk', 'Molen', 'Museum', 'Kasteel', 'Natuurgebied'],
+  en: ['Church', 'Mill', 'Museum', 'Castle', 'Nature reserve'],
+  de: ['Kirche', 'Mühle', 'Museum', 'Burg', 'Naturschutzgebiet'],
+  fr: ['Église', 'Moulin', 'Musée', 'Château', 'Réserve naturelle'],
+  es: ['Iglesia', 'Molino', 'Museo', 'Castillo', 'Reserva natural'],
+  it: ['Chiesa', 'Mulino', 'Museo', 'Castello', 'Riserva naturale'],
+  pt: ['Igreja', 'Moinho', 'Museu', 'Castelo', 'Reserva natural'],
+  pl: ['Kościół', 'Młyn', 'Muzeum', 'Zamek', 'Rezerwat przyrody'],
+  cs: ['Kostel', 'Mlýn', 'Muzeum', 'Hrad', 'Přírodní rezervace'],
+  sk: ['Kostol', 'Mlyn', 'Múzeum', 'Hrad', 'Prírodná rezervácia'],
+  sl: ['Cerkev', 'Mlin', 'Muzej', 'Grad', 'Naravni rezervat'],
+  hr: ['Crkva', 'Mlin', 'Muzej', 'Dvorac', 'Prirodni rezervat'],
+  hu: ['Templom', 'Malom', 'Múzeum', 'Vár', 'Természetvédelmi terület'],
+  ro: ['Biserică', 'Moară', 'Muzeu', 'Castel', 'Rezervație naturală'],
+  bg: ['Църква', 'Мелница', 'Музей', 'Замък', 'Природен резерват'],
+  el: ['Εκκλησία', 'Μύλος', 'Μουσείο', 'Κάστρο', 'Φυσικό καταφύγιο'],
+  da: ['Kirke', 'Mølle', 'Museum', 'Slot', 'Naturreservat'],
+  sv: ['Kyrka', 'Kvarn', 'Museum', 'Slott', 'Naturreservat'],
+  no: ['Kirke', 'Mølle', 'Museum', 'Slott', 'Naturreservat'],
+  fi: ['Kirkko', 'Mylly', 'Museo', 'Linna', 'Luonnonsuojelualue'],
+  et: ['Kirik', 'Veski', 'Muuseum', 'Loss', 'Looduskaitseala'],
+  lv: ['Baznīca', 'Dzirnavas', 'Muzejs', 'Pils', 'Dabas rezervāts'],
+  lt: ['Bažnyčia', 'Malūnas', 'Muziejus', 'Pilis', 'Gamtos rezervatas'],
+  tr: ['Kilise', 'Değirmen', 'Müze', 'Kale', 'Doğa koruma alanı'],
+  ru: ['Церковь', 'Мельница', 'Музей', 'Замок', 'Заповедник'],
+  uk: ['Церква', 'Млин', 'Музей', 'Замок', 'Заповідник'],
+  ar: ['كنيسة', 'طاحونة', 'متحف', 'قلعة', 'محمية طبيعية'],
+  ur: ['گرجا گھر', 'چکی', 'عجائب گھر', 'قلعہ', 'قدرتی محفوظ علاقہ'],
+  hi: ['चर्च', 'चक्की', 'संग्रहालय', 'किला', 'प्रकृति अभयारण्य'],
+  zh: ['教堂', '磨坊', '博物馆', '城堡', '自然保护区'],
+}
+
+/**
+ * Categoriewoord met dubbele punt in de taal van de aankondigingen, bijv.
+ * 'Iglesia:' (es) of '教堂：' (zh); null voor andere categorieën (ook eigen
+ * POI's, C5a) of een taal zonder woorden.
+ *
+ * @param {string} sleutel - categoryKey van de POI, bijv. 'kerken'
+ * @param {string} [taal] - standaard aankondigTaal()
+ * @returns {string|null}
+ */
+export function categorieWoord(sleutel, taal = aankondigTaal()) {
+  const i = CATEGORIE_SLEUTELS.indexOf(sleutel)
+  const b = aankondigBasis(taal)
+  const woorden = CATEGORIE_WOORDEN[b]
+  if (i < 0 || !woorden) return null
+  return woorden[i] + (b === 'zh' ? '：' : ':')
+}

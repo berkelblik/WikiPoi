@@ -92,11 +92,21 @@ export function toelichtingTaal(poi, entry) {
  * basistaal als het toestel: de taal van het toestel (met regio, bijv.
  * 'nl-NL', voor de juiste stem).
  *
+ * Vangnet (0.24.3, N5a): een naam zonder bekende taal ('mul' =
+ * taalonafhankelijk, of onbekend) krijgt bij een toelichting de stem van de
+ * toelichting in plaats van die van het toestel. Zo spreekt een Spaanse stem
+ * "Hervormde kerk" niet onverstaanbaar uit. Een naam in een echte taal houdt
+ * zijn stem ("Monument aux morts" Frans, ook bij een Nederlandse toelichting);
+ * de Engelse naam bij een Nederlandse kerk lost N4a op (naam in de taal van
+ * het land, wikidata-search.js).
+ *
  * @param {object} poi
+ * @param {?string} [toelichting] - taal van de toelichting (toelichtingTaal), of null
  * @returns {string} taalcode, bijv. 'fr' of 'nl-NL'
  */
-export function labelTaal(poi) {
+export function labelTaal(poi, toelichting = null) {
   const t = bruikbaar(poi && poi.labelLanguage)
+  if (!t && toelichting && !(poi && poi.eigen)) return toelichting
   const toestel = telefoonTaal()
   if (!t || basisTaal(t) === basisTaal(toestel)) return toestel
   return t

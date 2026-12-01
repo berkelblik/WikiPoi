@@ -131,6 +131,50 @@ test('voorleesDelen: andere talen → aparte delen met eigen stem', () => {
   ])
 })
 
+// 0.24.3: Wapserveen op een Spaanse telefoon (aankondigingen Spaans).
+const { zetAankondigTaal } = await import('../aankondigtaal.js')
+const wapserveen = (labelLanguage) => ({
+  id: 'Q5',
+  label: 'Hervormde kerk',
+  labelLanguage,
+  categoryKey: 'kerken',
+})
+const wapsS = { Q5: { summary: { extractShort: 'Zaalkerk uit 1803 in Wapserveen.', lang: 'nl' } } }
+
+test('N5a: taalonafhankelijke naam (mul) → stem van de toelichting', () => {
+  // Naam staat (zonder "Hervormde kerk" letterlijk) niet in de tekst → naam wordt genoemd.
+  assert.deepStrictEqual(voorleesDelen(wapserveen('mul'), wapsS, null), [
+    { tekst: 'Hervormde kerk. Zaalkerk uit 1803 in Wapserveen.', lang: 'nl' },
+  ])
+})
+
+test('C1a–C3a: Spaanse aankondiging + Nederlandse naam → "Iglesia:" ervoor', () => {
+  zetAankondigTaal('es-ES')
+  assert.deepStrictEqual(voorleesDelen(wapserveen('nl'), wapsS, 3), [
+    { tekst: 'A las 3. Iglesia:', lang: 'es-ES' },
+    { tekst: 'Hervormde kerk. Zaalkerk uit 1803 in Wapserveen.', lang: 'nl' },
+  ])
+  // Op afstand: afstand, categoriewoord, naam.
+  assert.deepStrictEqual(voorleesDelen(wapserveen('mul'), wapsS, null, 900), [
+    { tekst: 'A 900 metros: Iglesia:', lang: 'es-ES' },
+    { tekst: 'Hervormde kerk. Zaalkerk uit 1803 in Wapserveen.', lang: 'nl' },
+  ])
+  // Brede categorie (C1a) of eigen POI (C5a): geen woord.
+  assert.deepStrictEqual(voorleesDelen({ ...wapserveen('nl'), categoryKey: 'gebouwd_erfgoed' }, wapsS, 3), [
+    { tekst: 'A las 3.', lang: 'es-ES' },
+    { tekst: 'Hervormde kerk. Zaalkerk uit 1803 in Wapserveen.', lang: 'nl' },
+  ])
+  zetAankondigTaal(null)
+})
+
+test('C3a: naam in de taal van de aankondiging → geen categoriewoord', () => {
+  zetAankondigTaal('nl-NL')
+  assert.deepStrictEqual(voorleesDelen(wapserveen('nl'), wapsS, 3), [
+    { tekst: 'Op 3 uur. Hervormde kerk. Zaalkerk uit 1803 in Wapserveen.', lang: 'nl' },
+  ])
+  zetAankondigTaal(null)
+})
+
 test('voorleesDelen: eigen POI met beschrijving zonder naam', () => {
   const eigen = { id: 'e1', eigen: true, label: 'Picknickplaats', description: 'Bankjes aan de Berkel.' }
   assert.deepStrictEqual(voorleesDelen(eigen, {}, null), [

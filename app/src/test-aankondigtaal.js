@@ -21,6 +21,7 @@ const {
   klokTekst,
   pauzeIn,
   zetAankondigTaal,
+  categorieWoord,
 } = await import('./aankondigtaal.js')
 const { afstandZin, klokZin } = await import('./taal.js')
 const { heeft, t, zetTaal } = await import('./vertaal.js')
@@ -143,6 +144,22 @@ test('Elke taal: alle zinnen aanwezig, geen plaatshouders over', () => {
       assert.ok(!/[{}]|undefined/.test(d.tekst), `${c}: ${d.tekst}`)
     })
   })
+})
+
+test('categorieWoord: vijf categorieën in 30 talen, enkelvoud met dubbele punt (C1a, C2b)', () => {
+  assert.strictEqual(categorieWoord('kerken', 'es-ES'), 'Iglesia:')
+  assert.strictEqual(categorieWoord('molens', 'nl'), 'Molen:')
+  assert.strictEqual(categorieWoord('kastelen', 'de-DE'), 'Burg:')
+  assert.strictEqual(categorieWoord('musea', 'nb-NO'), 'Museum:')
+  assert.strictEqual(categorieWoord('natuur', 'zh-CN'), '自然保护区：')
+  assert.strictEqual(categorieWoord('gebouwd_erfgoed', 'es'), null)
+  assert.strictEqual(categorieWoord('eigen', 'es'), null)
+  assert.strictEqual(categorieWoord('kerken', 'ja'), null)
+  AANKONDIG_TALEN.forEach((c) =>
+    ['kerken', 'molens', 'musea', 'kastelen', 'natuur'].forEach((k) =>
+      assert.ok(categorieWoord(k, c), `${c} ${k}`)
+    )
+  )
 })
 
 test('Afstand: onbekende taal en ongeldige afstand', () => {
