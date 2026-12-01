@@ -1,8 +1,8 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 1 december 2026, versie **0.24.4** (bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
-aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie).
+Stand: 1 december 2026, versie **0.24.5** (bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI).
 
 ## Wat is WikiPoi
 
@@ -65,7 +65,8 @@ aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord;
 
 - `src/` — gedeelde pure modules (CommonJS/UMD, ook in Node te testen): `wikidata-search.js`,
   `osm-fallback.js`, `wikipedia-summary.js`, `artikel-via-ligging.js`, `poi-categories.js`,
-  `route-buffer.js`, `europoi-csv.js`, `commons-foto.js`, `gemeente-terugval.js`, … UMD-patroon:
+  `route-buffer.js`, `europoi-csv.js`, `commons-foto.js`, `land-per-poi.js`, `gemeente-terugval.js` (niet in
+  gebruik in de app), … UMD-patroon:
   `module.exports` en `window.X` in **twee losse `if`-blokken**, nooit `if/else if` (Vite-bug).
 - `app/` — de app. `app/src/App.jsx` (stappen 1–7), `app/src/onderweg/` (stap 8: `useOnderweg.js`,
   `trigger.js`, `poiKeuze.js`, `track.js`, `positieFilter.js`, `positieBron.js`, `voorleestekst.js`,
@@ -86,8 +87,14 @@ aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord;
   `AFSTAND_ZINNEN` (taal.js), categorienamen in `src/poi-categories.js` (anders terugval op Nederlands),
   `test-instellingen.js`.
 - **Taalvolgorde** (0.24.0, `taalvolgorde.js`): voorleestaal 1e keus (`voorlees1`: `'bediening'` of een taal
-  uit `VOORLEES_TALEN`, ±30) → 2e keus (`voorlees2`, of `'geen'`) → taal van het land (nog één per route,
-  per POI in 0.24.5) → en → fr → de. Naam: `naamUitArtikel` (`src/wikidata-search.js`); sinds 0.24.1
+  uit `VOORLEES_TALEN`, ±30) → 2e keus (`voorlees2`, of `'geen'`) → taal van het land **van de POI** → en → fr
+  → de. Sinds 0.24.5 (T3a, L1c, `src/land-per-poi.js`): landtaal op meetpunten langs de route (± elke 20 km,
+  max. 15, `fetchLandTaal`) + land van de POI uit Wikidata (P17 → P37 → P424, één verzoek per 200 POI's);
+  één officiële taal → die, meerdere (BE/CH) → meetpunt, geen P17/OSM → dichtstbijzijnd meetpunt.
+  Zoekvraag met `routeVolgorde` (alle landtalen) + `landLanguages` (naamveld `?land0…` per landtaal);
+  daarna per POI `kiesVoorLand(item, volgordeVoorPoi(voorlees, landTaal), landTaal)` (artikel + naam,
+  `poi.landTaal`). Artikel via de ligging met een volgorde per POI (functie i.p.v. lijst, per ronde).
+  Stap 4 toont bij meer landen "Nederlands (34 POI's), Duits (12 POI's)"; logboek "landtalen POI's: …". Naam: `naamUitArtikel` (`src/wikidata-search.js`); sinds 0.24.1
   (N1a) de artikeltitel in de artikeltaal als artikel én naam niet in voorleestaal 1 zijn. Sinds 0.24.3
   (N4a) labeltalen in de SPARQL: [taal 1, landtaal (`landLanguage`), 'mul', overige]; N5a: een naam
   zonder taal ('mul') krijgt de stem van de toelichting (`labelTaal(poi, toelichtingTaal)`, niet bij eigen
@@ -123,7 +130,7 @@ Alles in één keer, vanuit de hoofdmap:
 cd src && for t in test-*.js; do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ../app && for t in $(find src -name 'test-*.js' | sort); do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ..
 ```
 
-Verwacht: 27 regels, alle "geslaagd" (11 in `src/`, 16 in `app/src/`). `| tail -1` verbergt de foutcode:
+Verwacht: 28 regels, alle "geslaagd" (12 in `src/`, 16 in `app/src/`). `| tail -1` verbergt de foutcode:
 bij twijfel de volledige uitvoer van die test bekijken. Nieuwe pure logica krijgt een `test-*.js`.
 
 ## Bouwen en controleren (release-APK)
@@ -148,19 +155,20 @@ via `add_init_script`. Taal testen met `locale='de-DE'`, `'fr-FR'`, `'es-ES'`, `
 
 ## Stand en planning
 
-Gedaan t/m 0.24.4: trigger bij POI én routepunt, grote cirkel om zelf gekozen POI's (0.23.1),
+Gedaan t/m 0.24.5: trigger bij POI én routepunt, grote cirkel om zelf gekozen POI's (0.23.1),
 pluscode als locatie, samenvattingen ophalen bij start (0.20.0), welkom + Over (0.21.0),
 instellingen + updatecontrole (0.22.x), vertaling nl/en (0.23.0), de (0.23.2), fr (0.23.3), es (0.23.4) en it (0.23.5),
 Voorleestaal 1/2 in Instellingen (0.24.0, T2 + T4a; stap 2 "Taal van de teksten" vervallen),
 naam in de taal van het artikel als er geen naam in voorleestaal 1 is (0.24.1, N1a),
-aankondigingen in de telefoontaal (0.24.2, T1a), naam in de taal van het land + categoriewoord (0.24.3), webversie (0.24.4).
+aankondigingen in de telefoontaal (0.24.2, T1a), naam in de taal van het land + categoriewoord (0.24.3), webversie (0.24.4),
+land en landtaal per POI (0.24.5, T3a).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
 1. **Testrit 0.23.1** nog te rijden (Cammock/Twentekanaal met "ook bij de route melden"); daarna
    beslissen over **W1/E1** (kleine POI binnen een grote cirkel belandt vaak in "Later beluisteren").
-2. **Taalrollen 0.24.x** (afgesproken ontwerp, zie `OVERDRACHT.md`; 0.24.0–0.24.4 gedaan; volgende:
-   **0.24.5 T3** land per POI; 0.24.6 DeepL;
+2. **Taalrollen 0.24.x** (afgesproken ontwerp, zie `OVERDRACHT.md`; 0.24.0–0.24.5 gedaan; volgende:
+   **0.24.6 DeepL**;
    ElevenLabs later (0.24.7, eerst kostenvoorstel).
    Daarna: foutafhandeling + `Api-User-Agent` + Esri-voorwaarden (0.25.0), eigen icoon en
    splash (0.26.0), handleiding + privacyverklaring + installatie-instructie (0.27.0), eerste
