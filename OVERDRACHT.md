@@ -5,7 +5,7 @@ dit document vult dat aan met de stand van deze chat en het afgesproken ontwerp 
 
 ## 1. Stand
 
-- Versie op GitHub: **0.24.7**. Peter bouwt de APK zelf in zijn Codespace: `cd /workspaces/WikiPoi && git pull`,
+- Versie op GitHub: **0.25.0** (na push). Peter bouwt de APK zelf in zijn Codespace: `cd /workspaces/WikiPoi && git pull`,
   daarna het bouwcommando uit `CLAUDE.md` **zonder** het `npm version`-deel (het versienummer staat al in
   `app/package.json`). Let op: eerst pullen, anders bouwt hij de oude versie (gebeurde bij 0.24.2).
 - **Webversie live**: https://wikipoi.europoi.nl (HTTPS afgedwongen, installeerbaar als PWA). Wordt
@@ -86,8 +86,9 @@ dit document vult dat aan met de stand van deze chat en het afgesproken ontwerp 
 | 0.24.5 | ✔ T3a: land en landtaal per POI (L1c, L2a, L3a, L4a, L6a, L7a, L8a); "artikel via de ligging" per landtaal |
 | 0.24.6 | ✔ D1–D5 + V1a–V9a: DeepL-sleutel, vertalen, opslag, meldingen, privacytekst |
 | 0.24.7 | ✔ S2a: melding "Nog niet opgeslagen — tik op Controleren" bij de DeepL-sleutel |
-| **0.24.8 (of later)** | **L1: ElevenLabs (eerst kostenvoorstel)** — of door naar 0.25.0 |
-| 0.25.0 e.v. | Foutafhandeling + `Api-User-Agent` + Esri-voorwaarden, icoon en splash, handleiding + privacy + installatie-instructie, eerste Release **0.30.0-beta** |
+| 0.25.0 | ✔ F1a–F4a (foutmeldingen in gewone taal, "Opnieuw proberen", Wikipedia opnieuw proberen, details in het logboek), A1a + A2a (Api-User-Agent, alleen GitHub-link), E1a + E2a (Esri-naamsvermelding, zonder sleutel) |
+| 0.26.0 e.v. | Icoon en splash, handleiding + privacy + installatie-instructie, eerste Release **0.30.0-beta** |
+| na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
 
 Ideeën voor later (nog geen akkoord): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw
 uit Wikidata (P31: "school", "woonhuis") in de telefoontaal; plaatsnaam bij de naam (C4b, via Wikidata);
@@ -98,6 +99,16 @@ Werkwijze blijft: per versie eerst een korte bevestiging/voorstel met codes, dan
 Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Peter kan testen.
 
 ## 5. Technische aantekeningen voor de bouwer
+
+- **Kostenvoorstel ElevenLabs (1 dec, nog niet gekozen):** ±750 tekens per POI → rit van 50 POI's ≈ 37.500
+  tekens. Prijzen volgens sites van derden (niet officieel, onderling verschillend; vóór een besluit
+  elevenlabs.io/pricing nakijken): Free $0 ≈ 10–20k tekens (vermelding verplicht, niet-commercieel), Starter
+  ±$6 ≈ 75–150k (2–4 ritten), Creator ±$22 ≈ 275–550k (7–15 ritten); ±$0,04–0,08 per 1.000 tekens ≈ 3–6 ct
+  per POI. Eigen sleutel per gebruiker (zoals DeepL), alleen in de app; audio ±0,5–1 MB per POI bewaren.
+- **0.25.0** gebouwd: zie CLAUDE.md (Netwerkfouten, Api-User-Agent, Esri). Klikproef met nagebootste 503 van
+  Wikidata en Wikipedia: meldingen, knoppen en kop `api-user-agent` klopten; SAT-vermelding past op 360 px.
+  Esri: voorwaarden voor tegels zonder sleutel niet eenduidig gevonden → E2a (zoals nu) voor de bèta, vóór
+  1.0.0 opnieuw bekijken.
 
 - **Proef 0.24.6 (Peter, 1 dec, telefoon):** sleutel geldig (tegoed 1.000.000 tekens/maand), Burg Altena
   (Schüttorf) uit de Duitse Wikipedia correct vertaald met "Vertaald uit het Duits met DeepL.". Peter miste
@@ -146,9 +157,9 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
   Header `Authorization: DeepL-Auth-Key …`. In de klikproef nabootsen. Peter levert de sleutel **zelf
   in de app** in; nooit in de chat.
 - Elke nieuwe zichtbare tekst in **alle zes** talen (`test-vertaling.js` controleert dat).
-- Tests: 27 bestanden (11 in `src/`, 16 in `app/src/`), alle "geslaagd".
+- Tests: 30 bestanden (12 in `src/`, 18 in `app/src/`), alle "geslaagd".
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.24.7. Lees CLAUDE.md en OVERDRACHT.md.
-> Eerst kiezen: 0.24.8 (ElevenLabs, kostenvoorstel) of door naar 0.25.0; daarna een voorstel met codes.
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.25.0. Lees CLAUDE.md en OVERDRACHT.md.
+> Volgende: 0.26.0 (eigen icoon en splash); eerst een voorstel met codes.

@@ -1,8 +1,9 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 1 december 2026, versie **0.24.7** (bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
-aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL).
+Stand: 1 december 2026, versie **0.25.0** (bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
+foutmeldingen in gewone taal + Api-User-Agent).
 
 ## Wat is WikiPoi
 
@@ -123,6 +124,18 @@ aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord;
   Categoriewoord (0.24.3, C1a–C5a, `categorieWoord`): klinkt de naam in een andere taal dan de
   aankondiging, dan eerst "Iglesia:" e.d. in de aankondigtaal; alleen kerken/molens/musea/kastelen/natuur,
   30 talen, niet bij eigen POI's; geen plaatsnaam (C4a).
+- **Netwerkfouten** (0.25.0, F1a–F4a): `app/src/foutmelding.js` (puur): `foutSoort` (verbinding/traag/druk/
+  geweigerd/nietGevonden/geenArtikel/onbekend, ook uit een tekst als `summaryError`), `foutUitleg` → sleutels
+  `fout.<soort>` (hele zin) en `fout.reden.<soort>` (kort); in App.jsx `netwerkFoutTekst`/`netwerkFoutReden`
+  (`errorText` blijft voor GPX/CSV). Knop "Opnieuw proberen" in stap 4 (`searchOpnieuw`) en stap 6
+  (`summaryOpnieuwPois`: tijdelijk mislukte POI's, `runSummaries(opnieuw)`). Technische details via
+  `noteerNetwerkFout`/`noteerFoutRegel` in het geheugen; bij het begin van een rit als `netwerk-fout` in het
+  logboek (`beginLogboek`). Wikipedia-samenvatting: 2 herhalingen bij timeout/429/5xx/verbinding (F3a), geozoeken 1.
+- **Api-User-Agent** (0.25.0, A1a/A2a): App.jsx zet `globalThis.WIKIPOI_API_USER_AGENT` =
+  `WikiPoi/<versie> (https://github.com/berkelblik/WikiPoi)` (geen e-mail); `metApiUserAgent()` in de src-modules
+  (Wikidata, Wikipedia, Commons; niet Overpass). CORS-preflight voor `api-user-agent` gecontroleerd (1 dec).
+- **Esri** (0.25.0, E1a/E2a): SAT-kaart zonder sleutel, met "Powered by Esri · © Esri, Maxar, Earthstar
+  Geographics"; geen offline tegels. Vóór 1.0.0 de voorwaarden opnieuw bekijken.
 - Pure logica in losse modules zodat ze in Node te testen zijn; `useOnderweg.js` is niet in Node te
   importeren (fietsbel.mp3). In de hook: callbacks die elkaar aanroepen via refs.
 
@@ -142,7 +155,7 @@ Alles in één keer, vanuit de hoofdmap:
 cd src && for t in test-*.js; do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ../app && for t in $(find src -name 'test-*.js' | sort); do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ..
 ```
 
-Verwacht: 29 regels, alle "geslaagd" (12 in `src/`, 17 in `app/src/`). `| tail -1` verbergt de foutcode:
+Verwacht: 30 regels, alle "geslaagd" (12 in `src/`, 18 in `app/src/`). `| tail -1` verbergt de foutcode:
 bij twijfel de volledige uitvoer van die test bekijken. Nieuwe pure logica krijgt een `test-*.js`.
 
 ## Bouwen en controleren (release-APK)
@@ -167,21 +180,21 @@ via `add_init_script`. Taal testen met `locale='de-DE'`, `'fr-FR'`, `'es-ES'`, `
 
 ## Stand en planning
 
-Gedaan t/m 0.24.7: trigger bij POI én routepunt, grote cirkel om zelf gekozen POI's (0.23.1),
+Gedaan t/m 0.25.0: trigger bij POI én routepunt, grote cirkel om zelf gekozen POI's (0.23.1),
 pluscode als locatie, samenvattingen ophalen bij start (0.20.0), welkom + Over (0.21.0),
 instellingen + updatecontrole (0.22.x), vertaling nl/en (0.23.0), de (0.23.2), fr (0.23.3), es (0.23.4) en it (0.23.5),
 Voorleestaal 1/2 in Instellingen (0.24.0, T2 + T4a; stap 2 "Taal van de teksten" vervallen),
 naam in de taal van het artikel als er geen naam in voorleestaal 1 is (0.24.1, N1a),
 aankondigingen in de telefoontaal (0.24.2, T1a), naam in de taal van het land + categoriewoord (0.24.3), webversie (0.24.4),
-land en landtaal per POI (0.24.5, T3a), vertalen met DeepL (0.24.6; op de telefoon getest 1 dec, werkt), melding sleutel niet opgeslagen (0.24.7).
+land en landtaal per POI (0.24.5, T3a), vertalen met DeepL (0.24.6; op de telefoon getest 1 dec, werkt), melding sleutel niet opgeslagen (0.24.7),
+foutmeldingen in gewone taal + opnieuw proberen + Api-User-Agent + Esri-naamsvermelding (0.25.0).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
 1. **Testrit 0.23.1** nog te rijden (Cammock/Twentekanaal met "ook bij de route melden"); daarna
    beslissen over **W1/E1** (kleine POI binnen een grote cirkel belandt vaak in "Later beluisteren").
-2. **Taalrollen 0.24.x** (afgesproken ontwerp, zie `OVERDRACHT.md`; 0.24.0–0.24.7 gedaan; volgende:
-   ElevenLabs (0.24.8, eerst kostenvoorstel) of door naar 0.25.0 (keuze Peter).
-   Daarna: foutafhandeling + `Api-User-Agent` + Esri-voorwaarden (0.25.0), eigen icoon en
+2. **Taalrollen 0.24.x** klaar (0.24.0–0.24.7). ElevenLabs (L1) uitgesteld tot na de bèta (Peters keuze
+   1 dec; kostenvoorstel in `OVERDRACHT.md`). Volgende: eigen icoon en
    splash (0.26.0), handleiding + privacyverklaring + installatie-instructie (0.27.0), eerste
    GitHub Release **0.30.0-beta** (vooraf `TEST_SIMULATIE`/`TEST_ACHTERGROND` herzien, README,
    derde offline kopie van de `.jks`).
