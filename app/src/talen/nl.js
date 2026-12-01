@@ -175,6 +175,7 @@ export default {
     'inst.deeplGeldig': 'Geldig — {gebruikt} van {limiet} tekens gebruikt deze maand.',
     'inst.deeplOngeldig': 'Niet geldig ({reden}): teksten worden niet vertaald.',
     'inst.deeplNietGecontroleerd': 'Nog niet gecontroleerd: tik op Controleren.',
+    'inst.deeplNietOpgeslagen': 'Nog niet opgeslagen — tik op Controleren.',
     'deepl.fout.sleutel': 'sleutel geweigerd',
     'deepl.fout.tegoed': 'tegoed op',
     'deepl.fout.druk': 'DeepL is te druk',

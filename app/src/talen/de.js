@@ -177,6 +177,7 @@ export default {
     'inst.deeplGeldig': 'Gültig — {gebruikt} von {limiet} Zeichen in diesem Monat verbraucht.',
     'inst.deeplOngeldig': 'Nicht gültig ({reden}): Texte werden nicht übersetzt.',
     'inst.deeplNietGecontroleerd': 'Noch nicht geprüft: tippe auf Prüfen.',
+    'inst.deeplNietOpgeslagen': 'Noch nicht gespeichert — tippe auf Prüfen.',
     'deepl.fout.sleutel': 'Schlüssel abgelehnt',
     'deepl.fout.tegoed': 'Kontingent aufgebraucht',
     'deepl.fout.druk': 'DeepL ist überlastet',

@@ -14,6 +14,8 @@
  * puntjes + "Tonen", "Controleren" (/v2/usage) en "Verwijderen". In de
  * webversie uitgeschakeld (V4a). De sleutel staat los van de instellingen
  * (deepl.js) en komt nooit in logboek of export.
+ * 0.24.7 (S2a): zolang de ingetypte sleutel niet bewaard is, staat er
+ * "Nog niet opgeslagen — tik op Controleren".
  */
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -123,6 +125,8 @@ function duizendtallen(n) {
 // Toestand van de sleutel in één regel (V6a).
 function deeplStatus(d, bezig) {
   if (bezig) return t('inst.deeplBezig')
+  // Ingetypt maar nog niet bewaard (0.24.7, S2a): bewaren gebeurt bij "Controleren".
+  if (d.nietOpgeslagen) return t('inst.deeplNietOpgeslagen')
   if (!d.sleutel) return t('inst.deeplGeen')
   if (d.geldig) {
     return t('inst.deeplGeldig', {
@@ -142,7 +146,8 @@ function DeeplSleutel() {
   const [bezig, setBezig] = useState(false)
   const gewijzigd = invoer.trim() !== bewaard.sleutel
   // Een andere sleutel geldt pas na "Controleren".
-  const status = gewijzigd && invoer.trim() ? { sleutel: invoer, geldig: false } : bewaard
+  const status =
+    gewijzigd && invoer.trim() ? { sleutel: invoer, geldig: false, nietOpgeslagen: true } : bewaard
 
   async function controleer() {
     const sleutel = invoer.trim()

@@ -180,6 +180,7 @@ export default {
     'inst.deeplGeldig': 'Válida: {gebruikt} de {limiet} caracteres usados este mes.',
     'inst.deeplOngeldig': 'No válida ({reden}): los textos no se traducen.',
     'inst.deeplNietGecontroleerd': 'Aún sin comprobar: toca Comprobar.',
+    'inst.deeplNietOpgeslagen': 'Aún no guardada: toca Comprobar.',
     'deepl.fout.sleutel': 'clave rechazada',
     'deepl.fout.tegoed': 'cuota agotada',
     'deepl.fout.druk': 'DeepL está saturado',

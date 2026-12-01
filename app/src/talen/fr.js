@@ -181,6 +181,7 @@ export default {
     'inst.deeplGeldig': 'Valide — {gebruikt} caractères utilisés sur {limiet} ce mois-ci.',
     'inst.deeplOngeldig': 'Non valide ({reden}) : les textes ne sont pas traduits.',
     'inst.deeplNietGecontroleerd': 'Pas encore vérifiée : appuyez sur Vérifier.',
+    'inst.deeplNietOpgeslagen': 'Pas encore enregistrée — appuyez sur Vérifier.',
     'deepl.fout.sleutel': 'clé refusée',
     'deepl.fout.tegoed': 'quota épuisé',
     'deepl.fout.druk': 'DeepL est surchargé',

@@ -174,6 +174,7 @@ export default {
     'inst.deeplGeldig': 'Valid — {gebruikt} of {limiet} characters used this month.',
     'inst.deeplOngeldig': 'Not valid ({reden}): texts are not translated.',
     'inst.deeplNietGecontroleerd': 'Not checked yet: tap Check.',
+    'inst.deeplNietOpgeslagen': 'Not saved yet — tap Check.',
     'deepl.fout.sleutel': 'key refused',
     'deepl.fout.tegoed': 'quota used up',
     'deepl.fout.druk': 'DeepL is busy',
