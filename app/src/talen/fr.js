@@ -481,6 +481,9 @@ export default {
 
     // ---- À propos de WikiPoi et sources (over/bronnen.js) ----
     'over.versie': '**Version {versie}** · Bêta',
+    'over.webversie':
+      'Version web : pas de trajet GPS écran éteint ni de MP3 hors ligne. Pour cela, utilisez l’application ' +
+      'sur votre téléphone Android.',
     'over.licentie': 'Licence',
     'over.licentieUitleg':
       'Vous pouvez utiliser, étudier, modifier et redistribuer WikiPoi sous la même licence. WikiPoi est ' +

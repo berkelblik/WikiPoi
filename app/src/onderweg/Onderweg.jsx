@@ -75,6 +75,19 @@ import { formatAfstand, afstand } from './geo.js'
 import CategoryDot from '../components/CategoryDot.jsx'
 import RouteMap from '../components/RouteMap.jsx'
 import { t, getal } from '../vertaal.js'
+import { isWeb } from '../platform.js'
+
+// Bestand downloaden in de browser (webversie).
+function download(inhoud, naam, type) {
+  const url = URL.createObjectURL(new Blob([inhoud], { type }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = naam
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
 
 // Productie: true = eco-scherm meteen bij "Route starten". Testfase: false,
 // dan blijft de lijst zichtbaar en open je het eco-scherm met de knop.
@@ -290,14 +303,7 @@ function Onderweg({ pois, summariesById, routePunten, haalSamenvattingen, onRit,
         await Share.share({ title: naam, files: [geschreven.uri], dialogTitle: t('onderweg.track.opslaanTitel') })
         setTrackMelding(t('onderweg.track.aangeboden', { naam }))
       } else {
-        const url = URL.createObjectURL(new Blob([gpx], { type: 'application/gpx+xml' }))
-        const link = document.createElement('a')
-        link.href = url
-        link.download = naam
-        document.body.appendChild(link)
-        link.click()
-        link.remove()
-        setTimeout(() => URL.revokeObjectURL(url), 1000)
+        download(gpx, naam, 'application/gpx+xml')
         setTrackMelding(t('onderweg.track.opgeslagen', { naam }))
       }
     } catch (err) {
@@ -312,11 +318,44 @@ function Onderweg({ pois, summariesById, routePunten, haalSamenvattingen, onRit,
 
   // Logboek van de laatste rit (ook van een eerdere app-sessie), opnieuw
   // gelezen telkens als de route stopt.
+  // Webversie (0.24.4, W3a): scherm aan houden zolang de rit loopt (Wake Lock);
+  // de browser laat het slot los als het tabblad verborgen wordt, dus bij
+  // terugkeer opnieuw vragen. De app regelt dit zelf (EcoScherm, keep-awake).
+  useEffect(() => {
+    if (!isWeb || !actief || typeof navigator === 'undefined' || !navigator.wakeLock) return undefined
+    let slot = null
+    let weg = false
+    const vraag = () => {
+      if (weg || document.visibilityState !== 'visible') return
+      navigator.wakeLock
+        .request('screen')
+        .then((s) => {
+          if (weg) s.release().catch(() => {})
+          else slot = s
+        })
+        .catch((err) => console.warn('WikiPoi scherm aan houden mislukt:', err))
+    }
+    vraag()
+    document.addEventListener('visibilitychange', vraag)
+    return () => {
+      weg = true
+      document.removeEventListener('visibilitychange', vraag)
+      if (slot) slot.release().catch(() => {})
+    }
+  }, [actief])
+
   const vorigLogboek = useMemo(() => (TEST_ACHTERGROND && !actief ? logboek.laad() : null), [actief])
 
   const deelLogboek = async () => {
     const tekst = alsTekst(vorigLogboek)
     setLogboekMelding('')
+    // Webversie (0.24.4, W3a): als tekstbestand downloaden.
+    if (isWeb) {
+      const naam = bestandsnaam(vorigLogboek).replace('-track-', '-logboek-').replace(/\.gpx$/, '.txt')
+      download(tekst, naam, 'text/plain;charset=utf-8')
+      setLogboekMelding(t('onderweg.track.opgeslagen', { naam }))
+      return
+    }
     try {
       await Share.share({ title: 'WikiPoi-logboek', text: tekst, dialogTitle: t('onderweg.logboek.delen') })
     } catch (err) {

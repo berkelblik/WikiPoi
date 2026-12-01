@@ -35,6 +35,7 @@ import OverWikiPoi from './over/OverWikiPoi.jsx'
 import { welkomTonen, welkomBegrepen, welkomVergeten } from './over/welkom.js'
 import Instellingen from './over/Instellingen.jsx'
 import { controleer, autoControleNodig, leesLaatste, bewaarLaatste } from './over/update.js'
+import { isWeb, webAchtervoegsel } from './platform.js'
 import {
   CORRIDOR_MAX_METERS,
   CORRIDOR_MIN_METERS,
@@ -368,8 +369,9 @@ function App() {
   }
   // Automatisch: hoogstens één keer per dag, alleen met internet, even na de
   // start zodat het opstarten er geen last van heeft.
+  // Niet in de webversie (0.24.4, W3a): die is na herladen altijd de nieuwste.
   useEffect(() => {
-    if (!instellingen.updateAuto) return undefined
+    if (isWeb || !instellingen.updateAuto) return undefined
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return undefined
     if (!autoControleNodig(leesLaatste(), Date.now())) return undefined
     const t = setTimeout(() => controleerOpUpdate(true), 3000)
@@ -1468,7 +1470,7 @@ function App() {
         <div className="app-kopteksten">
           <div className="app-title">WikiPoi</div>
           <div className="app-subtitle">{t('kop.ondertitel')}</div>
-          <div className="app-versieregel">{t('kop.versie', { versie: APP_VERSION })}</div>
+          <div className="app-versieregel">{t('kop.versie', { versie: APP_VERSION }) + webAchtervoegsel}</div>
         </div>
         <div className="app-kopknoppen">
           <button

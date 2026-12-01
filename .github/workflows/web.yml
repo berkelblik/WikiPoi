@@ -1,0 +1,70 @@
+# Webversie van WikiPoi (0.24.4, W1a–W6a): bij elke nieuwe versie (wijziging
+# van app/package.json, dus de commit "Versie x.y.z") of met de hand
+# ("Run workflow"): eerst alle netwerkloze tests, dan bouwen en publiceren op
+# GitHub Pages (wikipoi.europoi.nl). Mislukt een test, dan blijft de vorige
+# webversie staan.
+name: Webversie
+
+on:
+  push:
+    branches: [main]
+    paths: [app/package.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bouwen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Broncode ophalen
+        uses: actions/checkout@v4
+
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Afhankelijkheden installeren
+        working-directory: app
+        run: npm ci
+
+      - name: Netwerkloze tests
+        run: |
+          set -e
+          cd src
+          for t in test-*.js; do echo "$t"; node "$t" > /dev/null; done
+          cd ../app
+          for t in $(find src -name 'test-*.js' | sort); do echo "$t"; node "$t" > /dev/null; done
+
+      - name: Webversie bouwen
+        working-directory: app
+        run: npm run build
+
+      - name: Pages instellen
+        uses: actions/configure-pages@v5
+
+      - name: Bestanden klaarzetten
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: app/dist
+
+  publiceren:
+    needs: bouwen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicatie.outputs.page_url }}
+    steps:
+      - name: Publiceren op GitHub Pages
+        id: publicatie
+        uses: actions/deploy-pages@v4

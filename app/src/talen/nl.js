@@ -438,6 +438,9 @@ export default {
 
     // ---- Over WikiPoi en bronnen (over/bronnen.js) ----
     'over.versie': '**Versie {versie}** · bèta',
+    'over.webversie':
+      'Webversie: geen GPS-rit met het scherm uit en geen offline mp3\'s. Gebruik daarvoor de app op je ' +
+      'Android-telefoon.',
     'over.licentie': 'Licentie',
     'over.licentieUitleg':
       'Je mag WikiPoi gebruiken, bestuderen, aanpassen en verder verspreiden onder dezelfde licentie. ' +

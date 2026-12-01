@@ -9,6 +9,7 @@ import { createPortal } from 'react-dom'
 import { BRONCODE_URL, BRONNEN, LICENTIE } from './bronnen.js'
 import { t } from '../vertaal.js'
 import { tr } from '../rijk.jsx'
+import { isWeb, webAchtervoegsel } from '../platform.js'
 import './Over.css'
 
 function OverWikiPoi({ versie, onSluiten, onWelkomOpnieuw }) {
@@ -24,7 +25,11 @@ function OverWikiPoi({ versie, onSluiten, onWelkomOpnieuw }) {
         <h2 id="over-titel" className="over-titel">
           {t('kop.over')}
         </h2>
-        <p>{tr('over.versie', { versie })}</p>
+        <p>
+          {tr('over.versie', { versie })}
+          {webAchtervoegsel}
+        </p>
+        {isWeb && <p className="over-klein">{t('over.webversie')}</p>}
 
         <h3 className="over-kop">{t('over.licentie')}</h3>
         <p>

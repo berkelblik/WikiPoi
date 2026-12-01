@@ -25,6 +25,7 @@ import {
 import { t, BEDIENINGS_TALEN, EIGEN_NAAM, bedieningsTaal } from '../vertaal.js'
 import { VOORLEES_BEDIENING, VOORLEES_GEEN, taalNaam, voorleesOpties } from '../taalvolgorde.js'
 import { bepaalAankondigTaal } from '../stemmen.js'
+import { isWeb, webAchtervoegsel } from '../platform.js'
 import './Over.css'
 
 // Naam van een taal; zonder naam in talen/*.js (bijv. 'ja') die van de browser.
@@ -206,38 +207,43 @@ function Instellingen({ instellingen, versie, update, onWijzig, onStandaard, onC
           onKies={(w) => onWijzig({ keuzeS: w })}
         />
 
-        <h3 className="over-kop">{t('inst.updates')}</h3>
-        <label className="inst-vinkje">
-          <input
-            type="checkbox"
-            checked={i.updateAuto}
-            onChange={() => onWijzig({ updateAuto: !i.updateAuto })}
-          />{' '}
-          {t('inst.updateAuto')}
-        </label>
-        <div className="inst-knoppen">
-          <button
-            type="button"
-            className={update.bezig ? 'btn btn-indigo btn-small is-disabled' : 'btn btn-indigo btn-small'}
-            disabled={update.bezig}
-            onClick={onControleer}
-          >
-            {update.bezig ? t('inst.update.bezig') : t('inst.update.knop')}
-          </button>
-        </div>
-        {update.uitkomst && (
-          <p className="inst-uitkomst" role="status">
-            {uitkomstTekst(update.uitkomst, versie)}{' '}
-            {update.uitkomst.soort === 'nieuw' && (
-              <a href={update.uitkomst.url} target="_blank" rel="noopener noreferrer">
-                {t('alg.bekijken')}
-              </a>
+        {/* Updatecontrole zoekt een nieuwe APK: niet in de webversie (0.24.4, W3a). */}
+        {!isWeb && (
+          <>
+            <h3 className="over-kop">{t('inst.updates')}</h3>
+            <label className="inst-vinkje">
+              <input
+                type="checkbox"
+                checked={i.updateAuto}
+                onChange={() => onWijzig({ updateAuto: !i.updateAuto })}
+              />{' '}
+              {t('inst.updateAuto')}
+            </label>
+            <div className="inst-knoppen">
+              <button
+                type="button"
+                className={update.bezig ? 'btn btn-indigo btn-small is-disabled' : 'btn btn-indigo btn-small'}
+                disabled={update.bezig}
+                onClick={onControleer}
+              >
+                {update.bezig ? t('inst.update.bezig') : t('inst.update.knop')}
+              </button>
+            </div>
+            {update.uitkomst && (
+              <p className="inst-uitkomst" role="status">
+                {uitkomstTekst(update.uitkomst, versie)}{' '}
+                {update.uitkomst.soort === 'nieuw' && (
+                  <a href={update.uitkomst.url} target="_blank" rel="noopener noreferrer">
+                    {t('alg.bekijken')}
+                  </a>
+                )}
+              </p>
             )}
-          </p>
+          </>
         )}
         <p className="over-klein">
-          {t('inst.dezeVersie', { versie })}
-          {update.laatsteMs ? t('inst.laatst', { moment: momentTekst(update.laatsteMs) }) : ''}
+          {t('inst.dezeVersie', { versie: versie + webAchtervoegsel })}
+          {!isWeb && update.laatsteMs ? t('inst.laatst', { moment: momentTekst(update.laatsteMs) }) : ''}
         </p>
 
         <div className="over-knoppen">

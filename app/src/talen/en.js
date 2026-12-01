@@ -444,6 +444,9 @@ export default {
 
     // ---- About WikiPoi and sources (over/bronnen.js) ----
     'over.versie': '**Version {versie}** · beta',
+    'over.webversie':
+      'Web version: no GPS ride with the screen off and no offline MP3s. Use the app on your Android phone ' +
+      'for that.',
     'over.licentie': 'Licence',
     'over.licentieUitleg':
       'You may use, study, change and share WikiPoi under the same licence. WikiPoi comes without any warranty.',
