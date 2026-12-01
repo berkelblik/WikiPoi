@@ -1,8 +1,8 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 1 december 2026, versie **0.24.3** (bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
-aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord).
+Stand: 1 december 2026, versie **0.24.4** (bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie).
 
 ## Wat is WikiPoi
 
@@ -15,6 +15,15 @@ aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord)
   `app/src/onderweg/fietsbel.mp3` (Pixabay Content License).
 - Distributie: **APK via GitHub Releases** (geen Google Play). **Nooit APK's in de repo.**
   Eerste Release (bèta) pas na handleiding, privacyverklaring en installatie-instructie.
+- **Webversie** (0.24.4): https://wikipoi.europoi.nl (GitHub Pages; tussentijds
+  https://berkelblik.github.io/WikiPoi/). `.github/workflows/web.yml` draait bij elke wijziging van
+  `app/package.json` (dus de commit "Versie x.y.z") of met de hand ("Run workflow"): netwerkloze tests →
+  `npm run build` → publiceren. DNS: CNAME `wikipoi` → `berkelblik.github.io.` bij Mijndomein (Peter);
+  Settings → Pages → Source "GitHub Actions" + Custom domain (Peter). `vite.config.js` `base: './'`
+  (werkt op beide adressen en in de app). `app/src/platform.js` (`isWeb`): geen updatecontrole, logboek
+  als download, scherm aan via Wake Lock tijdens een rit, " · web" achter de versie, regel in Over.
+  PWA: `public/manifest.webmanifest` + `icon-*.png` (uit `resources/icon.png`); **bewust geen service
+  worker** (altijd de nieuwste versie, geen Ctrl+Shift+R zoals bij EuroPoi).
 - applicationId `nl.berkelblik.wikipoi`. Testtoestellen: Poco M7 Pro (Android 16), Motorola G56 (Android 15).
 
 ## Werkwijze (vaste afspraken)
@@ -139,28 +148,26 @@ via `add_init_script`. Taal testen met `locale='de-DE'`, `'fr-FR'`, `'es-ES'`, `
 
 ## Stand en planning
 
-Gedaan t/m 0.24.3: trigger bij POI én routepunt, grote cirkel om zelf gekozen POI's (0.23.1),
+Gedaan t/m 0.24.4: trigger bij POI én routepunt, grote cirkel om zelf gekozen POI's (0.23.1),
 pluscode als locatie, samenvattingen ophalen bij start (0.20.0), welkom + Over (0.21.0),
 instellingen + updatecontrole (0.22.x), vertaling nl/en (0.23.0), de (0.23.2), fr (0.23.3), es (0.23.4) en it (0.23.5),
 Voorleestaal 1/2 in Instellingen (0.24.0, T2 + T4a; stap 2 "Taal van de teksten" vervallen),
 naam in de taal van het artikel als er geen naam in voorleestaal 1 is (0.24.1, N1a),
-aankondigingen in de telefoontaal (0.24.2, T1a), naam in de taal van het land + categoriewoord (0.24.3).
+aankondigingen in de telefoontaal (0.24.2, T1a), naam in de taal van het land + categoriewoord (0.24.3), webversie (0.24.4).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
 1. **Testrit 0.23.1** nog te rijden (Cammock/Twentekanaal met "ook bij de route melden"); daarna
    beslissen over **W1/E1** (kleine POI binnen een grote cirkel belandt vaak in "Later beluisteren").
-2. **Taalrollen 0.24.x** (afgesproken ontwerp, zie `OVERDRACHT.md`; 0.24.0–0.24.3 gedaan; volgende:
-   **0.24.4 webversie** (Web-W1a–W5a: GitHub Pages via Actions,
-   `wikipoi.europoi.nl` — DNS-regel bij Mijndomein staat er al, Pages-instelling nog door Peter;
-   browser-aanpassingen; PWA), dan 0.24.5 T3 land per POI; 0.24.6 DeepL;
+2. **Taalrollen 0.24.x** (afgesproken ontwerp, zie `OVERDRACHT.md`; 0.24.0–0.24.4 gedaan; volgende:
+   **0.24.5 T3** land per POI; 0.24.6 DeepL;
    ElevenLabs later (0.24.7, eerst kostenvoorstel).
    Daarna: foutafhandeling + `Api-User-Agent` + Esri-voorwaarden (0.25.0), eigen icoon en
    splash (0.26.0), handleiding + privacyverklaring + installatie-instructie (0.27.0), eerste
    GitHub Release **0.30.0-beta** (vooraf `TEST_SIMULATIE`/`TEST_ACHTERGROND` herzien, README,
    derde offline kopie van de `.jks`).
-3. Na de bèta: straal per POI/meldingen met knoppen, README + CI
-   (GitHub Actions met de netwerkloze tests), vóór 1.0.0 `TEST_SIMULATIE = false`.
+3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
+   Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).
 4. Geparkeerd: Android Auto (vereist Google Play), native FLP-plugin, offline rijden (O1/O2/O5).
 
 ## Bewust niet veranderen
