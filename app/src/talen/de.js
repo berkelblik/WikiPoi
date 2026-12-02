@@ -16,6 +16,7 @@ export default {
     'alg.nietGeladen': 'Fehler: {bestand} wurde nicht richtig geladen.',
     'alg.bestandNietLezen': 'Fehler: Die Datei konnte nicht gelesen werden.',
     'alg.sluiten': 'Schließen',
+    'alg.uitklappen': 'Ausklappen', // kop van een inklapbare lijst (0.25.1, K3b)
     'alg.bekijken': 'Ansehen',
     'alg.later': 'Später',
     'alg.beta': 'Beta',
@@ -239,6 +240,7 @@ export default {
 
     // ---- Schritt 6 ----
     'stap6.titel': 'Zusammenfassungen',
+    'stap6.lijst': 'POIs und Zusammenfassungen ({aantal})', // in- en uitklapbare lijst (0.25.1, K2a)
     'stap6.nietNodig': 'Nicht nötig: Deine eigenen POIs haben ihre eigene Beschreibung.',
     'stap6.gevonden': {
       een: '**{gevonden}** von {aantal} POI im Korridor hat eine Wikipedia-Zusammenfassung',
@@ -304,6 +306,11 @@ export default {
     'stap7.geenTekst':
       "Keiner der POIs im Korridor hat einen Text. Schalte in Schritt 6 'Auch POIs ohne Text ansagen' ein " +
       'oder verbreitere den Korridor.',
+    // Export telt alleen POI's met tekst (0.25.1, X1a).
+    'stap7.zonderTekst': {
+      een: '{aantal} POI ohne Text ist nicht dabei (siehe Schritt 6).',
+      meer: '{aantal} POIs ohne Text sind nicht dabei (siehe Schritt 6).',
+    },
     'stap7.opgeslagen': {
       een: '{aantal} POI in „{bestand}“ gespeichert.',
       meer: '{aantal} POIs in „{bestand}“ gespeichert.',

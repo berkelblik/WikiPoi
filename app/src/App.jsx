@@ -250,6 +250,16 @@ function csvFileName(routeName) {
   return (safe || 'wikipoi') + '.csv'
 }
 
+// Rechts in de kop van een in- en uitklapbare lijst (0.25.1, K3b): woord +
+// pijl, zodat duidelijk is dat de hele kop een knop is.
+function KlapTeken({ open }) {
+  return (
+    <span className="klap-teken">
+      {open ? t('stap5.inklappen') : t('alg.uitklappen')} <span aria-hidden="true">{open ? '▲' : '▼'}</span>
+    </span>
+  )
+}
+
 // Eén genummerde stap. Zolang de stap nog niet bruikbaar is, staat er
 // alleen een aanwijzing wat eerst moet gebeuren.
 function Step({ number, title, disabled, hint, children }) {
@@ -336,6 +346,9 @@ function App() {
   const [gekozen, setGekozen] = useState({})
   // Kader "Niet opgenomen" bij stap 5 open of dicht (standaard dicht).
   const [toonNietOpgenomen, setToonNietOpgenomen] = useState(false)
+  // Lijst met POI's en samenvattingen in stap 6: begint ingeklapt (0.25.1, K2a).
+  const [toonSamenvattingen, setToonSamenvattingen] = useState(false)
+  const samenvattingenKop = useRef(null)
   // POI's waarmee de lopende rit is gestart (0.20.0, R4a): die blijven
   // meedoen, ook als na het ophalen blijkt dat ze geen tekst hebben. null =
   // geen rit.
@@ -620,6 +633,10 @@ function App() {
   const meldtMee = (p) => p.zelfGekozen || ookZonderTekst || heeftTekst(p, summariesById)
   const meldPois = corridorPois.filter((p) => meldtMee(p) || (ritIds && ritIds.has(p.id)))
   const zonderTekstCount = corridorPois.length - meldPois.length
+  // Export (stap 7, 0.25.1, X1a/X2a): de knop telt de POI's die echt in de
+  // CSV komen (dezelfde keuze als exportCsv), niet alle POI's in de corridor.
+  const exportCount = corridorPois.filter(meldtMee).length
+  const exportZonderTekst = corridorPois.length - exportCount
   // Doet vanzelf mee (zonder vinkje): binnen de corridor en met tekst (of
   // 'ook zonder tekst'). De rest staat in het kader "Niet opgenomen".
   const meldtVanzelf = (p) => p.inCorridor && (ookZonderTekst || heeftTekst(p, summariesById))
@@ -2093,11 +2110,13 @@ function App() {
                     aria-expanded={toonNietOpgenomen}
                     onClick={() => setToonNietOpgenomen((v) => !v)}
                   >
-                    <span aria-hidden="true">{toonNietOpgenomen ? '▾' : '▸'}</span>{' '}
-                    {t('stap5.nietOpgenomen', {
-                      aantal: nietOpgenomen.length,
-                      aangevinkt: gekozenCount > 0 ? t('stap5.aangevinkt', { aantal: gekozenCount }) : '',
-                    })}
+                    <span>
+                      {t('stap5.nietOpgenomen', {
+                        aantal: nietOpgenomen.length,
+                        aangevinkt: gekozenCount > 0 ? t('stap5.aangevinkt', { aantal: gekozenCount }) : '',
+                      })}
+                    </span>
+                    <KlapTeken open={toonNietOpgenomen} />
                   </button>
                   {toonNietOpgenomen && (
                     <>
@@ -2217,75 +2236,102 @@ function App() {
             </button>
           )}
           {corridorPois.some((p) => p.id in summariesById) && (
-            <ul className="poi-list summary-list">
-              {corridorPois
-                .filter((p) => p.id in summariesById)
-                .map((poi) => {
-                  const entry = summariesById[poi.id]
-                  const fotoUrl = fotoUrlVan(entry)
-                  const fotoMaker = entry.foto ? [entry.foto.maker, entry.foto.licentie].filter(Boolean) : []
-                  const fotoBron = fotoMaker.length > 0 ? t('stap6.foto', { bron: fotoMaker.join(', ') }) : null
-                  return (
-                    <li key={poi.id}>
-                      {fotoUrl && <img src={fotoUrl} alt="" />}
-                      <span className="category-name">
-                        <CategoryDot categoryKey={poi.categoryKey} />
-                        {poi.label}
-                      </span>
-                      {poi.naamWikidata && !entry.viaLigging && (
-                        <p className="summary-text muted">{t('stap6.naamUitArtikel', { naam: poi.naamWikidata })}</p>
-                      )}
-                      {entry.summary && entry.summary.viaWikidata ? (
-                        <p className="summary-text">
-                          <span className="muted">{t('stap6.samengesteld')} </span>
-                          „{entry.summary.extractShort}”
-                        </p>
-                      ) : entry.summary ? (
-                        <>
-                          {entry.viaLigging && (
+            <div className="niet-opgenomen">
+              <button
+                type="button"
+                ref={samenvattingenKop}
+                className="niet-opgenomen-kop"
+                aria-expanded={toonSamenvattingen}
+                onClick={() => setToonSamenvattingen((v) => !v)}
+              >
+                <span>{t('stap6.lijst', { aantal: corridorPois.filter((p) => p.id in summariesById).length })}</span>
+                <KlapTeken open={toonSamenvattingen} />
+              </button>
+              {toonSamenvattingen && (
+                <>
+                <ul className="poi-list summary-list">
+                  {corridorPois
+                    .filter((p) => p.id in summariesById)
+                    .map((poi) => {
+                      const entry = summariesById[poi.id]
+                      const fotoUrl = fotoUrlVan(entry)
+                      const fotoMaker = entry.foto ? [entry.foto.maker, entry.foto.licentie].filter(Boolean) : []
+                      const fotoBron = fotoMaker.length > 0 ? t('stap6.foto', { bron: fotoMaker.join(', ') }) : null
+                      return (
+                        <li key={poi.id}>
+                          {fotoUrl && <img src={fotoUrl} alt="" />}
+                          <span className="category-name">
+                            <CategoryDot categoryKey={poi.categoryKey} />
+                            {poi.label}
+                          </span>
+                          {poi.naamWikidata && !entry.viaLigging && (
+                            <p className="summary-text muted">{t('stap6.naamUitArtikel', { naam: poi.naamWikidata })}</p>
+                          )}
+                          {entry.summary && entry.summary.viaWikidata ? (
+                            <p className="summary-text">
+                              <span className="muted">{t('stap6.samengesteld')} </span>
+                              „{entry.summary.extractShort}”
+                            </p>
+                          ) : entry.summary ? (
+                            <>
+                              {entry.viaLigging && (
+                                <p className="summary-text muted">
+                                  {t('stap6.viaLigging', {
+                                    wikidata:
+                                      poi.naamWikidata && poi.naamWikidata !== poi.label
+                                        ? t('stap6.inWikidata', { naam: poi.naamWikidata })
+                                        : '',
+                                  })}
+                                </p>
+                              )}
+                              <p className="summary-text">{entry.summary.extractShort}</p>
+                              {entry.vertaling && (
+                                <p className="summary-text muted">
+                                  {t('stap6.vertaald', { taal: taalNaam(entry.vertaling.van) })}
+                                </p>
+                              )}
+                              {entry.summary.attribution && (
+                                <p className="summary-text muted">{entry.summary.attribution}</p>
+                              )}
+                            </>
+                          ) : !poi.wikipediaUrl ? (
                             <p className="summary-text muted">
-                              {t('stap6.viaLigging', {
-                                wikidata:
-                                  poi.naamWikidata && poi.naamWikidata !== poi.label
-                                    ? t('stap6.inWikidata', { naam: poi.naamWikidata })
-                                    : '',
+                              {t('stap6.geenArtikel')}{' '}
+                              {!meldtMee(poi)
+                                ? t('stap6.geenTekstNietMee')
+                                : poi.description
+                                ? t('stap6.omschrijving', { tekst: poi.description })
+                                : t('stap6.geenOmschrijving')}
+                            </p>
+                          ) : (
+                            <p className="summary-text muted">
+                              {t('stap6.geenSamenvatting', {
+                                reden: entry.summaryError
+                                  ? netwerkFoutReden(entry.summaryError, 'Wikipedia')
+                                  : t('stap6.onbekendeReden'),
                               })}
+                              {meldtMee(poi) ? t('stap6.wikidataOmschrijving') : t('stap6.geenTekstPuntKomma')}
                             </p>
                           )}
-                          <p className="summary-text">{entry.summary.extractShort}</p>
-                          {entry.vertaling && (
-                            <p className="summary-text muted">
-                              {t('stap6.vertaald', { taal: taalNaam(entry.vertaling.van) })}
-                            </p>
-                          )}
-                          {entry.summary.attribution && (
-                            <p className="summary-text muted">{entry.summary.attribution}</p>
-                          )}
-                        </>
-                      ) : !poi.wikipediaUrl ? (
-                        <p className="summary-text muted">
-                          {t('stap6.geenArtikel')}{' '}
-                          {!meldtMee(poi)
-                            ? t('stap6.geenTekstNietMee')
-                            : poi.description
-                            ? t('stap6.omschrijving', { tekst: poi.description })
-                            : t('stap6.geenOmschrijving')}
-                        </p>
-                      ) : (
-                        <p className="summary-text muted">
-                          {t('stap6.geenSamenvatting', {
-                            reden: entry.summaryError
-                              ? netwerkFoutReden(entry.summaryError, 'Wikipedia')
-                              : t('stap6.onbekendeReden'),
-                          })}
-                          {meldtMee(poi) ? t('stap6.wikidataOmschrijving') : t('stap6.geenTekstPuntKomma')}
-                        </p>
-                      )}
-                      {fotoUrl && fotoBron && <p className="summary-text muted foto-bron">{fotoBron}</p>}
-                    </li>
-                  )
-                })}
-            </ul>
+                          {fotoUrl && fotoBron && <p className="summary-text muted foto-bron">{fotoBron}</p>}
+                        </li>
+                      )
+                    })}
+                </ul>
+                  <button
+                    type="button"
+                    className="btn btn-indigo btn-small niet-opgenomen-inklappen"
+                    onClick={() => {
+                      setToonSamenvattingen(false)
+                      const kop = samenvattingenKop.current
+                      if (kop && kop.scrollIntoView) kop.scrollIntoView({ block: 'nearest' })
+                    }}
+                  >
+                    {t('stap5.inklappen')}
+                  </button>
+                </>
+              )}
+            </div>
           )}
         </Step>
 
@@ -2324,9 +2370,10 @@ function App() {
             {summaryLoading
               ? t('stap7.ophalen')
               : isNative
-                ? t('stap7.delen', { aantal: corridorPois.length })
-                : t('stap7.opslaan', { aantal: corridorPois.length })}
+                ? t('stap7.delen', { aantal: exportCount })
+                : t('stap7.opslaan', { aantal: exportCount })}
           </button>
+          {exportZonderTekst > 0 && <p className="muted">{t('stap7.zonderTekst', { aantal: exportZonderTekst })}</p>}
           {exportMessage && <p className="success">{exportMessage}</p>}
           {exportError && <p className="error">{exportError}</p>}
         </Step>

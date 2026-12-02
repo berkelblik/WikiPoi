@@ -19,6 +19,7 @@ export default {
     'alg.nietGeladen': 'Error: {bestand} no se ha cargado correctamente.',
     'alg.bestandNietLezen': 'Error: no se ha podido leer el archivo.',
     'alg.sluiten': 'Cerrar',
+    'alg.uitklappen': 'Desplegar', // kop van een inklapbare lijst (0.25.1, K3b)
     'alg.bekijken': 'Ver',
     'alg.later': 'Más tarde',
     'alg.beta': 'beta',
@@ -245,6 +246,7 @@ export default {
 
     // ---- Paso 6 ----
     'stap6.titel': 'Resúmenes',
+    'stap6.lijst': 'POI y resúmenes ({aantal})', // in- en uitklapbare lijst (0.25.1, K2a)
     'stap6.nietNodig': 'No es necesario: tus POI propios tienen su propia descripción.',
     'stap6.gevonden': {
       een: '**{gevonden}** de {aantal} POI dentro del corredor tiene un resumen de Wikipedia',
@@ -314,6 +316,11 @@ export default {
     'stap7.geenTekst':
       'Ninguno de los POI dentro del corredor tiene texto. Activa «Anunciar también POI sin texto» en el ' +
       'paso 6, o amplía el corredor.',
+    // Export telt alleen POI's met tekst (0.25.1, X1a).
+    'stap7.zonderTekst': {
+      een: '{aantal} POI sin texto no se incluye (consulta el paso 6).',
+      meer: '{aantal} POI sin texto no se incluyen (consulta el paso 6).',
+    },
     'stap7.opgeslagen': {
       een: '{aantal} POI guardado en «{bestand}».',
       meer: '{aantal} POI guardados en «{bestand}».',

@@ -15,6 +15,7 @@ export default {
     'alg.nietGeladen': 'Fout: {bestand} is niet correct geladen.',
     'alg.bestandNietLezen': 'Fout: kon het bestand niet lezen.',
     'alg.sluiten': 'Sluiten',
+    'alg.uitklappen': 'Uitklappen', // kop van een inklapbare lijst (0.25.1, K3b)
     'alg.bekijken': 'Bekijken',
     'alg.later': 'Later',
     'alg.beta': 'bèta',
@@ -237,6 +238,7 @@ export default {
 
     // ---- Stap 6 ----
     'stap6.titel': 'Samenvattingen',
+    'stap6.lijst': "POI's en samenvattingen ({aantal})", // in- en uitklapbare lijst (0.25.1, K2a)
     'stap6.nietNodig': "Niet nodig: eigen POI's hebben hun eigen beschrijving.",
     'stap6.gevonden': "**{gevonden}** van {aantal} POI's binnen de corridor hebben een Wikipedia-samenvatting",
     'stap6.zinUitWikidata': '; {aantal} kregen een zin uit Wikidata.',
@@ -282,17 +284,28 @@ export default {
     'stap7.bestandsnaam': 'Bestandsnaam gebruiken',
     'stap7.eerstOphalen': "Voor {aantal} POI's wordt de samenvatting bij opslaan eerst opgehaald.",
     'stap7.ophalen': 'Samenvattingen ophalen…',
-    'stap7.delen': "CSV delen of opslaan ({aantal} POI's)",
-    'stap7.opslaan': "CSV opslaan ({aantal} POI's)",
+    'stap7.delen': { een: 'CSV delen of opslaan ({aantal} POI)', meer: "CSV delen of opslaan ({aantal} POI's)" },
+    'stap7.opslaan': { een: 'CSV opslaan ({aantal} POI)', meer: "CSV opslaan ({aantal} POI's)" },
     'stap7.geenNaam': 'Vul een routenaam in; die wordt de categorie in EuroPoi.',
     'stap7.geenPois': "Er liggen geen POI's binnen de corridor. Verbreed de strook bij stap 5.",
     'stap7.samenvattingMislukt': 'Samenvattingen ophalen mislukt ({fout}). Probeer het opnieuw.',
     'stap7.geenTekst':
       "Geen van de POI's binnen de corridor heeft een tekst. Zet bij stap 6 'Ook POI's zonder tekst melden' " +
       'aan, of verbreed de corridor.',
-    'stap7.opgeslagen': "{aantal} POI's opgeslagen in \"{bestand}\".",
+    // Export telt alleen POI's met tekst (0.25.1, X1a).
+    'stap7.zonderTekst': {
+      een: '{aantal} POI zonder tekst gaat niet mee (zie stap 6).',
+      meer: "{aantal} POI's zonder tekst gaan niet mee (zie stap 6).",
+    },
+    'stap7.opgeslagen': {
+      een: '{aantal} POI opgeslagen in "{bestand}".',
+      meer: "{aantal} POI's opgeslagen in \"{bestand}\".",
+    },
     'stap7.delenTitel': 'CSV delen of opslaan',
-    'stap7.aangeboden': "\"{bestand}\" ({aantal} POI's) is aangeboden om te delen of op te slaan.",
+    'stap7.aangeboden': {
+      een: '"{bestand}" ({aantal} POI) is aangeboden om te delen of op te slaan.',
+      meer: "\"{bestand}\" ({aantal} POI's) is aangeboden om te delen of op te slaan.",
+    },
     'stap7.geannuleerd': 'Delen geannuleerd. Druk opnieuw op de knop om het bestand alsnog te delen.',
 
     // ---- Stap 8 (kop) ----
@@ -313,8 +326,11 @@ export default {
     'onderweg.trackOpnemen': 'Track opnemen (je afgelegde weg; pauzeert vanzelf als je stilstaat)',
     'onderweg.stoppen': 'Route stoppen',
     'onderweg.ophalen': 'Samenvattingen ophalen ({aantal})…',
-    'onderweg.routeStarten': "Route starten ({aantal} POI's)",
-    'onderweg.simulatieStarten': "Simulatie starten ({aantal} POI's)",
+    'onderweg.routeStarten': { een: 'Route starten ({aantal} POI)', meer: "Route starten ({aantal} POI's)" },
+    'onderweg.simulatieStarten': {
+      een: 'Simulatie starten ({aantal} POI)',
+      meer: "Simulatie starten ({aantal} POI's)",
+    },
     'onderweg.nuZonder': 'Nu starten zonder',
     'onderweg.achtergrondActief': 'Achtergrond-GPS actief: de melding "{melding}" blijft staan tot u de route stopt.',
     'onderweg.ecoScherm': 'Eco-scherm',

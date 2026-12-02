@@ -19,6 +19,7 @@ export default {
     'alg.nietGeladen': 'Erreur : {bestand} n’a pas été chargé correctement.',
     'alg.bestandNietLezen': 'Erreur : le fichier n’a pas pu être lu.',
     'alg.sluiten': 'Fermer',
+    'alg.uitklappen': 'Déplier', // kop van een inklapbare lijst (0.25.1, K3b)
     'alg.bekijken': 'Voir',
     'alg.later': 'Plus tard',
     'alg.beta': 'Bêta',
@@ -243,6 +244,7 @@ export default {
 
     // ---- Étape 6 ----
     'stap6.titel': 'Résumés',
+    'stap6.lijst': 'POI et résumés ({aantal})', // in- en uitklapbare lijst (0.25.1, K2a)
     'stap6.nietNodig': 'Inutile : vos POI personnels ont leur propre description.',
     'stap6.gevonden': {
       een: '**{gevonden}** POI sur {aantal} dans le corridor a un résumé Wikipédia',
@@ -313,6 +315,11 @@ export default {
     'stap7.geenTekst':
       'Aucun POI du corridor n’a de texte. Activez « Annoncer aussi les POI sans texte » à l’étape 6 ' +
       'ou élargissez le corridor.',
+    // Export telt alleen POI's met tekst (0.25.1, X1a).
+    'stap7.zonderTekst': {
+      een: '{aantal} POI sans texte n’est pas inclus (voir l’étape 6).',
+      meer: '{aantal} POI sans texte ne sont pas inclus (voir l’étape 6).',
+    },
     'stap7.opgeslagen': {
       een: '{aantal} POI enregistré dans « {bestand} ».',
       meer: '{aantal} POI enregistrés dans « {bestand} ».',

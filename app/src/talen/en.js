@@ -14,6 +14,7 @@ export default {
     'alg.nietGeladen': 'Error: {bestand} did not load correctly.',
     'alg.bestandNietLezen': 'Error: could not read the file.',
     'alg.sluiten': 'Close',
+    'alg.uitklappen': 'Expand', // kop van een inklapbare lijst (0.25.1, K3b)
     'alg.bekijken': 'View',
     'alg.later': 'Later',
     'alg.beta': 'beta',
@@ -236,6 +237,7 @@ export default {
 
     // ---- Step 6 ----
     'stap6.titel': 'Summaries',
+    'stap6.lijst': 'POIs and summaries ({aantal})', // in- en uitklapbare lijst (0.25.1, K2a)
     'stap6.nietNodig': 'Not needed: your own POIs have their own description.',
     'stap6.gevonden': {
       een: '**{gevonden}** of {aantal} POI within the corridor has a Wikipedia summary',
@@ -298,6 +300,11 @@ export default {
     'stap7.geenTekst':
       "None of the POIs within the corridor has a text. Turn on 'Also announce POIs without text' in step 6, " +
       'or widen the corridor.',
+    // Export telt alleen POI's met tekst (0.25.1, X1a).
+    'stap7.zonderTekst': {
+      een: '{aantal} POI without text is not included (see step 6).',
+      meer: '{aantal} POIs without text are not included (see step 6).',
+    },
     'stap7.opgeslagen': { een: '{aantal} POI saved in "{bestand}".', meer: '{aantal} POIs saved in "{bestand}".' },
     'stap7.delenTitel': 'Share or save CSV',
     'stap7.aangeboden': {

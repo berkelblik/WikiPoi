@@ -18,6 +18,7 @@ export default {
     'alg.nietGeladen': 'Errore: {bestand} non è stato caricato correttamente.',
     'alg.bestandNietLezen': 'Errore: impossibile leggere il file.',
     'alg.sluiten': 'Chiudi',
+    'alg.uitklappen': 'Espandi', // kop van een inklapbare lijst (0.25.1, K3b)
     'alg.bekijken': 'Visualizza',
     'alg.later': 'Più tardi',
     'alg.beta': 'beta',
@@ -241,6 +242,7 @@ export default {
 
     // ---- Passo 6 ----
     'stap6.titel': 'Riassunti',
+    'stap6.lijst': 'POI e riassunti ({aantal})', // in- en uitklapbare lijst (0.25.1, K2a)
     'stap6.nietNodig': 'Non necessario: i tuoi POI personali hanno una propria descrizione.',
     'stap6.gevonden': {
       een: '**{gevonden}** di {aantal} POI nel corridoio ha un riassunto di Wikipedia',
@@ -311,6 +313,11 @@ export default {
     'stap7.geenTekst':
       'Nessuno dei POI nel corridoio ha un testo. Attiva «Annuncia anche i POI senza testo» al passo 6, ' +
       'oppure allarga il corridoio.',
+    // Export telt alleen POI's met tekst (0.25.1, X1a).
+    'stap7.zonderTekst': {
+      een: '{aantal} POI senza testo non è incluso (vedi il passo 6).',
+      meer: '{aantal} POI senza testo non sono inclusi (vedi il passo 6).',
+    },
     'stap7.opgeslagen': {
       een: '{aantal} POI salvato in «{bestand}».',
       meer: '{aantal} POI salvati in «{bestand}».',
