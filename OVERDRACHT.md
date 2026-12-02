@@ -5,7 +5,7 @@ dit document vult dat aan met de stand van deze chat en het afgesproken ontwerp 
 
 ## 1. Stand
 
-- Versie op GitHub: **0.25.0** (na push). Peter bouwt de APK zelf in zijn Codespace: `cd /workspaces/WikiPoi && git pull`,
+- Versie op GitHub: **0.25.1** (na push). Peter bouwt de APK zelf in zijn Codespace: `cd /workspaces/WikiPoi && git pull`,
   daarna het bouwcommando uit `CLAUDE.md` **zonder** het `npm version`-deel (het versienummer staat al in
   `app/package.json`). Let op: eerst pullen, anders bouwt hij de oude versie (gebeurde bij 0.24.2).
 - **Webversie live**: https://wikipoi.europoi.nl (HTTPS afgedwongen, installeerbaar als PWA). Wordt
@@ -87,6 +87,7 @@ dit document vult dat aan met de stand van deze chat en het afgesproken ontwerp 
 | 0.24.6 | ✔ D1–D5 + V1a–V9a: DeepL-sleutel, vertalen, opslag, meldingen, privacytekst |
 | 0.24.7 | ✔ S2a: melding "Nog niet opgeslagen — tik op Controleren" bij de DeepL-sleutel |
 | 0.25.0 | ✔ F1a–F4a (foutmeldingen in gewone taal, "Opnieuw proberen", Wikipedia opnieuw proberen, details in het logboek), A1a + A2a (Api-User-Agent, alleen GitHub-link), E1a + E2a (Esri-naamsvermelding, zonder sleutel) |
+| 0.25.1 | ✔ X1a/X2a (exportknop telt alleen POI's met tekst + regel "… zonder tekst gaan niet mee"), K3b (kop zelf als duidelijke knop "Uitklappen ▼"/"Inklappen ▲", stap 5 en 6; i.p.v. K1a), K2a (lijst stap 6 inklapbaar, begint ingeklapt), X3a ("1 POI" in het Nederlands) |
 | 0.26.0 e.v. | Icoon en splash, handleiding + privacy + installatie-instructie, eerste Release **0.30.0-beta** |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
 
@@ -161,5 +162,5 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.25.0. Lees CLAUDE.md en OVERDRACHT.md.
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.25.1. Lees CLAUDE.md en OVERDRACHT.md.
 > Volgende: 0.26.0 (eigen icoon en splash); eerst een voorstel met codes.
