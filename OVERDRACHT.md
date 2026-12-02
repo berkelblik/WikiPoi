@@ -5,7 +5,7 @@ dit document vult dat aan met de stand van deze chat en het afgesproken ontwerp 
 
 ## 1. Stand
 
-- Versie op GitHub: **0.25.3** (na push). Peter bouwt de APK zelf in zijn Codespace: `cd /workspaces/WikiPoi && git pull`,
+- Versie op GitHub: **0.25.4** (na push). Peter bouwt de APK zelf in zijn Codespace: `cd /workspaces/WikiPoi && git pull`,
   daarna het bouwcommando uit `CLAUDE.md` **zonder** het `npm version`-deel (het versienummer staat al in
   `app/package.json`). Let op: eerst pullen, anders bouwt hij de oude versie (gebeurde bij 0.24.2).
 - **Webversie live**: https://wikipoi.europoi.nl (HTTPS afgedwongen, installeerbaar als PWA). Wordt
@@ -90,7 +90,7 @@ dit document vult dat aan met de stand van deze chat en het afgesproken ontwerp 
 | 0.25.1 | ✔ X1a/X2a (exportknop telt alleen POI's met tekst + regel "… zonder tekst gaan niet mee"), K3b (kop zelf als duidelijke knop "Uitklappen ▼"/"Inklappen ▲", stap 5 en 6; i.p.v. K1a), K2a (lijst stap 6 inklapbaar, begint ingeklapt), X3a ("1 POI" in het Nederlands) |
 | 0.25.2 | ✔ K4a: lijst "Doen mee" in stap 5 in- en uitklapbaar (begint ingeklapt) |
 | 0.25.3 | ✔ H1a/H2b/H3a/H4a: opnieuw voorlezen na de cirkel uit (+25 m marge) én wachttijd (Instellingen: 10/30/60 min/nooit, standaard 10); V1a: versie in het logboek. Aanleiding: proefrit Almen 2 dec (logboek: 10 triggers, 0 fouten, DeepL 21 POI's, voordracht Duits klopte) |
-| 0.25.4 | S1a: "Alles aanvinken" bij Niet opgenomen; S2a: waarschuwing alleen bij overlappende cirkels (tekst van Peter) |
+| 0.25.4 | ✔ S1a: "Alles aanvinken" bij Niet opgenomen; S2a: waarschuwing alleen bij overlappende cirkels (tekst van Peter) |
 | 0.26.0 e.v. | Icoon en splash, handleiding + privacy + installatie-instructie, eerste Release **0.30.0-beta** |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
 
@@ -171,5 +171,5 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.25.3. Lees CLAUDE.md en OVERDRACHT.md.
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.25.4. Lees CLAUDE.md en OVERDRACHT.md.
 > Volgende: 0.26.0 (eigen icoon en splash); eerst een voorstel met codes.

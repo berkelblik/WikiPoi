@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 2 december 2026, versie **0.25.3** (bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 2 december 2026, versie **0.25.4** (bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -180,7 +180,7 @@ via `add_init_script`. Taal testen met `locale='de-DE'`, `'fr-FR'`, `'es-ES'`, `
 
 ## Stand en planning
 
-Gedaan t/m 0.25.3: trigger bij POI én routepunt, grote cirkel om zelf gekozen POI's (0.23.1),
+Gedaan t/m 0.25.4: trigger bij POI én routepunt, grote cirkel om zelf gekozen POI's (0.23.1),
 pluscode als locatie, samenvattingen ophalen bij start (0.20.0), welkom + Over (0.21.0),
 instellingen + updatecontrole (0.22.x), vertaling nl/en (0.23.0), de (0.23.2), fr (0.23.3), es (0.23.4) en it (0.23.5),
 Voorleestaal 1/2 in Instellingen (0.24.0, T2 + T4a; stap 2 "Taal van de teksten" vervallen),
@@ -192,7 +192,9 @@ exportknop telt alleen POI's met tekst (X1a/X2a), kop van "Niet opgenomen" (stap
 lijst in stap 6 inklapbaar (begint ingeklapt), "1 POI" in het Nederlands (0.25.1: K2a, K3b, X3a; `KlapTeken`),
 lijst "Doen mee" in stap 5 inklapbaar, begint ingeklapt (0.25.2, K4a),
 opnieuw voorlezen na de cirkel uit + wachttijd, instelbaar 10/30/60 min/nooit (0.25.3, H1a/H2b/H3a/H4a:
-`onderweg/herhaal.js`, `herhaalMin` in instellingen, logboek "(opnieuw)"), versie in het logboek (V1a).
+`onderweg/herhaal.js`, `herhaalMin` in instellingen, logboek "(opnieuw)"), versie in het logboek (V1a),
+"Alles aanvinken" bij Niet opgenomen + waarschuwing alleen bij overlappende cirkels van zelf gekozen POI's
+(0.25.4, S1a/S2a: `overlappendeGekozen` in `onderweg/trigger.js`, straal van de standaard-vervoerwijze).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
