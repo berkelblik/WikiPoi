@@ -1,39 +1,44 @@
-# Overdracht WikiPoi — 1 december 2026
+# Overdracht WikiPoi — 2 december 2026
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
-dit document vult dat aan met de stand van deze chat en het afgesproken ontwerp voor de rest van 0.24.x.
+dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
-- Versie op GitHub: **0.25.4** (na push). Peter bouwt de APK zelf in zijn Codespace: `cd /workspaces/WikiPoi && git pull`,
-  daarna het bouwcommando uit `CLAUDE.md` **zonder** het `npm version`-deel (het versienummer staat al in
-  `app/package.json`). Let op: eerst pullen, anders bouwt hij de oude versie (gebeurde bij 0.24.2).
-- **Webversie live**: https://wikipoi.europoi.nl (HTTPS afgedwongen, installeerbaar als PWA). Wordt
-  automatisch bijgewerkt bij elke commit die `app/package.json` wijzigt (workflow "Webversie").
-- Gedaan in deze chat:
-  - **0.24.2 Aankondigingen in de telefoontaal** (T1a, A1a–A3a, K1a, T1a, T2a, I1a, L1a) —
-    https://github.com/berkelblik/WikiPoi/commit/8fb8073 , …/37b98b2 , …/250037c
-    - `aankondigtaal.js` (30 talen, `ZINNEN`), `stemmen.js` (stemmen van de telefoon, keuze + logregel),
-      regel in Instellingen onder Voorleestaal, logboek `aankondigingen: es-ES (stem aanwezig)`.
-  - **0.24.3 Naam in de taal van het land + categoriewoord** (N4a, N5a, N6a, C1a, C2b, C3a, C4a, C5a) —
-    https://github.com/berkelblik/WikiPoi/commit/ef5aa03 , …/f6612ed , …/5fca1dd
-    - Aanleiding: op een Spaanse telefoon sprak een Engelse/Spaanse stem "Hervormde kerk" (Wapserveen)
-      onverstaanbaar uit. Oorzaak: labelvolgorde [es, mul, en, nl, …] en rijksmonument-item zonder
-      eigen artikel (artikel via de ligging), zodat N1a niet greep.
-    - N5a is bewust nauwer gebouwd dan voorgesteld: alleen namen **zonder taal** ('mul') krijgen de
-      stem van de toelichting; "Monument aux morts" (fr) houdt de Franse stem.
-  - **0.24.4 Webversie** (W1a–W6a) —
-    https://github.com/berkelblik/WikiPoi/commit/67682aa , …/6c978e6 , …/97ff399
-- **Proeven van Peter**:
-  - 0.24.2, telefoon nl, bediening es: alles Nederlands bij Hervormde kerk Wapserveen (klopt: geen es/en-
-    artikel). Instellingen toonde "Avisos en ruta …: neerlandés, el idioma del teléfono".
-  - 0.24.3, telefoon es, simulatie Frederiksoord: klokrichting Spaans, naam + toelichting met de
-    Nederlandse stem, 0 fouten. Geen categoriewoord: die POI's vallen onder Gebouwd erfgoed (C1a).
-  - Nog te doen door Peter: APK 0.24.4 installeren en controleren dat de app opstart (sinds 0.24.4
-    `base: './'` in `vite.config.js`); bij Wapserveen op een Spaanse telefoon "Iglesia:" horen
-    (na "Zoek opnieuw" in stap 4).
-- Nog open (ongewijzigd): **testrit 0.23.1** (Cammock/Twentekanaal, "ook bij de route melden"), daarna
-  beslissen over **W1/E1**.
+- Versie op GitHub: **0.27.0**. Peter bouwt de APK zelf in zijn Codespace: `cd /workspaces/WikiPoi && git pull`,
+  daarna het bouwcommando uit `CLAUDE.md` **zonder** het `npm version`-deel. Eerst pullen!
+- **Webversie**: https://wikipoi.europoi.nl (wordt automatisch bijgewerkt bij een commit die `app/package.json` wijzigt).
+- Gedaan in de chat van 2 december (middag/avond):
+  - **0.26.0 Eigen icoon en splash** (P1b: speld met geluidsgolven in de kop + routelijn; I1a–I4a, S1a, S2a,
+    W1a, O1a) — https://github.com/berkelblik/WikiPoi/commit/1f682b0 , …/03a86ec
+    - Bron `app/resources/icoon.svg`, script `app/resources/maak-iconen.cjs` (sharp; zie CLAUDE.md).
+    - APK-bouw met de nieuwe `styles.xml` (windowSplashScreen*) en `<monochrome>` is in de cloud **niet**
+      getest (geen Android-SDK): bij een bouwfout eerst daar kijken.
+  - **0.26.1 DeepL aan/uit + icoon in de kop** (D6a, D7a; gele "W" vervangen) —
+    https://github.com/berkelblik/WikiPoi/commit/ca4c225 , …/84af80e
+  - **0.27.0 Handleiding** (H1a–H7a) — https://github.com/berkelblik/WikiPoi/commit/ad9300c , …/74260f9
+    - `docs/HANDLEIDING.md` (15 hoofdstukken, NL), link in Over (zes talen) en README.
+    - Peter wil de handleiding later ook als bron voor een **AI-chatbot** gebruiken (zoals bij EuroPoi
+      `europoi_chatbot.html`); daarom losse hoofdstukken met vraagkoppen, begrippen en FAQ.
+    - Bij elke zichtbare wijziging de handleiding bijwerken (afspraak in CLAUDE.md).
+- **Nog te testen door Peter** (APK 0.26.0/0.26.1/0.27.0): nieuw icoon op het startscherm (zo nodig
+  telefoon herstarten), donkerblauwe splash, Thema-icoon (Android 13+), icoon in de kop/Welkom/Over,
+  vinkje "Teksten vertalen met DeepL" + logboekregel "DeepL: aan/uit (sleutel bewaard)", link Handleiding in Over.
+- Vraag van Peter (beantwoord): Engelse termen in een Nederlandse toelichting worden **niet** door DeepL
+  vertaald zolang voorleestaal 1 Nederlands is (tekst gaat dan niet naar DeepL). Staat ook in de handleiding (6.9, FAQ).
+- Nog open (ongewijzigd): **testrit 0.23.1** (Cammock/Twentekanaal), daarna beslissen over **W1/E1**.
+
+### Volgende stappen
+
+| Versie | Inhoud |
+|---|---|
+| 0.27.1 | **Privacyverklaring** (`docs/PRIVACY.md`?; ook de webversie noemen, DeepL, GitHub-updatecontrole, Esri/OSM-tegels); link in Over. Eerst voorstel met codes. |
+| 0.27.2 | **Installatie-instructie** (staat al in hoofdstuk 2 van de handleiding: over de oude heen installeren; evt. losse pagina voor de Release). |
+| 0.30.0-beta | Eerste GitHub Release: vooraf `TEST_SIMULATIE`/`TEST_ACHTERGROND` (Onderweg.jsx) herzien, README, derde offline kopie van de `.jks`. Handleiding hoofdstuk 2 en 5 (Achtergrond-GPS = "proefoptie") daarop aanpassen. |
+| later | Handleiding vertalen (H2a: eerst alleen NL); chatbot op basis van de handleiding; ElevenLabs (L1). |
+
+Punten die Peter in de handleiding nog kan nakijken: hoofdstuk 2 beschrijft de Release die er nog niet is;
+DeepL-website zonder link (7.1).
 
 ## 2. Cloudsessie: wat wel en niet kan
 
@@ -91,7 +96,10 @@ dit document vult dat aan met de stand van deze chat en het afgesproken ontwerp 
 | 0.25.2 | ✔ K4a: lijst "Doen mee" in stap 5 in- en uitklapbaar (begint ingeklapt) |
 | 0.25.3 | ✔ H1a/H2b/H3a/H4a: opnieuw voorlezen na de cirkel uit (+25 m marge) én wachttijd (Instellingen: 10/30/60 min/nooit, standaard 10); V1a: versie in het logboek. Aanleiding: proefrit Almen 2 dec (logboek: 10 triggers, 0 fouten, DeepL 21 POI's, voordracht Duits klopte) |
 | 0.25.4 | ✔ S1a: "Alles aanvinken" bij Niet opgenomen; S2a: waarschuwing alleen bij overlappende cirkels (tekst van Peter) |
-| 0.26.0 e.v. | Icoon en splash, handleiding + privacy + installatie-instructie, eerste Release **0.30.0-beta** |
+| 0.26.0 | ✔ Eigen icoon en splash (P1b) |
+| 0.26.1 | ✔ D6a/D7a: DeepL aan/uit, stand in het logboek; icoon in de kop |
+| 0.27.0 | ✔ Handleiding `docs/HANDLEIDING.md` (H1a–H7a) |
+| 0.27.x e.v. | Privacy + installatie-instructie, eerste Release **0.30.0-beta** |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
 
 Voor de **installatie-instructie (0.27.0)**, op verzoek van Peter (2 dec): een nieuwe APK **over de oude
@@ -167,9 +175,9 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
   Header `Authorization: DeepL-Auth-Key …`. In de klikproef nabootsen. Peter levert de sleutel **zelf
   in de app** in; nooit in de chat.
 - Elke nieuwe zichtbare tekst in **alle zes** talen (`test-vertaling.js` controleert dat).
-- Tests: 30 bestanden (12 in `src/`, 18 in `app/src/`), alle "geslaagd".
+- Tests: 31 bestanden (12 in `src/`, 19 in `app/src/`), alle "geslaagd".
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.25.4. Lees CLAUDE.md en OVERDRACHT.md.
-> Volgende: 0.26.0 (eigen icoon en splash); eerst een voorstel met codes.
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.27.0. Lees CLAUDE.md en OVERDRACHT.md.
+> Volgende: 0.27.1 (privacyverklaring); eerst een voorstel met codes.
