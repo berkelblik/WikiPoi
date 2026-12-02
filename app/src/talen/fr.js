@@ -560,6 +560,7 @@ export default {
       'pour la partie que vous regardez. Pour la vérification des mises à jour, WikiPoi demande à GitHub quelles ' +
       'versions existent ; aucune donnée personnelle n’est envoyée (mais GitHub voit votre adresse IP). Vous ' +
       'pouvez désactiver cette vérification dans les paramètres.',
+    'over.handleiding': 'Mode d’emploi (en néerlandais)',
     'over.welkomOpnieuw': 'Afficher à nouveau le message de bienvenue',
     'bron.wikidata': 'POI, noms et courtes descriptions',
     'bron.wikipedia': 'Résumés (source : l’article, à l’étape 6)',

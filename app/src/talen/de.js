@@ -537,6 +537,7 @@ export default {
       'Ausschnitt, den du ansiehst. Für die Update-Prüfung fragt WikiPoi bei GitHub, welche Versionen es gibt; ' +
       'es werden keine persönlichen Daten gesendet (GitHub sieht aber deine IP-Adresse). Du kannst diese Prüfung ' +
       'in den Einstellungen ausschalten.',
+    'over.handleiding': 'Anleitung (auf Niederländisch)',
     'over.welkomOpnieuw': 'Willkommensmeldung erneut zeigen',
     'bron.wikidata': 'POIs, Namen und kurze Beschreibungen',
     'bron.wikipedia': 'Zusammenfassungen (Quelle: der Artikel, in Schritt 6)',

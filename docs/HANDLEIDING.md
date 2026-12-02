@@ -1,0 +1,559 @@
+# Handleiding WikiPoi
+
+**Voor versie 0.27.0 (bèta) · december 2026 · Nederlands**
+
+WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
+wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
+je eigen bezienswaardigheden toevoegen. WikiPoi is open source (licentie GPL-3.0).
+
+> **Let op het verkeer.** WikiPoi is gemaakt om te luisteren, niet om naar te kijken. Stel alles in
+> vóór vertrek en kijk onderweg niet naar het scherm.
+
+Deze handleiding bestaat uit korte, losse hoofdstukken. Elk hoofdstuk is op zichzelf te lezen. Achterin
+staan een **lijst met begrippen** en **veelgestelde vragen**.
+
+## Inhoud
+
+1. [Wat doet WikiPoi?](#1-wat-doet-wikipoi)
+2. [Hoe installeer en bijwerk ik WikiPoi?](#2-hoe-installeer-en-bijwerk-ik-wikipoi)
+3. [Hoe ziet het scherm eruit?](#3-hoe-ziet-het-scherm-eruit)
+4. [Hoe bereid ik een rit voor? (stap 1 t/m 7)](#4-hoe-bereid-ik-een-rit-voor-stap-1-tm-7)
+5. [Hoe gebruik ik WikiPoi onderweg? (stap 8)](#5-hoe-gebruik-ik-wikipoi-onderweg-stap-8)
+6. [In welke taal hoor en zie ik alles? (Taal)](#6-in-welke-taal-hoor-en-zie-ik-alles-taal)
+7. [Hoe werkt vertalen met DeepL?](#7-hoe-werkt-vertalen-met-deepl)
+8. [Hoe gebruik ik eigen POI's uit een CSV?](#8-hoe-gebruik-ik-eigen-pois-uit-een-csv)
+9. [Welke instellingen zijn er?](#9-welke-instellingen-zijn-er)
+10. [Wat is het verschil met de webversie?](#10-wat-is-het-verschil-met-de-webversie)
+11. [Hoe deel ik het logboek of een track?](#11-hoe-deel-ik-het-logboek-of-een-track)
+12. [Wat doe ik als iets niet werkt?](#12-wat-doe-ik-als-iets-niet-werkt)
+13. [Privacy in het kort](#13-privacy-in-het-kort)
+14. [Begrippen](#14-begrippen)
+15. [Veelgestelde vragen](#15-veelgestelde-vragen)
+
+---
+
+## 1. Wat doet WikiPoi?
+
+- Je kiest een **route** (een GPX-bestand van je fiets- of wandeltocht).
+- WikiPoi zoekt **bezienswaardigheden (POI's)** in een strook langs die route: kerken, molens, musea,
+  kastelen, natuurgebieden en meer. De gegevens komen uit **Wikidata** en **Wikipedia** (en desgewenst
+  OpenStreetMap).
+- Per POI haalt WikiPoi een korte **samenvatting** uit Wikipedia op, in de taal die jij kiest.
+- **Onderweg** volgt WikiPoi je GPS-positie. Kom je bij een POI, dan klinkt een fietsbel en leest de
+  telefoon de naam, de richting ("op 2 uur") en de samenvatting voor.
+- Je kunt ook **eigen POI's** gebruiken uit een CSV-bestand, met eigen tekst en eventueel een eigen
+  mp3-opname.
+- WikiPoi kan de gevonden POI's ook **exporteren** als CSV voor de app EuroPoi.
+
+WikiPoi is een **bèta**: de teksten komen uit Wikipedia en kunnen fouten bevatten.
+
+---
+
+## 2. Hoe installeer en bijwerk ik WikiPoi?
+
+WikiPoi staat **niet** in de Google Play Store. Je installeert de app als APK-bestand vanaf GitHub
+(https://github.com/berkelblik/WikiPoi/releases).
+
+### Eerste installatie
+
+1. Open op je Android-telefoon de releasepagina en download het bestand `WikiPoi-…-release.apk`.
+2. Tik op het gedownloade bestand. Android vraagt of je apps uit deze bron wilt toestaan
+   ("Onbekende apps installeren"): sta dit toe voor je browser of bestandsbeheerder.
+3. Tik op **Installeren**.
+4. Open WikiPoi. Bij de eerste start verschijnt een welkomstmelding; tik op **Begrepen**.
+5. Sta **locatie** toe wanneer WikiPoi daarom vraagt (nodig voor stap 8 "Onderweg"); kies bij voorkeur
+   "nauwkeurige locatie".
+
+### Bijwerken naar een nieuwe versie
+
+- Installeer de nieuwe APK **over de oude heen**. Verwijder de oude app **niet** eerst.
+- Waarom? Verwijderen wist alle bewaarde gegevens: je **DeepL-sleutel**, je **instellingen**, bewaarde
+  **vertalingen** en je **eigen mp3's**.
+- Het versienummer van de nieuwe APK moet hoger zijn dan dat van de geïnstalleerde app.
+- Krijg je de melding **"App niet geïnstalleerd"**? Verwijder de oude app dan niet, maar meld het bij de
+  maker: waarschijnlijk is de nieuwe APK anders ondertekend.
+- WikiPoi kan bij het opstarten zelf kijken of er een nieuwe versie is (hoogstens één keer per dag). Dit
+  zet je aan of uit bij **Instellingen → Updates**. Bijwerken doe je altijd zelf.
+
+### Nieuw icoon wordt niet getoond?
+
+Android onthoudt het oude icoon soms even. Start de telefoon opnieuw op.
+
+---
+
+## 3. Hoe ziet het scherm eruit?
+
+- **Bovenaan**: het icoon, de naam WikiPoi, de versie, en twee knoppen:
+  - **⚙ Instellingen** — taal, voorleestaal, DeepL, corridor, vervoerwijze en meer (hoofdstuk 9).
+  - **ⓘ Over** — versie, licentie, bronnen, privacy en de knop "Welkomstmelding opnieuw tonen".
+- **Daaronder acht kaarten**, van boven naar beneden: 1 Route, 2 Bronnen, 3 Categorieën, 4 Zoeken,
+  5 Kaart, 6 Samenvattingen, 7 Exporteren, 8 Onderweg.
+- Je werkt ze van boven naar beneden af. Stap 7 (exporteren) is alleen nodig als je EuroPoi gebruikt.
+
+---
+
+## 4. Hoe bereid ik een rit voor? (stap 1 t/m 7)
+
+Doe dit thuis, met internet (wifi).
+
+### Stap 1 — Route
+
+Tik op **GPX kiezen** en kies het GPX-bestand van je route (bijvoorbeeld gemaakt met Komoot,
+RouteYou of een fietsrouteplanner). WikiPoi toont hoeveel routepunten het bestand heeft.
+
+### Stap 2 — Bronnen
+
+Kies waar WikiPoi moet zoeken:
+
+- **Wikidata/Wikipedia** — de categorieën van stap 3 (standaard).
+- **Alleen eigen POI's** — alleen uit je eigen CSV; geen internet nodig.
+- **Beide** — Wikidata/Wikipedia én je eigen POI's.
+
+Hier voeg je ook je eigen CSV en audiobestanden toe (zie hoofdstuk 8). Onderaan staat welke
+voorleestaal is ingesteld; wijzigen doe je via ⚙ Instellingen.
+
+### Stap 3 — Categorieën
+
+Vink aan welke soorten bezienswaardigheden je wilt horen, bijvoorbeeld Kerken, Molens, Musea, Kastelen,
+Oorlogsgeschiedenis, Archeologie en Natuurgebieden. Daarnaast zijn er **verzamelcategorieën** (zoals
+Gebouwd erfgoed, Prehistorie & archeologie, Waterstaat & infrastructuur, Kunst & gedenktekens), waarvan
+je er maar een beperkt aantal tegelijk kunt kiezen.
+
+**Ook OpenStreetMap doorzoeken** vindt soms extra punten, maar maakt het zoeken trager.
+
+### Stap 4 — Zoeken
+
+Tik op **POI's zoeken**. WikiPoi bepaalt eerst de **taal van het land** langs de route, zoekt daarna de
+POI's en toont het aantal. Ook staat er welke voorleestaal wordt gebruikt en, bij een route door meer
+landen, hoeveel POI's per landtaal (bijv. "Nederlands (34 POI's), Duits (12 POI's)").
+
+Heb je daarna de voorleestaal gewijzigd? Dan meldt stap 4 dat je **opnieuw moet zoeken** om de teksten
+in de nieuwe taal te krijgen.
+
+Lukt het zoeken niet (geen verbinding, server te druk), dan zie je een melding in gewone taal en een knop
+**Opnieuw proberen**.
+
+### Stap 5 — Kaart
+
+De kaart toont je route, de **corridor** (de strook aan weerszijden van de route) en de gevonden POI's.
+
+- Met de schuif stel je de **breedte van de corridor** in (50–500 m aan weerszijden; standaard 250 m).
+  Een bredere corridor geeft meer POI's, maar ook POI's die verder van de weg liggen.
+- **Doen mee** — de POI's die onderweg worden voorgelezen (lijst in- en uitklapbaar).
+- **Niet opgenomen** — POI's buiten de corridor of zonder tekst. **Vink een POI aan** om hem toch mee te
+  nemen ("zelf gekozen"). Hij krijgt dan een grote cirkel die tot over de route reikt, zodat hij wordt
+  voorgelezen als je het dichtstbijzijnde punt van de route nadert. Met **Alles aanvinken** neem je ze
+  allemaal mee.
+- Overlappen de cirkels van zelf gekozen POI's elkaar, dan waarschuwt WikiPoi dat je onderweg veel
+  meldingen kunt krijgen.
+- Bij zelf gekozen POI's buiten de corridor kun je **ook bij de route melden** aanzetten.
+
+### Stap 6 — Samenvattingen
+
+WikiPoi haalt per POI de Wikipedia-samenvatting op. Open de lijst om per POI te zien:
+
+- welke tekst wordt voorgelezen en uit welk artikel;
+- of het artikel **via de ligging** is gevonden (Wikidata had geen artikel in die taal);
+- of de tekst **vertaald** is ("Vertaald uit het Duits met DeepL.");
+- of er geen artikel is. Dan maakt WikiPoi soms een korte zin uit Wikidata.
+
+**Ook POI's zonder tekst melden**: zet dit aan als je ook POI's zonder samenvatting wilt horen (dan
+alleen de naam of een korte omschrijving).
+
+Samenvattingen die nog niet zijn opgehaald, worden bij het starten van de rit (stap 8) of bij het
+exporteren (stap 7) alsnog opgehaald.
+
+### Stap 7 — Exporteren (optioneel, voor EuroPoi)
+
+Maakt een CSV-bestand voor de app EuroPoi. Vul de **routenaam** in: die wordt in EuroPoi de categorie en
+moet gelijk zijn aan de naam van de route in EuroPoi. Tik op **CSV delen of opslaan**.
+
+---
+
+## 5. Hoe gebruik ik WikiPoi onderweg? (stap 8)
+
+### Starten
+
+1. Kies je **vervoerwijze**. Die bepaalt hoe vroeg een POI wordt gemeld:
+   - **Wandelaar** — 30 m vooraf
+   - **Fietser** — 100 m vooraf (standaard)
+   - **Motorrijder** — 160 m vooraf
+2. Zet eventueel **Track opnemen** aan: WikiPoi legt dan je afgelegde weg vast (pauzeert vanzelf bij
+   stilstand).
+3. Tik op **Route starten**. Ontbreken er nog samenvattingen, dan haalt WikiPoi die eerst op (internet
+   nodig). Met **Nu starten zonder** start je meteen; de teksten worden dan onderweg nog gebruikt zodra
+   ze binnen zijn.
+
+**Scherm uit?** Standaard houdt WikiPoi het scherm aan; gebruik het **eco-scherm** om de accu te sparen.
+Onder **Testen** (onderaan stap 8) staat de proefoptie **Achtergrond-GPS**: dan blijft WikiPoi werken
+met het scherm uit en staat er een vaste melding "WikiPoi volgt uw route" in de meldingenbalk. Deze
+optie is nog in de proeffase.
+
+### Wat hoor je bij een POI?
+
+1. Een **fietsbel**.
+2. De **aankondiging**: de richting op de klok ("op 2 uur") en, als de POI verder weg ligt, de afstand.
+3. De **naam** van de POI.
+4. De **samenvatting** (of je eigen mp3 bij een eigen POI).
+
+Elke POI wordt **één keer** voorgelezen. Kom je later in dezelfde rit weer langs, dan hoor je hem
+opnieuw als je eerst zijn cirkel uit bent geweest én de wachttijd voorbij is (instelbaar: 10, 30 of
+60 minuten, of nooit).
+
+### Eco-scherm
+
+Een zwart scherm dat de accu spaart en alleen bij een POI iets toont.
+
+- **1× tikken** = fietsbel (handig als waarschuwing voor anderen)
+- **3× snel tikken** = terug naar het gewone scherm
+- **Opnieuw beluisteren** = de laatste POI nog een keer
+
+### Keuzevenster: meerdere POI's tegelijk
+
+Liggen twee of meer POI's vlak bij elkaar, dan zegt WikiPoi bijvoorbeeld "Hier twee
+bezienswaardigheden: …" en verschijnt een keuzevenster.
+
+- Tik op de POI die je wilt horen. Kies je niets, dan wordt na de **afteltijd** (instelbaar: 5–20 s)
+  de bovenste voorgelezen.
+- **Allemaal later** zet ze in de lijst **Later beluisteren**. Bij een pauze (stilstand) biedt WikiPoi
+  die lijst opnieuw aan.
+
+### Stoppen
+
+Tik op **Route stoppen**. Heb je een track opgenomen, dan kun je die opslaan als GPX of weggooien.
+
+---
+
+## 6. In welke taal hoor en zie ik alles? (Taal)
+
+WikiPoi gebruikt **vier soorten taal** tegelijk. Ze zijn los van elkaar in te stellen of worden
+automatisch bepaald.
+
+| Rol | Wat | Welke taal | Waar in te stellen |
+|---|---|---|---|
+| **Bediening** | knoppen, meldingen en teksten op het scherm | Nederlands, Engels, Duits, Frans, Spaans of Italiaans | ⚙ Instellingen → **Taal · Language** |
+| **Aankondiging** | fietsbel-zin: richting ("op 2 uur"), afstand, "Hier twee …", pauzetekst | de **taal van de telefoon** | in de taalinstellingen van Android |
+| **Voordracht** | de samenvatting die wordt voorgelezen | **voorleestaal 1e keus**, anders **2e keus**, anders de **taal van het land** | ⚙ Instellingen → **Voorleestaal** |
+| **Naam** | de naam van de POI | voorleestaal 1 als die bestaat, anders de taal van het land of van het artikel; **nooit vertaald** | automatisch |
+
+### 6.1 Hoe stel ik de bedieningstaal in?
+
+⚙ Instellingen → **Taal · Language**. Kies **Automatisch (telefoon)** of een van de zes talen. Is de
+telefoontaal geen van de zes, dan gebruikt WikiPoi Engels. Het logboek is altijd Nederlands.
+
+### 6.2 Hoe stel ik de voorleestaal in?
+
+⚙ Instellingen → **Voorleestaal**:
+
+- **1e keus**: "Zoals de bediening" of een van ongeveer dertig talen (o.a. Nederlands, Engels, Duits,
+  Frans, Spaans, Italiaans, Portugees, Deens, Zweeds, Noors, Fins, Pools, Tsjechisch, Hongaars, Grieks,
+  Fries, Luxemburgs, Catalaans, Baskisch, Russisch, Oekraïens, Turks).
+- **2e keus**: een andere taal, of **Geen**.
+
+Per POI zoekt WikiPoi een Wikipedia-artikel in deze volgorde:
+
+1. voorleestaal **1e keus**;
+2. voorleestaal **2e keus**;
+3. de **taal van het land** waar de POI ligt;
+4. Engels, Frans, Duits.
+
+De wijziging geldt vanaf de **volgende zoekactie**: tik in stap 4 op **Opnieuw zoeken**.
+
+### 6.3 Wat is "de taal van het land"?
+
+WikiPoi bepaalt **per POI** in welk land hij ligt (uit Wikidata) en wat de officiële taal daar is. Een
+fietsroute van Enschede naar Gronau krijgt dus Nederlandse POI's met Nederlandse en Duitse POI's met
+Duitse artikelen. In landen met meer officiële talen (België, Zwitserland) kijkt WikiPoi naar de taal
+van de streek. Stap 4 toont de verdeling, bijvoorbeeld "Nederlands (34 POI's), Duits (12 POI's)".
+
+### 6.4 Wat betekent "gevonden via de ligging"?
+
+Soms heeft Wikidata voor een POI geen artikel in de gewenste taal, terwijl Wikipedia er wel een heeft
+(bijvoorbeeld een artikel over het dorp of de kerk zonder koppeling). WikiPoi zoekt dan op de **plek**
+van de POI in Wikipedia. Stap 6 meldt dit als "gevonden via de ligging".
+
+### 6.5 In welke taal klinkt de naam?
+
+- Bestaat er een naam in voorleestaal 1, dan die.
+- Anders de naam in de taal van het land (bijv. "Hervormde kerk" in Nederland, "Burg Altena" in
+  Duitsland), of de titel van het artikel dat wordt voorgelezen.
+- Namen worden **nooit vertaald**, ook niet met DeepL: "Burg Altena" blijft "Burg Altena".
+- De naam wordt uitgesproken met de stem van zijn eigen taal, zodat hij verstaanbaar blijft. Heeft een
+  naam geen bepaalde taal, dan krijgt hij de stem van de samenvatting.
+
+### 6.6 Wat is het categoriewoord ("Iglesia:")?
+
+Klinkt de naam in een andere taal dan de aankondiging, dan zegt WikiPoi eerst wat voor soort plek het is,
+in de taal van de aankondiging. Een Spaanssprekende telefoon hoort bij een Nederlandse kerk dus
+"Iglesia: Hervormde kerk". Dit geldt voor kerken, molens, musea, kastelen en natuurgebieden, niet voor
+eigen POI's.
+
+### 6.7 Waarom zijn de aankondigingen in een andere taal dan de samenvatting?
+
+De aankondiging ("op 2 uur", "Hier twee bezienswaardigheden") volgt de **taal van de telefoon**, zodat jij
+altijd de richting begrijpt, ook als de samenvatting in een andere taal is. Dit werkt in ongeveer dertig
+talen; de klokrichting ("op 2 uur") in Nederlands, Engels, Duits, Frans, Spaans, Italiaans en Portugees.
+Kent WikiPoi de telefoontaal niet, of heeft de telefoon er geen stem voor, dan gebruikt WikiPoi de
+bedieningstaal. In ⚙ Instellingen staat onder Voorleestaal welke taal de aankondigingen krijgen.
+
+### 6.8 Welke stem leest voor?
+
+WikiPoi gebruikt de **tekst-naar-spraak-stemmen van je telefoon**. Klinkt een taal slecht of helemaal
+niet, installeer dan de stem voor die taal in de Android-instellingen (zoek in Instellingen op
+"tekst-naar-spraak" of "spraakuitvoer"; de naam verschilt per telefoon).
+
+### 6.9 Praktijkvoorbeelden
+
+| Situatie | Wat gebeurt er? |
+|---|---|
+| Nederlandse telefoon, voorleestaal "Zoals de bediening" (Nederlands), route in Nederland | Alles Nederlands. |
+| Route Enschede–Gronau, voorleestaal Nederlands, **geen** DeepL | Nederlandse POI's: Nederlands artikel. Duitse POI's: Nederlands artikel als dat bestaat, anders het Duitse artikel met een Duitse stem. |
+| Zelfde route, voorleestaal Nederlands, **DeepL aan** | Duitse POI's: het **Duitse** artikel wordt naar het Nederlands vertaald, ook als er een (vaak korter) Nederlands artikel bestaat. Naam blijft Duits. |
+| Nederlandse POI met een Nederlands artikel waarin **Engelse termen** staan, voorleestaal Nederlands | De tekst gaat **niet** naar DeepL (hij is al Nederlands). De Engelse woorden blijven Engels en worden door de Nederlandse stem uitgesproken. |
+| Nederlands artikel, voorleestaal **Duits**, DeepL aan | De hele Nederlandse tekst wordt naar het Duits vertaald. Hoe DeepL de Engelse termen behandelt, bepaalt DeepL zelf (vaak laat het vaktermen en namen staan). |
+| Telefoon in het Spaans, bediening Nederlands, route in Nederland | Knoppen Nederlands; aankondiging Spaans ("a las 2"), met het categoriewoord ("Iglesia: …"); samenvatting volgens de voorleestaal. |
+| Voorleestaal Fries, 2e keus Nederlands | Heeft een POI een Fries artikel, dan dat; anders het Nederlandse. |
+| Eigen POI's uit een CSV | Altijd de tekst of mp3 uit je CSV; nooit vertaald, geen categoriewoord. |
+
+---
+
+## 7. Hoe werkt vertalen met DeepL?
+
+**DeepL** is een vertaaldienst. Met een eigen, gratis DeepL-sleutel kan WikiPoi samenvattingen naar je
+voorleestaal vertalen. Dit werkt alleen in de **Android-app**, niet in de webversie.
+
+### 7.1 Hoe kom ik aan een sleutel?
+
+Maak op de website van DeepL een account voor **DeepL API Free** (niet het gewone DeepL-abonnement). Je
+krijgt een sleutel (een lange code die vaak eindigt op `:fx`). DeepL API Free geeft 500.000 tekens per
+maand gratis; dat is genoeg voor ongeveer 500 tot 1.000 POI's.
+
+**Houd de sleutel geheim.** Deel hem niet in een chat, e-mail of schermafdruk. Is dat toch gebeurd, maak
+dan bij DeepL een nieuwe sleutel en verwijder de oude.
+
+### 7.2 Hoe vul ik de sleutel in?
+
+1. ⚙ Instellingen → **Vertalen met DeepL**.
+2. Plak de sleutel in het veld **Sleutel**.
+3. Tik op **Controleren**. Pas dan wordt de sleutel bewaard. Zolang je dat niet doet, staat er "Nog
+   niet opgeslagen — tik op Controleren".
+4. Bij succes zie je "Geldig — … van … tekens gebruikt deze maand".
+5. Zoek daarna in stap 4 **opnieuw**, zodat de samenvattingen worden vertaald.
+
+### 7.3 Hoe zet ik DeepL tijdelijk uit, zonder de sleutel te wissen?
+
+Haal in ⚙ Instellingen het vinkje **Teksten vertalen met DeepL** weg. De sleutel blijft bewaard en er
+staat "Uitgeschakeld — de sleutel blijft bewaard; teksten worden niet vertaald." WikiPoi kiest dan de
+artikelen zoals zonder sleutel (voorleestaal 1, 2, dan de landtaal). Vink het weer aan om opnieuw te
+vertalen, en zoek opnieuw in stap 4.
+
+**Verwijderen** wist de sleutel; dan moet je hem later opnieuw invullen.
+
+### 7.4 Wat wordt er wel en niet vertaald?
+
+- **Wel**: de Wikipedia-**samenvatting**, als die in een andere taal is dan voorleestaal 1.
+- Met DeepL aan neemt WikiPoi voor een POI in het buitenland bij voorkeur het artikel **uit het land
+  zelf** (meestal het uitgebreidste) en vertaalt dat.
+- **Niet**: de **naam** van de POI; de korte zin uit Wikidata (bij POI's zonder artikel); **eigen POI's**;
+  teksten die al in voorleestaal 1 zijn. Losse anderstalige woorden in zo'n tekst blijven dus staan.
+- Vertaald wordt bij het **ophalen van de samenvattingen** (stap 6 of bij het starten), **niet
+  onderweg**. Vertalingen worden op de telefoon bewaard: dezelfde tekst wordt nooit twee keer vertaald.
+- In stap 6 staat per POI "Vertaald uit het … met DeepL.".
+
+### 7.5 Wat als vertalen mislukt?
+
+Bijvoorbeeld bij geen verbinding, tegoed op of een taal die DeepL niet kent: de POI krijgt dan de
+oorspronkelijke tekst, en stap 6 meldt bijvoorbeeld "DeepL: tegoed op — 12 POI's zonder vertaling".
+
+### 7.6 Wat gaat er naar DeepL?
+
+Alleen de teksten die vertaald moeten worden. Je **locatie gaat niet mee**. De sleutel komt nooit in het
+logboek of in een export.
+
+---
+
+## 8. Hoe gebruik ik eigen POI's uit een CSV?
+
+### 8.1 Het CSV-bestand
+
+WikiPoi leest CSV-bestanden in het formaat van EuroPoi, met kolommen gescheiden door `;`:
+
+```
+lat;lng;pluscode;name;desc;category;radius;mp3
+```
+
+- **pluscode** of **lat/lng** bepaalt de plek (een volledige pluscode gaat voor).
+- **name** = naam, **desc** = de tekst die wordt voorgelezen.
+- **mp3** = optioneel een internetlink naar een geluidsbestand.
+
+### 8.2 Toevoegen
+
+1. Stap 2 → **Eigen POI's toevoegen (CSV)** en kies je bestand. WikiPoi meldt hoeveel POI's zijn
+   ingelezen en welke regels zijn overgeslagen (met de reden).
+2. Kies bij stap 2 **Alleen eigen POI's** of **Beide**.
+3. Kies hoe eigen POI's worden gemeld:
+   - **Altijd** — tot een vaste afstand van de route (instelbaar: 0,5–5 km), ook buiten de corridor;
+     daar alleen bij de POI zelf.
+   - **Alleen binnen de corridor** — net als de gevonden POI's.
+
+### 8.3 Eigen geluidsopnamen
+
+- **Mp3-links** uit de CSV worden bij het inlezen gedownload en in WikiPoi bewaard, zodat ze ook zonder
+  internet werken.
+- **Bestanden op de telefoon**: stap 2 → **Audiobestanden koppelen**. Geef de bestanden de pluscode als
+  naam (bijv. `9F37M7RQ+2X.mp3`). Meerdere tegelijk kiezen mag; mp3 en wav werken.
+
+---
+
+## 9. Welke instellingen zijn er?
+
+Alles onder ⚙ **Instellingen**:
+
+| Instelling | Wat | Standaard |
+|---|---|---|
+| Taal · Language | bedieningstaal | Automatisch (telefoon) |
+| Voorleestaal 1e en 2e keus | taal van de samenvattingen (hoofdstuk 6) | 1e keus zoals de bediening; 2e keus Engels |
+| Vertalen met DeepL | sleutel, controleren, aan/uit (hoofdstuk 7) | geen sleutel |
+| Grens eigen POI's | tot welke afstand eigen POI's meedoen bij "Altijd": 0,5, 1, 2 of 5 km | 2 km |
+| Corridor bij de start | breedte van de strook in stap 5 | 250 m aan weerszijden |
+| Ook POI's zonder tekst standaard meenemen | POI's zonder samenvatting toch melden | uit |
+| Vervoerwijze bij de start | wandelaar, fietser of motorrijder | fietser |
+| Afteltijd keuzevenster | 5, 10, 15 of 20 seconden | 10 s |
+| Opnieuw voorlezen | 10, 30 of 60 minuten, of nooit | 10 minuten |
+| Updates | bij het opstarten op updates controleren; knop "Controleren op update" | aan |
+| Standaardwaarden terugzetten | alles terug naar de standaard (de DeepL-sleutel blijft) | — |
+
+---
+
+## 10. Wat is het verschil met de webversie?
+
+De webversie staat op https://wikipoi.europoi.nl en werkt in de browser van telefoon of computer. Je kunt
+hem ook "aan het startscherm toevoegen".
+
+Wat **niet** kan in de webversie:
+
+- GPS-rit met het scherm uit (houd het scherm aan; WikiPoi probeert dat zelf);
+- offline mp3's;
+- vertalen met DeepL;
+- updatecontrole (de webversie is altijd de nieuwste).
+
+Het logboek wordt in de webversie als bestand gedownload. Gebruik voor echte ritten de Android-app.
+
+---
+
+## 11. Hoe deel ik het logboek of een track?
+
+- **Logboek**: in stap 8 → **Logboek delen** (of **Logboek tonen** en de tekst kopiëren). Het logboek is
+  altijd Nederlands en bevat o.a. de versie, de telefoon, de talen ("landtalen POI's: nl 34, de 12",
+  "aankondigingen: …"), de stand van DeepL ("DeepL: aan") en per POI wanneer hij is voorgelezen. Je
+  DeepL-sleutel staat er nooit in.
+- **Track**: na het stoppen → **Track opslaan (GPX)**.
+- Onder **Testen** (onderaan stap 8) staan na een rit de regels "Track laatste rit …" en "Filter laatste
+  rit …". Die zijn handig bij een foutmelding.
+
+---
+
+## 12. Wat doe ik als iets niet werkt?
+
+| Probleem | Oplossing |
+|---|---|
+| "Geen verbinding met …" of "… is even te druk" bij zoeken of samenvattingen | Controleer internet, wacht een minuut en tik op **Opnieuw proberen**. |
+| Teksten in de verkeerde taal | Controleer ⚙ → Voorleestaal en zoek in stap 4 **opnieuw**. |
+| DeepL vertaalt niet | Staat het vinkje aan en is de sleutel "Geldig"? Zoek daarna opnieuw. Kijk in stap 6 naar een DeepL-melding (bijv. "tegoed op"). |
+| Een taal klinkt onverstaanbaar | Installeer de stem voor die taal in de Android-instellingen (tekst-naar-spraak). |
+| Weinig of geen POI's | Kies meer categorieën (stap 3), maak de corridor breder (stap 5) of zet "Ook POI's zonder tekst melden" aan (stap 6). |
+| Veel meldingen kort na elkaar | Gebruik minder "zelf gekozen" POI's of een smallere corridor. |
+| Een POI wordt niet voorgelezen | Ligt hij in de lijst "Doen mee" (stap 5)? Kijk ook in **Later beluisteren**. |
+| "Geen toestemming voor locatie" | Sta locatie (nauwkeurig) toe in de Android-instellingen voor WikiPoi. |
+| Na bijwerken is alles weg | De oude app is verwijderd vóór het installeren. Installeer voortaan over de oude heen (hoofdstuk 2). |
+| Iets anders | Deel het logboek en (indien opgenomen) de track met de maker. |
+
+---
+
+## 13. Privacy in het kort
+
+- Je **locatie, track en logboek blijven op je telefoon**. Er gaat alleen iets weg als jij zelf op
+  "Delen" tikt.
+- Voor zoeken en samenvattingen vraagt WikiPoi gegevens op bij Wikidata, Wikipedia en OpenStreetMap voor
+  het gebied van je route. De kaart haalt tegels op bij OpenStreetMap of Esri.
+- Met een DeepL-sleutel gaan de te vertalen teksten naar DeepL (zonder je locatie).
+- De updatecontrole vraagt bij GitHub welke versies er zijn (zonder persoonlijke gegevens); uit te zetten
+  in Instellingen.
+
+Meer in ⓘ **Over → Privacy**.
+
+---
+
+## 14. Begrippen
+
+| Begrip | Betekenis |
+|---|---|
+| **POI** | "Point of interest": een bezienswaardigheid. |
+| **GPX** | Bestandsformaat voor routes en tracks. |
+| **Corridor** | De strook aan weerszijden van de route waarbinnen POI's meedoen. |
+| **Zelf gekozen POI** | Een POI buiten de corridor die je in stap 5 hebt aangevinkt. |
+| **Cirkel** | Het gebied rond een POI; kom je erin, dan wordt hij voorgelezen. Grootte hangt af van de vervoerwijze. |
+| **Samenvatting** | Het begin van het Wikipedia-artikel; dit wordt voorgelezen. |
+| **Bedieningstaal** | Taal van knoppen en schermteksten. |
+| **Voorleestaal** | Taal waarin je de samenvattingen het liefst hoort (1e en 2e keus). |
+| **Taal van het land / landtaal** | Officiële taal van het land waar een POI ligt. |
+| **Aankondiging** | Wat vóór de naam klinkt: richting op de klok, afstand, "Hier twee …". Volgt de telefoontaal. |
+| **Categoriewoord** | Soort plek vóór een anderstalige naam, bijv. "Iglesia:". |
+| **Via de ligging** | Artikel gevonden op de plek van de POI omdat Wikidata er geen koppeling voor had. |
+| **DeepL** | Vertaaldienst; met een eigen sleutel vertaalt WikiPoi samenvattingen. |
+| **Eco-scherm** | Zwart scherm dat de accu spaart. |
+| **Keuzevenster** | Venster als meerdere POI's tegelijk in de buurt zijn. |
+| **Later beluisteren** | Lijst met POI's die je hebt uitgesteld. |
+| **Track** | Je werkelijk afgelegde weg, op te slaan als GPX. |
+| **Logboek** | Verslag van een rit, om te delen bij problemen. |
+| **Pluscode** | Korte code voor een plek (Open Location Code), bijv. `9F37M7RQ+2X`. |
+| **EuroPoi** | Zuster-app; WikiPoi kan POI's exporteren als EuroPoi-CSV. |
+| **APK** | Installatiebestand voor een Android-app. |
+
+---
+
+## 15. Veelgestelde vragen
+
+**Moet ik onderweg internet hebben?**
+Niet per se. Haal thuis de samenvattingen op (stap 6); die worden bewaard voor de rit. Eigen mp3's
+werken ook offline. Voor GPS is geen internet nodig. De kaart heeft wel internet nodig, en zonder
+internet kunnen ontbrekende samenvattingen niet meer worden opgehaald.
+
+**Waarom hoor ik een POI niet nog een keer?**
+Elke POI wordt één keer per passage voorgelezen. Opnieuw pas als je zijn cirkel uit bent geweest en de
+wachttijd (⚙ → Opnieuw voorlezen) voorbij is.
+
+**Ik heb de voorleestaal veranderd, maar hoor nog de oude taal.**
+Zoek in stap 4 opnieuw; de nieuwe taal geldt vanaf de volgende zoekactie.
+
+**Vertaalt DeepL ook Engelse woorden in een Nederlandse tekst?**
+Alleen als de tekst naar een andere taal wordt vertaald. Is de tekst al in je voorleestaal, dan gaat hij
+niet naar DeepL en blijven de Engelse woorden staan.
+
+**Kan ik DeepL uitzetten zonder mijn sleutel kwijt te raken?**
+Ja: haal het vinkje "Teksten vertalen met DeepL" weg in ⚙ Instellingen.
+
+**Kost DeepL geld?**
+DeepL API Free is gratis tot 500.000 tekens per maand. Daarboven vertaalt WikiPoi niet meer tot de
+volgende maand ("tegoed op").
+
+**Waarom is de naam niet vertaald?**
+Namen worden bewust nooit vertaald: "Burg Altena" staat zo op de borden ter plaatse.
+
+**Waarom klinkt de aankondiging in een andere taal dan de rest?**
+De aankondiging volgt de taal van je telefoon, zodat je de richting altijd begrijpt (hoofdstuk 6.7).
+
+**Werkt WikiPoi met het scherm uit?**
+In de Android-app met de proefoptie **Achtergrond-GPS** (onder Testen in stap 8). Zonder die optie
+gebruik je het eco-scherm. In de webversie kan het niet:
+houd daar het scherm aan (het zwarte eco-scherm spaart dan de accu).
+
+**Kan ik WikiPoi op een iPhone gebruiken?**
+Alleen de webversie (https://wikipoi.europoi.nl), met de beperkingen uit hoofdstuk 10.
+
+**Waar vind ik de broncode?**
+https://github.com/berkelblik/WikiPoi (licentie GPL-3.0).
+
+**Ik verwijderde de app en mijn DeepL-sleutel is weg.**
+Verwijderen wist alle gegevens. Vul de sleutel opnieuw in (hoofdstuk 7.2) en installeer voortaan over de
+oude app heen.

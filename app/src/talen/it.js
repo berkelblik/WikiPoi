@@ -553,6 +553,7 @@ export default {
       'parte di mappa che stai guardando. Per il controllo degli aggiornamenti WikiPoi chiede a GitHub quali ' +
       'versioni esistono; non viene inviato alcun dato personale (GitHub vede però il tuo indirizzo IP). Puoi ' +
       'disattivare questo controllo nelle Impostazioni.',
+    'over.handleiding': 'Manuale (in olandese)',
     'over.welkomOpnieuw': 'Mostra di nuovo il messaggio di benvenuto',
     'bron.wikidata': 'POI, nomi e brevi descrizioni',
     'bron.wikipedia': 'riassunti (fonte: l’articolo, al passo 6)',

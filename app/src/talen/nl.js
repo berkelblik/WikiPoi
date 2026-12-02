@@ -526,6 +526,7 @@ export default {
       'OpenStreetMap of Esri voor het stuk kaart dat je bekijkt. Bij de updatecontrole vraagt WikiPoi ' +
       'bij GitHub welke versies er zijn; daarbij gaat geen persoonlijke informatie mee (GitHub ziet wel ' +
       'je IP-adres). Die controle kun je uitzetten bij Instellingen.',
+    'over.handleiding': 'Handleiding',
     'over.welkomOpnieuw': 'Welkomstmelding opnieuw tonen',
     'bron.wikidata': "POI's, namen en korte omschrijvingen",
     'bron.wikipedia': 'samenvattingen (bron: het artikel, bij stap 6)',

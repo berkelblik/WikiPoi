@@ -36,6 +36,8 @@ Het opdrachtregelscript uit de beginfase (`poc-gpx-naar-csv.js`) is in versie 0.
 
 ## Gebruik
 
+De volledige **handleiding** (Nederlands) staat in [docs/HANDLEIDING.md](docs/HANDLEIDING.md).
+
 ### De app (Android)
 
 De app leidt je in zes stappen van route naar CSV:

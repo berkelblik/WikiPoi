@@ -521,6 +521,7 @@ export default {
       'for the area of your route; the map fetches tiles from OpenStreetMap or Esri for the part of the map ' +
       'you are viewing. For the update check, WikiPoi asks GitHub which versions exist; no personal ' +
       'information is sent (GitHub does see your IP address). You can turn this check off in Settings.',
+    'over.handleiding': 'User guide (in Dutch)',
     'over.welkomOpnieuw': 'Show welcome message again',
     'bron.wikidata': 'POIs, names and short descriptions',
     'bron.wikipedia': 'summaries (source: the article, in step 6)',

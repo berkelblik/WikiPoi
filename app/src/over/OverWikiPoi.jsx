@@ -6,7 +6,7 @@
  * melding bij eerste gebruik opnieuw te tonen. Teksten: bronnen.js.
  */
 import { createPortal } from 'react-dom'
-import { BRONCODE_URL, BRONNEN, LICENTIE } from './bronnen.js'
+import { BRONCODE_URL, BRONNEN, HANDLEIDING_URL, LICENTIE } from './bronnen.js'
 import { t } from '../vertaal.js'
 import { tr } from '../rijk.jsx'
 import { isWeb, webAchtervoegsel } from '../platform.js'
@@ -32,6 +32,11 @@ function OverWikiPoi({ versie, onSluiten, onWelkomOpnieuw }) {
           {webAchtervoegsel}
         </p>
         {isWeb && <p className="over-klein">{t('over.webversie')}</p>}
+        <p>
+          <a href={HANDLEIDING_URL} target="_blank" rel="noopener noreferrer">
+            {t('over.handleiding')}
+          </a>
+        </p>
 
         <h3 className="over-kop">{t('over.licentie')}</h3>
         <p>

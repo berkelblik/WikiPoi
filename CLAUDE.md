@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 2 december 2026, versie **0.26.1** (eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 2 december 2026, versie **0.27.0** (handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -78,6 +78,10 @@ foutmeldingen in gewone taal + Api-User-Agent).
   (donkerblauw #0b1430 + rond icoon), `public/icon-*.png` en `src/assets/icoon.svg` (kop, Welkom, Over; tekening 1,3× groter). Android 12+:
   `windowSplashScreenBackground`/`AnimatedIcon` in `styles.xml`. Niet `npx capacitor-assets generate` gebruiken
   (overschrijft de xml zonder monochrome).
+- **Handleiding** (0.27.0, H1a–H7a): `docs/HANDLEIDING.md`, alleen Nederlands (H2a), losse hoofdstukken met
+  vraagkoppen + begrippen + veelgestelde vragen (ook bedoeld als bron voor een latere chatbot, H3a); link in Over
+  (`HANDLEIDING_URL` in `over/bronnen.js`, `over.handleiding`) en in README. **Bij elke zichtbare wijziging de
+  handleiding meenemen** (versie bovenaan bijwerken).
 - `app/` — de app. `app/src/App.jsx` (stappen 1–7), `app/src/onderweg/` (stap 8: `useOnderweg.js`,
   `trigger.js`, `poiKeuze.js`, `track.js`, `positieFilter.js`, `positieBron.js`, `voorleestekst.js`,
   `EcoScherm.jsx`, `KeuzeVenster.jsx`, `logboek.js`, `simulatie.js`, `mp3bron.js`, `audioOpslag.js`),
@@ -203,14 +207,14 @@ opnieuw voorlezen na de cirkel uit + wachttijd, instelbaar 10/30/60 min/nooit (0
 `onderweg/herhaal.js`, `herhaalMin` in instellingen, logboek "(opnieuw)"), versie in het logboek (V1a),
 "Alles aanvinken" bij Niet opgenomen + waarschuwing alleen bij overlappende cirkels van zelf gekozen POI's
 (0.25.4, S1a/S2a: `overlappendeGekozen` in `onderweg/trigger.js`, straal van de standaard-vervoerwijze),
-eigen icoon en splash (0.26.0), DeepL aan/uit + icoon in de kop (0.26.1).
+eigen icoon en splash (0.26.0), DeepL aan/uit + icoon in de kop (0.26.1), handleiding (0.27.0).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
 1. **Testrit 0.23.1** nog te rijden (Cammock/Twentekanaal met "ook bij de route melden"); daarna
    beslissen over **W1/E1** (kleine POI binnen een grote cirkel belandt vaak in "Later beluisteren").
 2. **Taalrollen 0.24.x** klaar (0.24.0–0.24.7). ElevenLabs (L1) uitgesteld tot na de bèta (Peters keuze
-   1 dec; kostenvoorstel in `OVERDRACHT.md`). Volgende: handleiding + privacyverklaring + installatie-instructie (0.27.0), eerste
+   1 dec; kostenvoorstel in `OVERDRACHT.md`). Volgende: privacyverklaring + installatie-instructie (0.27.x), eerste
    GitHub Release **0.30.0-beta** (vooraf `TEST_SIMULATIE`/`TEST_ACHTERGROND` herzien, README,
    derde offline kopie van de `.jks`).
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.

@@ -11,6 +11,8 @@
  */
 
 export const BRONCODE_URL = 'https://github.com/berkelblik/WikiPoi'
+// Handleiding (0.27.0, H1a/H7a): voorlopig alleen in het Nederlands (H2a).
+export const HANDLEIDING_URL = 'https://github.com/berkelblik/WikiPoi/blob/main/docs/HANDLEIDING.md'
 
 export const LICENTIE = {
   naam: 'GPL-3.0-only',
