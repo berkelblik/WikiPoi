@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <color name="ic_launcher_background">#165A66</color>
+    <!-- Splash (0.26.0, S1a): zelfde donkerblauw als de webversie (theme_color). -->
+    <color name="splash_achtergrond">#0B1430</color>
 </resources>

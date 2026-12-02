@@ -42,6 +42,16 @@
   font-size: 22px;
   font-weight: 800;
   color: var(--wp-gold, #facc15);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Icoon voor de titel van Welkom en Over (0.26.0, O1a). */
+.over-icoon {
+  width: 44px;
+  height: 44px;
+  flex: none;
 }
 
 .over-kop {

@@ -10,6 +10,7 @@ import { BRONCODE_URL, BRONNEN, LICENTIE } from './bronnen.js'
 import { t } from '../vertaal.js'
 import { tr } from '../rijk.jsx'
 import { isWeb, webAchtervoegsel } from '../platform.js'
+import icoon from '../assets/icoon.svg'
 import './Over.css'
 
 function OverWikiPoi({ versie, onSluiten, onWelkomOpnieuw }) {
@@ -23,6 +24,7 @@ function OverWikiPoi({ versie, onSluiten, onWelkomOpnieuw }) {
     >
       <div className="over-venster over-venster-lang" onClick={(e) => e.stopPropagation()}>
         <h2 id="over-titel" className="over-titel">
+          <img src={icoon} className="over-icoon" alt="" />
           {t('kop.over')}
         </h2>
         <p>

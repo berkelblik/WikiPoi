@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 2 december 2026, versie **0.25.4** (bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 2 december 2026, versie **0.26.0** (eigen icoon en splash; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -23,7 +23,7 @@ foutmeldingen in gewone taal + Api-User-Agent).
   Settings → Pages → Source "GitHub Actions" + Custom domain (Peter). `vite.config.js` `base: './'`
   (werkt op beide adressen en in de app). `app/src/platform.js` (`isWeb`): geen updatecontrole, logboek
   als download, scherm aan via Wake Lock tijdens een rit, " · web" achter de versie, regel in Over.
-  PWA: `public/manifest.webmanifest` + `icon-*.png` (uit `resources/icon.png`); **bewust geen service
+  PWA: `public/manifest.webmanifest` + `icon-*.png` (uit `resources/icoon.svg`); **bewust geen service
   worker** (altijd de nieuwste versie, geen Ctrl+Shift+R zoals bij EuroPoi).
 - applicationId `nl.berkelblik.wikipoi`. Testtoestellen: Poco M7 Pro (Android 16), Motorola G56 (Android 15).
 
@@ -72,6 +72,12 @@ foutmeldingen in gewone taal + Api-User-Agent).
   `route-buffer.js`, `europoi-csv.js`, `commons-foto.js`, `land-per-poi.js`, `gemeente-terugval.js` (niet in
   gebruik in de app), … UMD-patroon:
   `module.exports` en `window.X` in **twee losse `if`-blokken**, nooit `if/else if` (Vite-bug).
+- **Icoon en splash** (0.26.0, P1b, I1a–I4a, S1a, S2a, W1a, O1a): bron `app/resources/icoon.svg` (speld met
+  geluidsgolven, delen `achtergrond` en `tekening`); `node resources/maak-iconen.cjs` (vanuit `app/`, met sharp)
+  maakt alle mipmaps (adaptief zonder inset + `ic_launcher_monochrome` voor Thema-iconen), alle `splash.png`
+  (donkerblauw #0b1430 + rond icoon), `public/icon-*.png` en `src/assets/icoon.svg` (Welkom/Over). Android 12+:
+  `windowSplashScreenBackground`/`AnimatedIcon` in `styles.xml`. Niet `npx capacitor-assets generate` gebruiken
+  (overschrijft de xml zonder monochrome).
 - `app/` — de app. `app/src/App.jsx` (stappen 1–7), `app/src/onderweg/` (stap 8: `useOnderweg.js`,
   `trigger.js`, `poiKeuze.js`, `track.js`, `positieFilter.js`, `positieBron.js`, `voorleestekst.js`,
   `EcoScherm.jsx`, `KeuzeVenster.jsx`, `logboek.js`, `simulatie.js`, `mp3bron.js`, `audioOpslag.js`),
@@ -194,15 +200,15 @@ lijst "Doen mee" in stap 5 inklapbaar, begint ingeklapt (0.25.2, K4a),
 opnieuw voorlezen na de cirkel uit + wachttijd, instelbaar 10/30/60 min/nooit (0.25.3, H1a/H2b/H3a/H4a:
 `onderweg/herhaal.js`, `herhaalMin` in instellingen, logboek "(opnieuw)"), versie in het logboek (V1a),
 "Alles aanvinken" bij Niet opgenomen + waarschuwing alleen bij overlappende cirkels van zelf gekozen POI's
-(0.25.4, S1a/S2a: `overlappendeGekozen` in `onderweg/trigger.js`, straal van de standaard-vervoerwijze).
+(0.25.4, S1a/S2a: `overlappendeGekozen` in `onderweg/trigger.js`, straal van de standaard-vervoerwijze),
+eigen icoon en splash (0.26.0).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
 1. **Testrit 0.23.1** nog te rijden (Cammock/Twentekanaal met "ook bij de route melden"); daarna
    beslissen over **W1/E1** (kleine POI binnen een grote cirkel belandt vaak in "Later beluisteren").
 2. **Taalrollen 0.24.x** klaar (0.24.0–0.24.7). ElevenLabs (L1) uitgesteld tot na de bèta (Peters keuze
-   1 dec; kostenvoorstel in `OVERDRACHT.md`). Volgende: eigen icoon en
-   splash (0.26.0), handleiding + privacyverklaring + installatie-instructie (0.27.0), eerste
+   1 dec; kostenvoorstel in `OVERDRACHT.md`). Volgende: handleiding + privacyverklaring + installatie-instructie (0.27.0), eerste
    GitHub Release **0.30.0-beta** (vooraf `TEST_SIMULATIE`/`TEST_ACHTERGROND` herzien, README,
    derde offline kopie van de `.jks`).
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.

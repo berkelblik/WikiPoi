@@ -7,6 +7,7 @@
 import { createPortal } from 'react-dom'
 import { t } from '../vertaal.js'
 import { tr } from '../rijk.jsx'
+import icoon from '../assets/icoon.svg'
 import './Over.css'
 
 function Welkom({ onBegrepen }) {
@@ -14,6 +15,7 @@ function Welkom({ onBegrepen }) {
     <div className="over-achtergrond" role="dialog" aria-modal="true" aria-labelledby="welkom-titel">
       <div className="over-venster">
         <h2 id="welkom-titel" className="over-titel">
+          <img src={icoon} className="over-icoon" alt="" />
           {t('welkom.titel')}
         </h2>
         <p>{t('welkom.intro')}</p>
