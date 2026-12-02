@@ -9,7 +9,7 @@
  */
 import { CapacitorHttp } from '@capacitor/core'
 import { isWeb } from './platform.js'
-import { leesDeepl } from './deepl.js'
+import { deeplActief, leesDeepl } from './deepl.js'
 
 export const deeplBeschikbaar = !isWeb
 
@@ -30,5 +30,5 @@ export async function deeplHttp({ url, method, headers, body }) {
 export function actieveDeeplSleutel() {
   if (!deeplBeschikbaar) return null
   const d = leesDeepl()
-  return d.sleutel && d.geldig ? d.sleutel : null
+  return deeplActief(d) ? d.sleutel : null
 }

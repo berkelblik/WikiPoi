@@ -10,6 +10,8 @@
  */
 import assert from 'node:assert'
 import {
+  deeplActief,
+  deeplStandTekst,
   DEEPL_SLEUTEL,
   DEEPL_CACHE,
   PER_VERZOEK,
@@ -89,6 +91,7 @@ test('sleutel bewaren, lezen en wissen (V5a: eigen sleutel in de opslag)', () =>
     gebruikt: null,
     limiet: null,
     fout: null,
+    uit: false,
   })
   bewaarDeepl({ sleutel: ' x:fx ', geldig: true, gebruikt: 5, limiet: 10, fout: null }, o)
   assert.ok(o._m.has(DEEPL_SLEUTEL))
@@ -269,6 +272,23 @@ test('logregel (V8a, Nederlands, nooit de sleutel)', () => {
     "vertaald (DeepL): 1 POI's, 1 zonder vertaling"
   )
   assert.strictEqual(deeplLogTekst(pois, { A: { vertaling: { van: 'de' } } }), "vertaald (DeepL): 1 POI's")
+})
+
+test('aan/uit zonder de sleutel te wissen (0.26.1, D6a/D7a)', () => {
+  const o = nepOpslag()
+  bewaarDeepl({ sleutel: 'k:fx', geldig: true, uit: true }, o)
+  const d = leesDeepl(o)
+  assert.strictEqual(d.sleutel, 'k:fx')
+  assert.strictEqual(d.uit, true)
+  assert.strictEqual(deeplActief(d), false)
+  assert.strictEqual(deeplActief({ ...d, uit: false }), true)
+  assert.strictEqual(deeplActief({ sleutel: 'k', geldig: false }), false)
+  assert.strictEqual(leesDeepl(nepOpslag()).uit, false)
+  assert.strictEqual(deeplStandTekst(d), 'DeepL: uit (sleutel bewaard)')
+  assert.strictEqual(deeplStandTekst({ ...d, uit: false }), 'DeepL: aan')
+  assert.strictEqual(deeplStandTekst({ sleutel: 'k', geldig: false }), 'DeepL: sleutel niet geldig')
+  assert.strictEqual(deeplStandTekst(leesDeepl(nepOpslag())), 'DeepL: geen sleutel')
+  assert.ok(!deeplStandTekst(d).includes('k:fx'))
 })
 
 for (const [naam, fn] of testen) {

@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 2 december 2026, versie **0.26.0** (eigen icoon en splash; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 2 december 2026, versie **0.26.1** (eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -75,7 +75,7 @@ foutmeldingen in gewone taal + Api-User-Agent).
 - **Icoon en splash** (0.26.0, P1b, I1a–I4a, S1a, S2a, W1a, O1a): bron `app/resources/icoon.svg` (speld met
   geluidsgolven, delen `achtergrond` en `tekening`); `node resources/maak-iconen.cjs` (vanuit `app/`, met sharp)
   maakt alle mipmaps (adaptief zonder inset + `ic_launcher_monochrome` voor Thema-iconen), alle `splash.png`
-  (donkerblauw #0b1430 + rond icoon), `public/icon-*.png` en `src/assets/icoon.svg` (Welkom/Over). Android 12+:
+  (donkerblauw #0b1430 + rond icoon), `public/icon-*.png` en `src/assets/icoon.svg` (kop, Welkom, Over; tekening 1,3× groter). Android 12+:
   `windowSplashScreenBackground`/`AnimatedIcon` in `styles.xml`. Niet `npx capacitor-assets generate` gebruiken
   (overschrijft de xml zonder monochrome).
 - `app/` — de app. `app/src/App.jsx` (stappen 1–7), `app/src/onderweg/` (stap 8: `useOnderweg.js`,
@@ -118,6 +118,8 @@ foutmeldingen in gewone taal + Api-User-Agent).
   Vertaalde entry: `summary.lang` = voorleestaal 1, `summary.origineel`, `vertaling: { van, door }`; mislukt:
   `vertaalFout` + regel in stap 6. Instellingen → "Vertalen met DeepL"; Over → Privacy (`over.privacyDeepl`). De sleutel wordt pas bewaard bij
   "Controleren"; tot dan "Nog niet opgeslagen — tik op Controleren" (0.24.7, S2a; S1a/S3a niet gekozen).
+  Aan/uit (0.26.1, D6a/D7a): vinkje "Teksten vertalen met DeepL" (alleen bij een geldige sleutel), veld `uit` in
+  `wikipoi.deepl`, `deeplActief(d)`; logboek "DeepL: aan / uit (sleutel bewaard) / …" (`deeplStandTekst`).
   Instellingen in `instellingen.js`; een oude eigen volgorde uit stap 2 (`wikipoi.taalkeuze`) wordt bij
   de start één keer overgenomen (`migreerTaalKeuze`).
 - **Aankondigingen** (0.24.2, T1a, `aankondigtaal.js`): klokrichting, afstand, "Hier twee …" en de
@@ -201,7 +203,7 @@ opnieuw voorlezen na de cirkel uit + wachttijd, instelbaar 10/30/60 min/nooit (0
 `onderweg/herhaal.js`, `herhaalMin` in instellingen, logboek "(opnieuw)"), versie in het logboek (V1a),
 "Alles aanvinken" bij Niet opgenomen + waarschuwing alleen bij overlappende cirkels van zelf gekozen POI's
 (0.25.4, S1a/S2a: `overlappendeGekozen` in `onderweg/trigger.js`, straal van de standaard-vervoerwijze),
-eigen icoon en splash (0.26.0).
+eigen icoon en splash (0.26.0), DeepL aan/uit + icoon in de kop (0.26.1).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:

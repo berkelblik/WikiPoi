@@ -194,6 +194,8 @@ export default {
     'inst.deeplOngeldig': 'Not valid ({reden}): texts are not translated.',
     'inst.deeplNietGecontroleerd': 'Not checked yet: tap Check.',
     'inst.deeplNietOpgeslagen': 'Not saved yet — tap Check.',
+    'inst.deeplAan': 'Translate texts with DeepL',
+    'inst.deeplUit': 'Switched off — the key stays saved; texts are not translated.',
     'deepl.fout.sleutel': 'key refused',
     'deepl.fout.tegoed': 'quota used up',
     'deepl.fout.druk': 'DeepL is busy',

@@ -90,7 +90,10 @@ async function main() {
   for (const maat of [48, 180, 192, 512]) {
     await png(svg({ inhoud: VOLLEDIG }), maat, path.join(APP, 'public', `icon-${maat}.png`))
   }
-  fs.writeFileSync(path.join(APP, 'src/assets/icoon.svg'), svg({ inhoud: VOLLEDIG, vorm: 'afgerond' }))
+  // In de app (kop, Welkom, Over) is het icoon klein (44–48 px): tekening 1,3× groter, rond het midden.
+  const g = 1.3
+  const groot = `<g transform="translate(${512 - 520 * g} ${512 - 535 * g}) scale(${g})">${tekening}</g>`
+  fs.writeFileSync(path.join(APP, 'src/assets/icoon.svg'), svg({ inhoud: achtergrond + groot, vorm: 'afgerond' }))
   console.log(`Klaar: ${Object.keys(dichtheden).length} mipmap-mappen, ${splashes.length} splash-plaatjes, 4 webiconen.`)
 }
 

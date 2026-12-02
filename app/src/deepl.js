@@ -79,11 +79,12 @@ function standaardOpslag() {
 }
 
 /**
- * Bewaarde sleutel en controle: { sleutel, geldig, gebruikt, limiet, fout }.
- * Zonder sleutel: { sleutel: '', geldig: false }.
+ * Bewaarde sleutel en controle: { sleutel, geldig, gebruikt, limiet, fout, uit }.
+ * Zonder sleutel: { sleutel: '', geldig: false }. `uit` (0.26.1, D6a): DeepL
+ * tijdelijk uitgeschakeld, de sleutel blijft bewaard.
  */
 export function leesDeepl(opslag = standaardOpslag()) {
-  const leeg = { sleutel: '', geldig: false, gebruikt: null, limiet: null, fout: null }
+  const leeg = { sleutel: '', geldig: false, gebruikt: null, limiet: null, fout: null, uit: false }
   try {
     const r = JSON.parse((opslag && opslag.getItem(DEEPL_SLEUTEL)) || 'null')
     if (!r || typeof r.sleutel !== 'string' || !r.sleutel.trim()) return leeg
@@ -93,10 +94,28 @@ export function leesDeepl(opslag = standaardOpslag()) {
       gebruikt: Number.isFinite(r.gebruikt) ? r.gebruikt : null,
       limiet: Number.isFinite(r.limiet) ? r.limiet : null,
       fout: typeof r.fout === 'string' ? r.fout : null,
+      uit: r.uit === true,
     }
   } catch {
     return leeg
   }
+}
+
+/** Wordt er vertaald? Alleen met een geldige sleutel die niet is uitgeschakeld (D6a). */
+export function deeplActief(d) {
+  return !!(d && d.sleutel && d.geldig && !d.uit)
+}
+
+/**
+ * Stand van DeepL voor het logboek (0.26.1, D7a; Nederlands, nooit de sleutel):
+ * "DeepL: aan", "DeepL: uit (sleutel bewaard)", "DeepL: sleutel niet geldig" of
+ * "DeepL: geen sleutel".
+ */
+export function deeplStandTekst(d) {
+  if (!d || !d.sleutel) return 'DeepL: geen sleutel'
+  if (d.uit) return 'DeepL: uit (sleutel bewaard)'
+  if (!d.geldig) return 'DeepL: sleutel niet geldig'
+  return 'DeepL: aan'
 }
 
 export function bewaarDeepl(waarde, opslag = standaardOpslag()) {

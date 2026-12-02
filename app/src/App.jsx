@@ -61,6 +61,8 @@ import {
 } from './zoekbron.js'
 import { bewaarDeepl, kiesDeeplArtikel, leesDeepl, taalVanUrl, vertaalSamenvattingen } from './deepl.js'
 import { actieveDeeplSleutel, deeplHttp } from './deeplHttp.js'
+// Eigen icoon in de kop (0.26.1, i.p.v. de gele "W"); bron: resources/icoon.svg.
+import appIcoon from './assets/icoon.svg'
 import { basis, taalNaam, voorleesTalen, volgordeVoorPoi, routeVolgorde, volgordeTekst, lijstTekst } from './taalvolgorde.js'
 
 // WikiPoi — één doorlopende flow in acht stappen (sinds 0.16.0):
@@ -1624,9 +1626,7 @@ function App() {
   return (
     <>
       <header className="app-header">
-        <div className="app-logo" aria-hidden="true">
-          W
-        </div>
+        <img className="app-logo" src={appIcoon} alt="" aria-hidden="true" />
         <div className="app-kopteksten">
           <div className="app-title">WikiPoi</div>
           <div className="app-subtitle">{t('kop.ondertitel')}</div>

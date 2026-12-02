@@ -201,6 +201,8 @@ export default {
     'inst.deeplOngeldig': 'Non valide ({reden}) : les textes ne sont pas traduits.',
     'inst.deeplNietGecontroleerd': 'Pas encore vérifiée : appuyez sur Vérifier.',
     'inst.deeplNietOpgeslagen': 'Pas encore enregistrée — appuyez sur Vérifier.',
+    'inst.deeplAan': 'Traduire les textes avec DeepL',
+    'inst.deeplUit': 'Désactivé — la clé reste enregistrée ; les textes ne sont pas traduits.',
     'deepl.fout.sleutel': 'clé refusée',
     'deepl.fout.tegoed': 'quota épuisé',
     'deepl.fout.druk': 'DeepL est surchargé',

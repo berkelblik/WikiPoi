@@ -89,16 +89,7 @@ body::after {
   flex: 0 0 auto;
   width: 48px;
   height: 48px;
-  border-radius: 14px;
-  background: var(--wp-gold);
-  color: var(--wp-navy-dark);
-  font-size: 28px;
-  font-weight: 900;
-  font-style: italic;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 0 #a16207;
+  display: block;
 }
 
 .app-title {

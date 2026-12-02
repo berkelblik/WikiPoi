@@ -200,6 +200,8 @@ export default {
     'inst.deeplOngeldig': 'No válida ({reden}): los textos no se traducen.',
     'inst.deeplNietGecontroleerd': 'Aún sin comprobar: toca Comprobar.',
     'inst.deeplNietOpgeslagen': 'Aún no guardada: toca Comprobar.',
+    'inst.deeplAan': 'Traducir los textos con DeepL',
+    'inst.deeplUit': 'Desactivado: la clave sigue guardada y los textos no se traducen.',
     'deepl.fout.sleutel': 'clave rechazada',
     'deepl.fout.tegoed': 'cuota agotada',
     'deepl.fout.druk': 'DeepL está saturado',

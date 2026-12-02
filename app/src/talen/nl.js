@@ -195,6 +195,8 @@ export default {
     'inst.deeplOngeldig': 'Niet geldig ({reden}): teksten worden niet vertaald.',
     'inst.deeplNietGecontroleerd': 'Nog niet gecontroleerd: tik op Controleren.',
     'inst.deeplNietOpgeslagen': 'Nog niet opgeslagen — tik op Controleren.',
+    'inst.deeplAan': 'Teksten vertalen met DeepL',
+    'inst.deeplUit': 'Uitgeschakeld — de sleutel blijft bewaard; teksten worden niet vertaald.',
     'deepl.fout.sleutel': 'sleutel geweigerd',
     'deepl.fout.tegoed': 'tegoed op',
     'deepl.fout.druk': 'DeepL is te druk',

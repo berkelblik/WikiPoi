@@ -197,6 +197,8 @@ export default {
     'inst.deeplOngeldig': 'Nicht gültig ({reden}): Texte werden nicht übersetzt.',
     'inst.deeplNietGecontroleerd': 'Noch nicht geprüft: tippe auf Prüfen.',
     'inst.deeplNietOpgeslagen': 'Noch nicht gespeichert — tippe auf Prüfen.',
+    'inst.deeplAan': 'Texte mit DeepL übersetzen',
+    'inst.deeplUit': 'Ausgeschaltet — der Schlüssel bleibt gespeichert; Texte werden nicht übersetzt.',
     'deepl.fout.sleutel': 'Schlüssel abgelehnt',
     'deepl.fout.tegoed': 'Kontingent aufgebraucht',
     'deepl.fout.druk': 'DeepL ist überlastet',

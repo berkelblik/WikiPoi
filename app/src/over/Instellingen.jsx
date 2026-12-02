@@ -129,6 +129,8 @@ function deeplStatus(d, bezig) {
   // Ingetypt maar nog niet bewaard (0.24.7, S2a): bewaren gebeurt bij "Controleren".
   if (d.nietOpgeslagen) return t('inst.deeplNietOpgeslagen')
   if (!d.sleutel) return t('inst.deeplGeen')
+  // Uitgeschakeld (0.26.1, D6a): sleutel bewaard, geen vertaling.
+  if (d.geldig && d.uit) return t('inst.deeplUit')
   if (d.geldig) {
     return t('inst.deeplGeldig', {
       gebruikt: duizendtallen(d.gebruikt || 0),
@@ -162,12 +164,19 @@ function DeeplSleutel() {
         gebruikt: r.gebruikt ?? null,
         limiet: r.limiet ?? null,
         fout: r.geldig ? null : r.fout || 'onbekend',
+        uit: bewaard.uit,
       }
       bewaarDeepl(nieuw)
       setBewaard(leesDeepl())
     } finally {
       setBezig(false)
     }
+  }
+
+  // Aan/uit (0.26.1, D6a): de sleutel blijft bewaard.
+  function zetAan(aan) {
+    bewaarDeepl({ ...bewaard, uit: !aan })
+    setBewaard(leesDeepl())
   }
 
   function verwijder() {
@@ -221,6 +230,12 @@ function DeeplSleutel() {
             {t('inst.deeplVerwijderen')}
           </button>
         </div>
+      )}
+      {deeplBeschikbaar && bewaard.geldig && !gewijzigd && (
+        <label className="inst-vinkje">
+          <input type="checkbox" checked={!bewaard.uit} onChange={() => zetAan(bewaard.uit)} />{' '}
+          {t('inst.deeplAan')}
+        </label>
       )}
       {deeplBeschikbaar && (
         <p className="inst-uitkomst" role="status">

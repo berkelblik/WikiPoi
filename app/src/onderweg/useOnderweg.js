@@ -88,7 +88,8 @@ import { spreek, bel, dubbeleBel, speelAudio, stopSpreken, zetDiagnose } from '.
 import { audioBronnen } from './mp3bron.js'
 import { startPositieBron } from './positieBron.js'
 import { logboek, koppelBrowser } from './logboek.js'
-import { deeplLogTekst } from '../deepl.js'
+import { deeplLogTekst, deeplStandTekst, leesDeepl } from '../deepl.js'
+import { deeplBeschikbaar } from '../deeplHttp.js'
 import { afstandNoemen, audioOpening, voorleesDelen } from './voorleestekst.js'
 import { maakSimulatie, volgendeDoel, SIM_SNELHEID_KMU, SIM_VOORLOOP_M } from './simulatie.js'
 import { maakPositieFilter, MAX_SNELHEID_KMU, tellersTekst } from './positieFilter.js'
@@ -273,6 +274,8 @@ function beginLogboek(bron, pois, samenvattingen) {
   const LP = typeof window !== 'undefined' ? window.WikiPoiLandPerPoi : null
   const landRegel = LP ? LP.landTalenLogTekst(pois) : null
   if (landRegel) logboek.noteer('info', landRegel)
+  // Stand van DeepL (0.26.1, D7a): aan / uit (sleutel bewaard) / geen sleutel; nooit de sleutel zelf.
+  logboek.noteer('info', deeplBeschikbaar ? deeplStandTekst(leesDeepl()) : 'DeepL: niet in de webversie')
   // Vertalingen (0.24.6, V8a): "vertaald (DeepL): 12 POI's, 2 zonder vertaling".
   const deeplRegel = deeplLogTekst(pois, samenvattingen)
   if (deeplRegel) logboek.noteer('info', deeplRegel)
