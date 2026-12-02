@@ -520,12 +520,19 @@ export default {
     'over.bronnen': 'Bronnen',
     'over.privacy': 'Privacy',
     'over.privacyKort':
-      'Je locatie, track en logboek blijven op je telefoon. Er gaat alleen iets weg als jij zelf op ' +
-      '"Delen" tikt. Voor het zoeken en de samenvattingen vraagt WikiPoi gegevens op bij Wikidata, ' +
-      'Wikipedia en OpenStreetMap voor het gebied van je route; de kaart haalt tegels op bij ' +
-      'OpenStreetMap of Esri voor het stuk kaart dat je bekijkt. Bij de updatecontrole vraagt WikiPoi ' +
-      'bij GitHub welke versies er zijn; daarbij gaat geen persoonlijke informatie mee (GitHub ziet wel ' +
-      'je IP-adres). Die controle kun je uitzetten bij Instellingen.',
+      'WikiPoi heeft geen account, geen statistieken en geen reclame. Je locatie, track en logboek ' +
+      'blijven op je toestel; er gaat alleen iets weg als jij zelf op "Delen" tikt. Voor het zoeken, de ' +
+      'samenvattingen en de foto\'s vraagt WikiPoi gegevens op bij Wikidata, Wikipedia, Wikimedia ' +
+      'Commons en (als je dat kiest) OpenStreetMap voor het gebied van je route; de kaart haalt tegels ' +
+      'op bij OpenStreetMap of Esri voor het stuk kaart dat je bekijkt. Mp3\'s uit je eigen CSV komen ' +
+      'van de links die jij hebt opgegeven. Deze diensten zien je IP-adres, niet wie je bent.',
+    'over.privacyApp':
+      'Bij de updatecontrole vraagt WikiPoi bij GitHub welke versies er zijn; daarbij gaat geen ' +
+      'persoonlijke informatie mee. Die controle kun je uitzetten bij Instellingen.',
+    'over.privacyWeb':
+      'De webversie staat op GitHub Pages (GitHub ziet je IP-adres). Je instellingen worden in deze ' +
+      'browser bewaard.',
+    'over.privacyVolledig': 'Volledige privacyverklaring',
     'over.handleiding': 'Handleiding',
     'over.welkomOpnieuw': 'Welkomstmelding opnieuw tonen',
     'bron.wikidata': "POI's, namen en korte omschrijvingen",

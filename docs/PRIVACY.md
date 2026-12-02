@@ -1,0 +1,88 @@
+# Privacyverklaring WikiPoi
+
+**Voor versie 0.27.1 (bèta) · 2 december 2026 · Nederlands** · [English version](PRIVACY.en.md)
+
+## In het kort
+
+- WikiPoi heeft **geen account, geen eigen server, geen statistieken en geen reclame**.
+- Je **locatie, track en logboek blijven op je toestel**. Er gaat alleen iets weg als jij zelf op
+  **"Delen"** tikt.
+- Om bezienswaardigheden, teksten, foto's en de kaart te tonen, vraagt WikiPoi gegevens op bij een aantal
+  openbare diensten (zie hieronder). Die zien daarbij **je IP-adres** en het **gebied** waarover je iets
+  opvraagt, maar niet wie je bent en niet waar je op dat moment bent.
+- De maker van WikiPoi ontvangt **geen** gegevens van jou, tenzij je zelf iets stuurt (bijv. een gedeeld
+  logboek of een melding op GitHub).
+
+## Welke diensten WikiPoi gebruikt
+
+| Dienst | Wanneer | Wat gaat er mee | Privacybeleid |
+|---|---|---|---|
+| **Wikidata** en **Wikipedia** (Wikimedia) | stap 4 (zoeken) en stap 6 (samenvattingen) | het gebied van je route (coördinaten), de gezochte artikelen, je IP-adres | [Wikimedia](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy) |
+| **Wikimedia Commons** | foto's bij POI's | welke foto, je IP-adres | [Wikimedia](https://foundation.wikimedia.org/wiki/Policy:Privacy_policy) |
+| **OpenStreetMap / Overpass** (Private.coffee, overpass-api.de) | alleen met "Ook OpenStreetMap doorzoeken" (stap 3) | het gebied van je route, je IP-adres | — |
+| **Kaarttegels OpenStreetMap** | als je de kaart bekijkt | welk stuk kaart je bekijkt, je IP-adres | [OSM Foundation](https://osmfoundation.org/wiki/Privacy_Policy) |
+| **Kaarttegels Esri** (luchtfoto, "SAT") | als je de satellietkaart kiest | welk stuk kaart je bekijkt, je IP-adres | [Esri](https://www.esri.com/en-us/privacy/overview) |
+| **DeepL** | alleen in de app, met een eigen DeepL-sleutel en DeepL aan | de Wikipedia-teksten die vertaald moeten worden en je sleutel; **niet** je locatie | [DeepL](https://www.deepl.com/privacy) |
+| **GitHub** (updatecontrole) | alleen in de app; uit te zetten in Instellingen | alleen de vraag welke versies er zijn, je IP-adres | [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) |
+| **Links uit je eigen CSV** (bijv. Dropbox) | als WikiPoi de mp3's ophaalt | de link die jij zelf hebt opgegeven, je IP-adres | van die dienst |
+| **GitHub Pages** | alleen de webversie: bij het openen van de pagina | je IP-adres (zoals bij elke website) | [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) |
+
+Onderweg (stap 8) gebruikt WikiPoi de teksten die al zijn opgehaald; je actuele positie wordt **nergens
+heen** gestuurd. Alleen de kaart haalt onderweg nieuwe tegels op als je hem bekijkt.
+
+## Wat er op je toestel blijft
+
+WikiPoi bewaart op je toestel (in de app, of in de browser bij de webversie):
+
+- je **instellingen** (taal, voorleestaal, vervoerwijze, enz.);
+- je **DeepL-sleutel** (los bewaard; komt nooit in het logboek of in een export) en de **opgeslagen
+  vertalingen**;
+- je **eigen POI's en mp3's** (offline bewaard);
+- de **track** en het **logboek** van je laatste rit.
+
+Je locatie wordt alleen gebruikt **terwijl WikiPoi open is**. WikiPoi vraagt geen toestemming voor locatie
+op de achtergrond.
+
+## Toestemmingen in Android
+
+| Toestemming | Waarvoor |
+|---|---|
+| Locatie (nauwkeurig) | weten waar je bent, zodat WikiPoi op tijd voorleest (alleen terwijl de app open is) |
+| Internet | gegevens opvragen bij de diensten hierboven |
+
+## Delen
+
+Met **"Logboek delen"** of **"Track opslaan (GPX)"** kies je zelf naar wie of welke app het gaat. Let
+op: het logboek en de track bevatten je **route en posities** van de laatste rit. Deel ze alleen met mensen
+die je vertrouwt, bijvoorbeeld de maker als je een probleem wilt melden.
+
+## Webversie
+
+De webversie (https://wikipoi.europoi.nl) werkt grotendeels hetzelfde, met deze verschillen:
+
+- de pagina staat op **GitHub Pages**; GitHub ziet daarbij je IP-adres;
+- je locatie komt van de **browser**, die er zelf om toestemming vraagt;
+- gegevens worden in **deze browser** bewaard;
+- er is **geen updatecontrole** en **geen DeepL** (de webversie toont dan de tekst zonder vertaling);
+- het logboek wordt **gedownload** in plaats van gedeeld;
+- mp3's worden **niet** offline bewaard.
+
+## Alles wissen
+
+- **App**: Android-instellingen → Apps → WikiPoi → Opslag → **Gegevens wissen** (of de app verwijderen).
+  Dat wist ook de DeepL-sleutel, de vertalingen en je eigen mp3's.
+- **Webversie**: wis de **sitegegevens** van wikipoi.europoi.nl in je browser.
+
+De diensten hierboven bewaren mogelijk zelf een tijd hun eigen logbestanden (met je IP-adres); daarover
+gaat hun eigen privacybeleid.
+
+## Contact
+
+Vragen of opmerkingen over privacy? Maak een melding (issue) aan op
+[GitHub](https://github.com/berkelblik/WikiPoi/issues). Zet daar **geen** persoonlijke gegevens, sleutels of
+logboeken in: zo'n melding is openbaar.
+
+## Wijzigingen
+
+Verandert er iets aan wat WikiPoi met gegevens doet, dan wordt deze verklaring bijgewerkt (versie en datum
+bovenaan). De vorige versies staan in de geschiedenis van dit bestand op GitHub.

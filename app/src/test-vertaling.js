@@ -31,7 +31,7 @@ import {
 } from './vertaal.js'
 import { VERVOER_KEUZES } from './instellingen.js'
 import { VOORLEES_TALEN } from './taalvolgorde.js'
-import { BRONNEN } from './over/bronnen.js'
+import { BRONNEN, PRIVACY_URL, privacyUrl } from './over/bronnen.js'
 
 let geslaagd = 0
 function test(naam, fn) {
@@ -302,6 +302,16 @@ test('stem (E1): gekozen taal → stem van die taal; automatisch → geen voorke
   zetTaal('auto')
   assert.strictEqual(spreekTaal(), null)
   zetTaal('nl')
+})
+
+test('privacyverklaring (0.27.1, P2b): nl → Nederlands, overige → Engels; bestanden bestaan', () => {
+  assert.strictEqual(privacyUrl('nl'), PRIVACY_URL.nl)
+  for (const taal of ['en', 'de', 'fr', 'es', 'it']) assert.strictEqual(privacyUrl(taal), PRIVACY_URL.en)
+  const docs = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'docs')
+  for (const url of Object.values(PRIVACY_URL)) {
+    const naam = url.split('/docs/')[1]
+    assert.ok(statSync(join(docs, naam)).isFile(), naam)
+  }
 })
 
 console.log(`Alle ${geslaagd} controles geslaagd.`)

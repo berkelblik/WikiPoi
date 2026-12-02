@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.27.0 (bèta) · december 2026 · Nederlands**
+**Voor versie 0.27.1 (bèta) · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -472,15 +472,21 @@ Het logboek wordt in de webversie als bestand gedownload. Gebruik voor echte rit
 
 ## 13. Privacy in het kort
 
-- Je **locatie, track en logboek blijven op je telefoon**. Er gaat alleen iets weg als jij zelf op
-  "Delen" tikt.
-- Voor zoeken en samenvattingen vraagt WikiPoi gegevens op bij Wikidata, Wikipedia en OpenStreetMap voor
-  het gebied van je route. De kaart haalt tegels op bij OpenStreetMap of Esri.
-- Met een DeepL-sleutel gaan de te vertalen teksten naar DeepL (zonder je locatie).
-- De updatecontrole vraagt bij GitHub welke versies er zijn (zonder persoonlijke gegevens); uit te zetten
-  in Instellingen.
+- WikiPoi heeft **geen account, geen eigen server, geen statistieken en geen reclame**.
+- Je **locatie, track en logboek blijven op je toestel**. Er gaat alleen iets weg als jij zelf op
+  "Delen" tikt. Let op: een gedeeld logboek of een track bevat je route en posities.
+- Voor zoeken, samenvattingen en foto's vraagt WikiPoi gegevens op bij Wikidata, Wikipedia, Wikimedia
+  Commons en (als je dat kiest) OpenStreetMap voor het gebied van je route. De kaart haalt tegels op bij
+  OpenStreetMap of Esri. Mp3's uit je eigen CSV komen van de links die jij opgeeft. Deze diensten zien je
+  IP-adres, niet wie je bent.
+- Met een DeepL-sleutel gaan de te vertalen teksten naar DeepL (zonder je locatie; alleen in de app).
+- De updatecontrole vraagt bij GitHub welke versies er zijn (zonder persoonlijke gegevens; alleen in de
+  app); uit te zetten in Instellingen.
+- Alles wissen: Android-instellingen → Apps → WikiPoi → Opslag → Gegevens wissen (webversie: sitegegevens
+  wissen in de browser).
 
-Meer in ⓘ **Over → Privacy**.
+De volledige **privacyverklaring** staat in [PRIVACY.md](PRIVACY.md) (Engels: [PRIVACY.en.md](PRIVACY.en.md)).
+In de app: ⓘ **Over → Privacy → Volledige privacyverklaring**.
 
 ---
 

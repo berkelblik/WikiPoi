@@ -516,11 +516,19 @@ export default {
     'over.bronnen': 'Sources',
     'over.privacy': 'Privacy',
     'over.privacyKort':
-      'Your location, track and log stay on your phone. Nothing leaves it unless you tap "Share" yourself. ' +
-      'For searching and the summaries, WikiPoi requests data from Wikidata, Wikipedia and OpenStreetMap ' +
-      'for the area of your route; the map fetches tiles from OpenStreetMap or Esri for the part of the map ' +
-      'you are viewing. For the update check, WikiPoi asks GitHub which versions exist; no personal ' +
-      'information is sent (GitHub does see your IP address). You can turn this check off in Settings.',
+      'WikiPoi has no account, no statistics and no advertising. Your location, track and log stay on ' +
+      'your device; nothing leaves it unless you tap "Share" yourself. For searching, the summaries and ' +
+      'the photos, WikiPoi requests data from Wikidata, Wikipedia, Wikimedia Commons and (if you choose ' +
+      'so) OpenStreetMap for the area of your route; the map fetches tiles from OpenStreetMap or Esri ' +
+      'for the part of the map you are viewing. MP3s from your own CSV come from the links you entered. ' +
+      'These services see your IP address, not who you are.',
+    'over.privacyApp':
+      'For the update check, WikiPoi asks GitHub which versions exist; no personal information is sent. ' +
+      'You can turn this check off in Settings.',
+    'over.privacyWeb':
+      'The web version is hosted on GitHub Pages (GitHub sees your IP address). Your settings are ' +
+      'stored in this browser.',
+    'over.privacyVolledig': 'Full privacy statement',
     'over.handleiding': 'User guide (in Dutch)',
     'over.welkomOpnieuw': 'Show welcome message again',
     'bron.wikidata': 'POIs, names and short descriptions',

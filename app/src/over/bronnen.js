@@ -13,6 +13,16 @@
 export const BRONCODE_URL = 'https://github.com/berkelblik/WikiPoi'
 // Handleiding (0.27.0, H1a/H7a): voorlopig alleen in het Nederlands (H2a).
 export const HANDLEIDING_URL = 'https://github.com/berkelblik/WikiPoi/blob/main/docs/HANDLEIDING.md'
+// Privacyverklaring (0.27.1, P1a/P2b): Nederlands en Engels; de overige bedieningstalen krijgen Engels.
+export const PRIVACY_URL = {
+  nl: 'https://github.com/berkelblik/WikiPoi/blob/main/docs/PRIVACY.md',
+  en: 'https://github.com/berkelblik/WikiPoi/blob/main/docs/PRIVACY.en.md',
+}
+
+/** Link naar de privacyverklaring in de bedieningstaal: Nederlands, anders Engels. */
+export function privacyUrl(taal) {
+  return taal === 'nl' ? PRIVACY_URL.nl : PRIVACY_URL.en
+}
 
 export const LICENTIE = {
   naam: 'GPL-3.0-only',

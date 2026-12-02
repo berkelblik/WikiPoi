@@ -37,6 +37,8 @@ Het opdrachtregelscript uit de beginfase (`poc-gpx-naar-csv.js`) is in versie 0.
 ## Gebruik
 
 De volledige **handleiding** (Nederlands) staat in [docs/HANDLEIDING.md](docs/HANDLEIDING.md).
+De **privacyverklaring** staat in [docs/PRIVACY.md](docs/PRIVACY.md) (English:
+[docs/PRIVACY.en.md](docs/PRIVACY.en.md)).
 
 ### De app (Android)
 

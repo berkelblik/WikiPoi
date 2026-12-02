@@ -546,12 +546,19 @@ export default {
     'over.bronnen': 'Fuentes',
     'over.privacy': 'Privacidad',
     'over.privacyKort':
-      'Tu ubicación, tu recorrido y tu registro se quedan en tu teléfono. Nada sale de él a menos que tú mismo ' +
-      'pulses «Compartir». Para buscar y para los resúmenes, WikiPoi solicita datos a Wikidata, Wikipedia y ' +
-      'OpenStreetMap sobre la zona de tu ruta; el mapa descarga teselas de OpenStreetMap o Esri para la parte ' +
-      'del mapa que estás viendo. Para comprobar actualizaciones, WikiPoi pregunta a GitHub qué versiones ' +
-      'existen; no se envía ningún dato personal (GitHub sí ve tu dirección IP). Puedes desactivar esta ' +
-      'comprobación en Ajustes.',
+      'WikiPoi no tiene cuenta, ni estadísticas, ni publicidad. Tu ubicación, tu recorrido y tu ' +
+      'registro se quedan en tu dispositivo; nada sale de él a menos que tú mismo pulses «Compartir». ' +
+      'Para buscar, para los resúmenes y para las fotos, WikiPoi solicita datos a Wikidata, Wikipedia, ' +
+      'Wikimedia Commons y (si lo eliges) OpenStreetMap sobre la zona de tu ruta; el mapa descarga ' +
+      'teselas de OpenStreetMap o Esri para la parte del mapa que estás viendo. Los MP3 de tu propio ' +
+      'CSV vienen de los enlaces que has indicado. Estos servicios ven tu dirección IP, no quién eres.',
+    'over.privacyApp':
+      'Para comprobar actualizaciones, WikiPoi pregunta a GitHub qué versiones existen; no se envía ' +
+      'ningún dato personal. Puedes desactivar esta comprobación en Ajustes.',
+    'over.privacyWeb':
+      'La versión web está alojada en GitHub Pages (GitHub ve tu dirección IP). Tus ajustes se guardan ' +
+      'en este navegador.',
+    'over.privacyVolledig': 'Política de privacidad completa (en inglés)',
     'over.handleiding': 'Manual (en neerlandés)',
     'over.welkomOpnieuw': 'Mostrar de nuevo el mensaje de bienvenida',
     'bron.wikidata': 'POI, nombres y descripciones breves',

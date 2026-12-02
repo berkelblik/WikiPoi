@@ -554,12 +554,21 @@ export default {
     'over.bronnen': 'Sources',
     'over.privacy': 'Confidentialité',
     'over.privacyKort':
-      'Votre position, votre trace et votre journal restent sur votre téléphone. Rien n’en sort, sauf si vous ' +
-      'touchez vous-même « Partager ». Pour la recherche et les résumés, WikiPoi interroge Wikidata, Wikipédia ' +
-      'et OpenStreetMap pour la zone de votre itinéraire ; la carte charge des tuiles d’OpenStreetMap ou d’Esri ' +
-      'pour la partie que vous regardez. Pour la vérification des mises à jour, WikiPoi demande à GitHub quelles ' +
-      'versions existent ; aucune donnée personnelle n’est envoyée (mais GitHub voit votre adresse IP). Vous ' +
-      'pouvez désactiver cette vérification dans les paramètres.',
+      'WikiPoi n’a ni compte, ni statistiques, ni publicité. Votre position, votre trace et votre ' +
+      'journal restent sur votre appareil ; rien n’en sort, sauf si vous touchez vous-même ' +
+      '« Partager ». Pour la recherche, les résumés et les photos, WikiPoi interroge Wikidata, ' +
+      'Wikipédia, Wikimedia Commons et (si vous le choisissez) OpenStreetMap pour la zone de votre ' +
+      'itinéraire ; la carte charge des tuiles d’OpenStreetMap ou d’Esri pour la partie que vous ' +
+      'regardez. Les MP3 de votre propre CSV viennent des liens que vous avez indiqués. Ces services ' +
+      'voient votre adresse IP, pas qui vous êtes.',
+    'over.privacyApp':
+      'Pour la vérification des mises à jour, WikiPoi demande à GitHub quelles versions existent ; ' +
+      'aucune donnée personnelle n’est envoyée. Vous pouvez désactiver cette vérification dans les ' +
+      'paramètres.',
+    'over.privacyWeb':
+      'La version web est hébergée sur GitHub Pages (GitHub voit votre adresse IP). Vos paramètres sont ' +
+      'enregistrés dans ce navigateur.',
+    'over.privacyVolledig': 'Déclaration de confidentialité complète (en anglais)',
     'over.handleiding': 'Mode d’emploi (en néerlandais)',
     'over.welkomOpnieuw': 'Afficher à nouveau le message de bienvenue',
     'bron.wikidata': 'POI, noms et courtes descriptions',

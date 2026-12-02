@@ -2,12 +2,12 @@
  * OverWikiPoi.jsx
  *
  * Scherm "Over WikiPoi" (0.21.0, onderwerp 4, keuze B1): versie, licentie,
- * broncode, gegevensbronnen, korte privacy-uitleg en een knop om de
+ * broncode, gegevensbronnen, korte privacy-uitleg (+ link naar docs/PRIVACY*.md) en een knop om de
  * melding bij eerste gebruik opnieuw te tonen. Teksten: bronnen.js.
  */
 import { createPortal } from 'react-dom'
-import { BRONCODE_URL, BRONNEN, HANDLEIDING_URL, LICENTIE } from './bronnen.js'
-import { t } from '../vertaal.js'
+import { BRONCODE_URL, BRONNEN, HANDLEIDING_URL, LICENTIE, privacyUrl } from './bronnen.js'
+import { bedieningsTaal, t } from '../vertaal.js'
 import { tr } from '../rijk.jsx'
 import { isWeb, webAchtervoegsel } from '../platform.js'
 import icoon from '../assets/icoon.svg'
@@ -67,7 +67,20 @@ function OverWikiPoi({ versie, onSluiten, onWelkomOpnieuw }) {
 
         <h3 className="over-kop">{t('over.privacy')}</h3>
         <p>{t('over.privacyKort')}</p>
-        <p>{t('over.privacyDeepl')}</p>
+        {/* 0.27.1 (P5a): updatecontrole en DeepL alleen in de app; webversie: GitHub Pages + browser. */}
+        {isWeb ? (
+          <p>{t('over.privacyWeb')}</p>
+        ) : (
+          <>
+            <p>{t('over.privacyApp')}</p>
+            <p>{t('over.privacyDeepl')}</p>
+          </>
+        )}
+        <p>
+          <a href={privacyUrl(bedieningsTaal())} target="_blank" rel="noopener noreferrer">
+            {t('over.privacyVolledig')}
+          </a>
+        </p>
 
         <div className="over-knoppen">
           <button type="button" className="btn btn-indigo btn-small" onClick={onWelkomOpnieuw}>

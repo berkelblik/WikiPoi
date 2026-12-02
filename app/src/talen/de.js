@@ -531,12 +531,20 @@ export default {
     'over.bronnen': 'Quellen',
     'over.privacy': 'Datenschutz',
     'over.privacyKort':
-      'Dein Standort, Track und Protokoll bleiben auf deinem Telefon. Nichts verlässt es, außer du tippst selbst ' +
-      'auf „Teilen“. Für die Suche und die Zusammenfassungen fragt WikiPoi Daten bei Wikidata, Wikipedia und ' +
-      'OpenStreetMap für das Gebiet deiner Route ab; die Karte lädt Kacheln von OpenStreetMap oder Esri für den ' +
-      'Ausschnitt, den du ansiehst. Für die Update-Prüfung fragt WikiPoi bei GitHub, welche Versionen es gibt; ' +
-      'es werden keine persönlichen Daten gesendet (GitHub sieht aber deine IP-Adresse). Du kannst diese Prüfung ' +
-      'in den Einstellungen ausschalten.',
+      'WikiPoi hat kein Konto, keine Statistiken und keine Werbung. Dein Standort, Track und Protokoll ' +
+      'bleiben auf deinem Gerät; nichts verlässt es, außer du tippst selbst auf „Teilen“. Für die ' +
+      'Suche, die Zusammenfassungen und die Fotos fragt WikiPoi Daten bei Wikidata, Wikipedia, ' +
+      'Wikimedia Commons und (wenn du das wählst) OpenStreetMap für das Gebiet deiner Route ab; die ' +
+      'Karte lädt Kacheln von OpenStreetMap oder Esri für den Ausschnitt, den du ansiehst. MP3s aus ' +
+      'deiner eigenen CSV kommen von den Links, die du angegeben hast. Diese Dienste sehen deine ' +
+      'IP-Adresse, nicht wer du bist.',
+    'over.privacyApp':
+      'Für die Update-Prüfung fragt WikiPoi bei GitHub, welche Versionen es gibt; es werden keine ' +
+      'persönlichen Daten gesendet. Du kannst diese Prüfung in den Einstellungen ausschalten.',
+    'over.privacyWeb':
+      'Die Webversion liegt auf GitHub Pages (GitHub sieht deine IP-Adresse). Deine Einstellungen ' +
+      'werden in diesem Browser gespeichert.',
+    'over.privacyVolledig': 'Vollständige Datenschutzerklärung (auf Englisch)',
     'over.handleiding': 'Anleitung (auf Niederländisch)',
     'over.welkomOpnieuw': 'Willkommensmeldung erneut zeigen',
     'bron.wikidata': 'POIs, Namen und kurze Beschreibungen',
