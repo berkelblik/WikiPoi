@@ -234,6 +234,9 @@ export default {
     'stap5.geenArtikel': ', sin artículo',
     'stap5.ookBijRoute': 'anunciar también en la ruta',
     'stap5.doenMeeKop': 'Incluidos ({aantal})', // kop van de inklapbare lijst (0.25.2, K4a)
+    'stap5.allesAanvinken': 'Marcar todos ({aantal})', // 0.25.4, S1a
+    'stap5.overlap':
+      '¡Atención: para esta ruta hay dos o más POI superpuestos seleccionados; muchos POI dan (demasiados) avisos!',
     'stap5.nietOpgenomen': 'No incluidos ({aantal}{aangevinkt})',
     'stap5.aangevinkt': ', {aantal} marcados',
     'stap5.nietOpgenomenUitleg':

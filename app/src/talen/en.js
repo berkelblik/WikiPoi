@@ -225,6 +225,9 @@ export default {
     'stap5.geenArtikel': ', no article',
     'stap5.ookBijRoute': 'also announce at the route',
     'stap5.doenMeeKop': 'Included ({aantal})', // kop van de inklapbare lijst (0.25.2, K4a)
+    'stap5.allesAanvinken': 'Select all ({aantal})', // 0.25.4, S1a
+    'stap5.overlap':
+      'Note: two or more overlapping POIs have been selected for this route; many POIs give (too) many announcements!',
     'stap5.nietOpgenomen': 'Not included ({aantal}{aangevinkt})',
     'stap5.aangevinkt': ', {aantal} ticked',
     'stap5.nietOpgenomenUitleg':

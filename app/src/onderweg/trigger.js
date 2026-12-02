@@ -110,6 +110,26 @@ export function poiTotRoute(poi) {
   return null
 }
 
+/**
+ * Aantal zelf gekozen POI's waarvan de cirkel die van een andere zelf
+ * gekozen POI overlapt (0.25.4, S2a): dan volgt een waarschuwing in stap 5.
+ * Cirkel = om de POI, met de triggerstraal (grote cirkel tot over de route).
+ */
+export function overlappendeGekozen(pois, vervoerStraal) {
+  const g = (pois || []).filter((p) => p && p.zelfGekozen && Number.isFinite(p.lat) && Number.isFinite(p.lng))
+  const r = g.map((p) => triggerStraalVan(p, vervoerStraal).straal)
+  const overlap = new Set()
+  for (let i = 0; i < g.length; i++) {
+    for (let j = i + 1; j < g.length; j++) {
+      if (afstand(g[i], g[j]) < r[i] + r[j]) {
+        overlap.add(i)
+        overlap.add(j)
+      }
+    }
+  }
+  return overlap.size
+}
+
 const m = (x) => `${Math.round(x)} m`
 
 /**

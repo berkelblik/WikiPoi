@@ -16,6 +16,7 @@ import {
   triggerStraalVan,
   poiTotRoute,
   triggerTekst,
+  overlappendeGekozen,
 } from './trigger.js'
 
 let geslaagd = 0
@@ -143,6 +144,20 @@ test('Grote cirkel: alleen tot de POI meten; tussen route en POI binnen de straa
     triggerTekst(p, 'lijst'),
     'Cammock (975 m tot POI, 412 m tot routepunt, straal 990 m (route), lijst, zelf gekozen)'
   )
+})
+
+test('overlappende zelf gekozen POI\'s (0.25.4, S2a)', () => {
+  // Twee POI's 300 m van de route, 1 km uit elkaar: cirkels 400 m → overlappen niet.
+  const a = { id: 'a', lat: 52.0, lng: 6.0, distanceToRoute: 300, zelfGekozen: true }
+  const b = { id: 'b', lat: 52.0, lng: 6.0146, distanceToRoute: 300, zelfGekozen: true }
+  assert.strictEqual(overlappendeGekozen([a, b], 100), 0)
+  // Dichterbij (±500 m): wel overlap.
+  const c = { ...b, id: 'c', lng: 6.0073 }
+  assert.strictEqual(overlappendeGekozen([a, c], 100), 2)
+  // Niet zelf gekozen telt niet mee; één gekozen POI kan niet overlappen.
+  assert.strictEqual(overlappendeGekozen([a, { ...c, zelfGekozen: false }], 100), 0)
+  assert.strictEqual(overlappendeGekozen([a], 100), 0)
+  assert.strictEqual(overlappendeGekozen([], 100), 0)
 })
 
 console.log(`\n${geslaagd} tests geslaagd.`)

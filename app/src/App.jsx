@@ -30,7 +30,8 @@ import * as AudioOpslag from './onderweg/audioOpslag.js'
 import './App.css'
 import { version as APP_VERSION } from '../package.json'
 import { tekstMetNaam, toelichtingVan } from './onderweg/voorleestekst.js'
-import { alleenBijPoi } from './onderweg/trigger.js'
+import { alleenBijPoi, overlappendeGekozen } from './onderweg/trigger.js'
+import { VERVOER, STANDAARD_VERVOER } from './onderweg/useOnderweg.js'
 import Welkom from './over/Welkom.jsx'
 import OverWikiPoi from './over/OverWikiPoi.jsx'
 import { welkomTonen, welkomBegrepen, welkomVergeten } from './over/welkom.js'
@@ -645,6 +646,13 @@ function App() {
   const meldtVanzelf = (p) => p.inCorridor && (ookZonderTekst || heeftTekst(p, summariesById))
   const nietOpgenomen = mapPoisSorted.filter((p) => !meldtVanzelf(p))
   const gekozenCount = nietOpgenomen.filter((p) => p.zelfGekozen).length
+  const allesGekozen = nietOpgenomen.length > 0 && gekozenCount === nietOpgenomen.length
+  // Waarschuwing alleen bij overlappende cirkels van zelf gekozen POI's
+  // (0.25.4, S2a), gemeten met de straal van de standaard-vervoerwijze.
+  const overlapCount = overlappendeGekozen(
+    mapPoisSorted,
+    (VERVOER[instellingen.vervoer] || VERVOER[STANDAARD_VERVOER]).straal
+  )
   // Kaart: POI's die niet meedoen vervaagd (buiten de corridor of zonder
   // tekst); zelf gekozen POI's in volle kleur.
   const kaartPois = useMemo(
@@ -655,6 +663,18 @@ function App() {
       }),
     [mapPois, ookZonderTekst, summariesById]
   )
+  // "Alles aanvinken" bij Niet opgenomen (0.25.4, S1a): alles aan, of alles
+  // weer uit als alles al aan stond.
+  function wisselAlleGekozen(ids, aan) {
+    setGekozen((oud) => {
+      const nieuw = { ...oud }
+      ids.forEach((id) => {
+        if (aan) nieuw[id] = true
+        else delete nieuw[id]
+      })
+      return nieuw
+    })
+  }
   function wisselGekozen(id) {
     setGekozen((oud) => {
       const nieuw = { ...oud }
@@ -2065,6 +2085,7 @@ function App() {
                   ? t('stap5.nietOpgenomenAantal', { aantal: nietOpgenomen.length - gekozenCount })
                   : '.'}
               </p>
+              {overlapCount >= 2 && <p className="waarschuwing">{t('stap5.overlap')}</p>}
               {meldPois.length > 0 && (
                 <div className="niet-opgenomen">
                   <button
@@ -2152,6 +2173,14 @@ function App() {
                   </button>
                   {toonNietOpgenomen && (
                     <>
+                      <label className="niet-opgenomen-regel alles-aanvinken">
+                        <input
+                          type="checkbox"
+                          checked={allesGekozen}
+                          onChange={() => wisselAlleGekozen(nietOpgenomen.map((p) => p.id), !allesGekozen)}
+                        />
+                        <span>{t('stap5.allesAanvinken', { aantal: nietOpgenomen.length })}</span>
+                      </label>
                       <p className="muted">{t('stap5.nietOpgenomenUitleg')}</p>
                       <ul className="poi-list niet-opgenomen-lijst">
                         {nietOpgenomen.map((poi) => (

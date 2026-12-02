@@ -576,6 +576,17 @@ body::after {
   margin-top: 10px;
 }
 
+/* "Alles aanvinken" en de waarschuwing bij overlappende cirkels (0.25.4, S1a/S2a). */
+.alles-aanvinken {
+  margin: 8px 0 4px;
+  font-weight: 600;
+}
+
+.waarschuwing {
+  color: #fde047;
+  font-weight: 600;
+}
+
 /* Vinkje "ook bij de route melden" bij eigen POI's buiten de corridor in de
  * hoofdlijst van stap 5 (0.22.3, V1). */
 .ook-bij-route {
