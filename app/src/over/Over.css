@@ -201,3 +201,9 @@
 .update-melding span {
   flex: 1 1 200px;
 }
+
+/* 0.27.2 (I7a): link "Hoe bijwerken?" in de updatemelding. */
+.update-hoe {
+  color: var(--wp-gold, #facc15);
+  font-size: 13px;
+}

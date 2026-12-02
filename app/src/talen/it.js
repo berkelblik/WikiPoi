@@ -57,6 +57,7 @@ export default {
     'kop.overKort': 'Info',
     'update.beschikbaar': 'È disponibile la versione {versie} di WikiPoi{beta}.',
     'update.beta': ' (beta)',
+    'update.hoe': 'Come aggiornare? (in inglese)',
 
     // ---- Passo 1 ----
     'stap1.titel': 'Percorso',

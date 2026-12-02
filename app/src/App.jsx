@@ -16,6 +16,7 @@ import RouteMap from './components/RouteMap.jsx'
 import Onderweg from './onderweg/Onderweg.jsx'
 import CategoryDot from './components/CategoryDot.jsx'
 import { t, getal, zetTaal, bedieningsTaal } from './vertaal.js'
+import { installerenUrl } from './over/bronnen.js'
 import { tr } from './rijk.jsx'
 import { pluscode } from './onderweg/pluscode.js'
 import {
@@ -1675,6 +1676,15 @@ function App() {
             onClick={() => setUpdateMelding(null)}
           >
             {t('alg.bekijken')}
+          </a>
+          {/* 0.27.2 (I7a): uitleg over bijwerken (over de oude heen installeren). */}
+          <a
+            className="update-hoe"
+            href={installerenUrl(bedieningsTaal())}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('update.hoe')}
           </a>
           <button type="button" className="btn btn-indigo btn-small" onClick={() => setUpdateMelding(null)}>
             {t('alg.later')}

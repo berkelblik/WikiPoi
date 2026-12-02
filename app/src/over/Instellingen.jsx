@@ -35,6 +35,7 @@ import { isWeb, webAchtervoegsel } from '../platform.js'
 import { bewaarDeepl, controleerSleutel, leesDeepl, wisDeepl } from '../deepl.js'
 import { deeplBeschikbaar, deeplHttp } from '../deeplHttp.js'
 import { HERHAAL_KEUZES } from '../onderweg/herhaal.js'
+import { installerenUrl } from './bronnen.js'
 import './Over.css'
 
 // Naam van een taal; zonder naam in talen/*.js (bijv. 'ja') die van de browser.
@@ -385,6 +386,12 @@ function Instellingen({ instellingen, versie, update, onWijzig, onStandaard, onC
                 {update.bezig ? t('inst.update.bezig') : t('inst.update.knop')}
               </button>
             </div>
+            {/* 0.27.2 (I8a): uitleg over bijwerken (over de oude heen installeren). */}
+            <p className="over-klein">
+              <a href={installerenUrl(bedieningsTaal())} target="_blank" rel="noopener noreferrer">
+                {t('update.hoe')}
+              </a>
+            </p>
             {update.uitkomst && (
               <p className="inst-uitkomst" role="status">
                 {uitkomstTekst(update.uitkomst, versie)}{' '}

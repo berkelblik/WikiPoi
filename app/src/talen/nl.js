@@ -55,6 +55,7 @@ export default {
     'kop.overKort': 'Over',
     'update.beschikbaar': 'Versie {versie} van WikiPoi is beschikbaar{beta}.',
     'update.beta': ' (bèta)',
+    'update.hoe': 'Hoe bijwerken?',
 
     // ---- Stap 1 ----
     'stap1.titel': 'Route',

@@ -19,6 +19,17 @@ export const PRIVACY_URL = {
   en: 'https://github.com/berkelblik/WikiPoi/blob/main/docs/PRIVACY.en.md',
 }
 
+// Installatie-instructie (0.27.2, I1a/I2a/I7a): Nederlands en Engels, net als de privacyverklaring.
+export const INSTALLEREN_URL = {
+  nl: 'https://github.com/berkelblik/WikiPoi/blob/main/docs/INSTALLEREN.md',
+  en: 'https://github.com/berkelblik/WikiPoi/blob/main/docs/INSTALL.en.md',
+}
+
+/** Link naar de installatie-instructie in de bedieningstaal: Nederlands, anders Engels. */
+export function installerenUrl(taal) {
+  return taal === 'nl' ? INSTALLEREN_URL.nl : INSTALLEREN_URL.en
+}
+
 /** Link naar de privacyverklaring in de bedieningstaal: Nederlands, anders Engels. */
 export function privacyUrl(taal) {
   return taal === 'nl' ? PRIVACY_URL.nl : PRIVACY_URL.en

@@ -31,7 +31,7 @@ import {
 } from './vertaal.js'
 import { VERVOER_KEUZES } from './instellingen.js'
 import { VOORLEES_TALEN } from './taalvolgorde.js'
-import { BRONNEN, PRIVACY_URL, privacyUrl } from './over/bronnen.js'
+import { BRONNEN, INSTALLEREN_URL, PRIVACY_URL, installerenUrl, privacyUrl } from './over/bronnen.js'
 
 let geslaagd = 0
 function test(naam, fn) {
@@ -304,11 +304,15 @@ test('stem (E1): gekozen taal → stem van die taal; automatisch → geen voorke
   zetTaal('nl')
 })
 
-test('privacyverklaring (0.27.1, P2b): nl → Nederlands, overige → Engels; bestanden bestaan', () => {
+test('privacy (0.27.1) + installeren (0.27.2): nl → NL, overige → EN; bestanden bestaan', () => {
   assert.strictEqual(privacyUrl('nl'), PRIVACY_URL.nl)
   for (const taal of ['en', 'de', 'fr', 'es', 'it']) assert.strictEqual(privacyUrl(taal), PRIVACY_URL.en)
+  assert.strictEqual(installerenUrl('nl'), INSTALLEREN_URL.nl)
+  for (const taal of ['en', 'de', 'fr', 'es', 'it']) {
+    assert.strictEqual(installerenUrl(taal), INSTALLEREN_URL.en)
+  }
   const docs = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'docs')
-  for (const url of Object.values(PRIVACY_URL)) {
+  for (const url of [...Object.values(PRIVACY_URL), ...Object.values(INSTALLEREN_URL)]) {
     const naam = url.split('/docs/')[1]
     assert.ok(statSync(join(docs, naam)).isFile(), naam)
   }

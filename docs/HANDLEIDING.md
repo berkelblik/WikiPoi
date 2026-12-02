@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.27.1 (bèta) · december 2026 · Nederlands**
+**Voor versie 0.27.2 (bèta) · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -52,28 +52,21 @@ WikiPoi is een **bèta**: de teksten komen uit Wikipedia en kunnen fouten bevatt
 ## 2. Hoe installeer en bijwerk ik WikiPoi?
 
 WikiPoi staat **niet** in de Google Play Store. Je installeert de app als APK-bestand vanaf GitHub
-(https://github.com/berkelblik/WikiPoi/releases).
+(https://github.com/berkelblik/WikiPoi/releases). De volledige stap-voor-stap-uitleg, ook over de
+waarschuwing van Google Play Protect, staat in **[Installeren en bijwerken](INSTALLEREN.md)**
+(Engels: [INSTALL.en.md](INSTALL.en.md)).
 
-### Eerste installatie
+Het belangrijkste in het kort:
 
-1. Open op je Android-telefoon de releasepagina en download het bestand `WikiPoi-…-release.apk`.
-2. Tik op het gedownloade bestand. Android vraagt of je apps uit deze bron wilt toestaan
-   ("Onbekende apps installeren"): sta dit toe voor je browser of bestandsbeheerder.
-3. Tik op **Installeren**.
-4. Open WikiPoi. Bij de eerste start verschijnt een welkomstmelding; tik op **Begrepen**.
-5. Sta **locatie** toe wanneer WikiPoi daarom vraagt (nodig voor stap 8 "Onderweg"); kies bij voorkeur
-   "nauwkeurige locatie".
-
-### Bijwerken naar een nieuwe versie
-
-- Installeer de nieuwe APK **over de oude heen**. Verwijder de oude app **niet** eerst.
-- Waarom? Verwijderen wist alle bewaarde gegevens: je **DeepL-sleutel**, je **instellingen**, bewaarde
-  **vertalingen** en je **eigen mp3's**.
-- Het versienummer van de nieuwe APK moet hoger zijn dan dat van de geïnstalleerde app.
-- Krijg je de melding **"App niet geïnstalleerd"**? Verwijder de oude app dan niet, maar meld het bij de
-  maker: waarschijnlijk is de nieuwe APK anders ondertekend.
-- WikiPoi kan bij het opstarten zelf kijken of er een nieuwe versie is (hoogstens één keer per dag). Dit
-  zet je aan of uit bij **Instellingen → Updates**. Bijwerken doe je altijd zelf.
+- Nodig: Android **7.0 of nieuwer**. Geen Android? Gebruik de webversie (https://wikipoi.europoi.nl).
+- Sta bij de eerste installatie "Onbekende apps installeren" toe voor je browser; bij een melding van
+  Play Protect: **Meer details → Toch installeren**.
+- Sta **locatie** toe (nauwkeurig, tijdens gebruik van de app).
+- **Bijwerken**: installeer de nieuwe APK **over de oude heen**. Verwijder de oude app **niet** eerst: dat
+  wist je DeepL-sleutel, instellingen, vertalingen en eigen mp3's.
+- Bij **"App niet geïnstalleerd"**: niet verwijderen, maar melden bij de maker.
+- WikiPoi kan zelf melden dat er een nieuwe versie is (**Instellingen → Updates**); in die melding staat
+  ook de link **"Hoe bijwerken?"**. Bijwerken doe je altijd zelf.
 
 ### Nieuw icoon wordt niet getoond?
 
