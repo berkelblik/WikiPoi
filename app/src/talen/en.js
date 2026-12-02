@@ -462,6 +462,11 @@ export default {
     'inst.vervoer': 'Means of transport at the start',
     'inst.afteltijd': 'Countdown of the choice window',
     'inst.afteltijdUitleg': 'How long the window stays open when there are several POIs at once.',
+    // Opnieuw voorlezen (0.25.3, H2b)
+    'inst.herhaal': 'Read again',
+    'inst.herhaalUitleg':
+      'If you come back to a POI that was already read out during the same ride, it is read again once you have left its circle and this time has passed.',
+    'inst.herhaalNooit': 'Never (once per ride)',
     'inst.updates': 'Updates',
     'inst.updateAuto': 'Check for updates at start-up (at most once a day)',
     'inst.update.bezig': 'Checking…',

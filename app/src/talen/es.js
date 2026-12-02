@@ -489,6 +489,11 @@ export default {
     'inst.vervoer': 'Medio de transporte al empezar',
     'inst.afteltijd': 'Cuenta atrás de la ventana de selección',
     'inst.afteltijdUitleg': 'Cuánto tiempo queda abierta la ventana cuando hay varios POI a la vez.',
+    // Opnieuw voorlezen (0.25.3, H2b)
+    'inst.herhaal': 'Volver a leer',
+    'inst.herhaalUitleg':
+      'Si durante la misma ruta vuelves a un POI que ya se ha leído, se vuelve a leer cuando hayas salido de su círculo y haya pasado este tiempo.',
+    'inst.herhaalNooit': 'Nunca (una vez por ruta)',
     'inst.updates': 'Actualizaciones',
     'inst.updateAuto': 'Buscar actualizaciones al iniciar (como máximo una vez al día)',
     'inst.update.bezig': 'Comprobando…',

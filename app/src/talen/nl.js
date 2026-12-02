@@ -464,6 +464,11 @@ export default {
     'inst.vervoer': 'Vervoerwijze bij de start',
     'inst.afteltijd': 'Afteltijd keuzevenster',
     'inst.afteltijdUitleg': "Zo lang blijft het venster staan als er meer POI's tegelijk zijn.",
+    // Opnieuw voorlezen (0.25.3, H2b)
+    'inst.herhaal': 'Opnieuw voorlezen',
+    'inst.herhaalUitleg':
+      'Kom je tijdens dezelfde rit weer bij een POI die al is voorgelezen, dan klinkt hij opnieuw als je eerst zijn cirkel uit bent geweest en deze tijd voorbij is.',
+    'inst.herhaalNooit': 'Nooit (één keer per rit)',
     'inst.updates': 'Updates',
     'inst.updateAuto': 'Bij het opstarten op updates controleren (hoogstens één keer per dag)',
     'inst.update.bezig': 'Bezig met controleren…',

@@ -58,11 +58,13 @@ export function maakLogboek({ nu = () => Date.now(), opslag = standaardOpslag() 
 
   return {
     // Nieuwe rit: het vorige logboek wordt vervangen.
-    begin(bron, toestel = '') {
+    // app: versienummer van WikiPoi (0.25.3, V1a).
+    begin(bron, toestel = '', app = '') {
       data = {
         versie: 1,
         bron,
         toestel,
+        app,
         start: nu(),
         eind: null,
         posities: [], // [ontvangen, vertraging ms, nauwkeurigheid m]
@@ -226,6 +228,7 @@ export function alsTekst(data) {
   if (!a) return ''
   const regels = []
   regels.push('WikiPoi-logboek (proef achtergrond-GPS)')
+  if (data.app) regels.push(`WikiPoi-versie: ${data.app}`)
   regels.push(
     `Rit: ${datumTekst(data.start)} ${tijdTekst(data.start)} – ` +
       (data.eind ? tijdTekst(data.eind) : 'niet afgesloten') +

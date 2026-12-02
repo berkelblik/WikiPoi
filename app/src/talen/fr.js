@@ -496,6 +496,11 @@ export default {
     'inst.vervoer': 'Mode de déplacement au départ',
     'inst.afteltijd': 'Compte à rebours de la fenêtre de choix',
     'inst.afteltijdUitleg': 'Durée d’ouverture de la fenêtre quand plusieurs POI arrivent en même temps.',
+    // Opnieuw voorlezen (0.25.3, H2b)
+    'inst.herhaal': 'Relire',
+    'inst.herhaalUitleg':
+      'Si vous revenez pendant le même trajet à un POI déjà lu, il est relu dès que vous êtes sorti de son cercle et que ce délai est écoulé.',
+    'inst.herhaalNooit': 'Jamais (une fois par trajet)',
     'inst.updates': 'Mises à jour',
     'inst.updateAuto': 'Chercher des mises à jour au démarrage (une fois par jour au plus)',
     'inst.update.bezig': 'Vérification…',

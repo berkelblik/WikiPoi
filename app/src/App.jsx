@@ -2424,6 +2424,7 @@ function App() {
             onRit={setRitIds}
             standaardVervoer={instellingen.vervoer}
             keuzeMs={instellingen.keuzeS * 1000}
+            herhaalMin={instellingen.herhaalMin}
           />
         </Step>
       </main>

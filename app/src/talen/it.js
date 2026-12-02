@@ -490,6 +490,11 @@ export default {
     'inst.vervoer': 'Mezzo di trasporto all’avvio',
     'inst.afteltijd': 'Conto alla rovescia della finestra di scelta',
     'inst.afteltijdUitleg': 'Per quanto tempo la finestra resta aperta quando ci sono più POI insieme.',
+    // Opnieuw voorlezen (0.25.3, H2b)
+    'inst.herhaal': 'Rileggi',
+    'inst.herhaalUitleg':
+      'Se durante lo stesso percorso torni a un POI già letto, viene riletto quando sei uscito dal suo cerchio ed è passato questo tempo.',
+    'inst.herhaalNooit': 'Mai (una volta per percorso)',
     'inst.updates': 'Aggiornamenti',
     'inst.updateAuto': 'Controlla gli aggiornamenti all’avvio (al massimo una volta al giorno)',
     'inst.update.bezig': 'Controllo in corso…',

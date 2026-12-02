@@ -98,6 +98,8 @@ import { tIn } from '../vertaal.js'
 import { aankondigTaal } from '../aankondigtaal.js'
 import { aankondigLogTekst, bepaalAankondigTaal } from '../stemmen.js'
 import { netwerkFoutRegels, wisNetwerkFouten } from '../foutmelding.js'
+import * as Herhaal from './herhaal.js'
+import { version as APP_VERSIE } from '../../package.json'
 import {
   besluitBinnen,
   keuzeVerlopen,
@@ -266,7 +268,7 @@ function toestelTekst() {
 // hartslag en de diagnosemeldingen van bel en voorlezen. Geeft een
 // functie terug die alles weer loskoppelt en het logboek afsluit.
 function beginLogboek(bron, pois, samenvattingen) {
-  logboek.begin(bron, toestelTekst())
+  logboek.begin(bron, toestelTekst(), APP_VERSIE)
   // Landtalen van de POI's (0.24.5, L8a): "landtalen POI's: nl 34, de 12".
   const LP = typeof window !== 'undefined' ? window.WikiPoiLandPerPoi : null
   const landRegel = LP ? LP.landTalenLogTekst(pois) : null
@@ -304,6 +306,7 @@ export function useOnderweg(
     achtergrond = false,
     trackOpnemen = true,
     keuzeMs = KEUZE_MS,
+    herhaalMin = Herhaal.STANDAARD_HERHAAL_MIN,
   } = {}
 ) {
   const [actief, setActief] = useState(false)
@@ -330,6 +333,12 @@ export function useOnderweg(
   const logboekStopRef = useRef(null)
   const richtingPuntRef = useRef(null)
   const voorgelezenRef = useRef({})
+  // Opnieuw voorlezen (0.25.3, H1a/H2b): per POI { tijd, buiten }, zie herhaal.js.
+  const herhaalRef = useRef({})
+  const herhaalMsRef = useRef(Herhaal.wachtMs(herhaalMin))
+  useEffect(() => {
+    herhaalMsRef.current = Herhaal.wachtMs(herhaalMin)
+  }, [herhaalMin])
   const samenvattingenRef = useRef(samenvattingen)
   const poisRef = useRef(pois)
   const ecoRef = useRef(eco)
@@ -475,6 +484,7 @@ export function useOnderweg(
     setRijrichting(null)
     richtingPuntRef.current = null
     voorgelezenRef.current = {}
+    herhaalRef.current = {}
     setVoorgelezen({})
     setEcoTrigger(null)
     setLaatstePoiId(null)
@@ -817,19 +827,28 @@ export function useOnderweg(
   // voorgelezen, gekozen of gewacht wordt (0.19.0).
   useEffect(() => {
     if (!actief) return
+    // Eerst bijhouden welke al voorgelezen POI's je cirkel uit bent; een
+    // POI mag opnieuw na de cirkel uit + de wachttijd (0.25.3, H1a/H2b).
+    const nu = Date.now()
+    Herhaal.werkBij(herhaalRef.current, poisMetAfstand)
     const nieuw = poisMetAfstand.filter(
-      (p) => p.afstandTriggerpunt <= p.straal && !voorgelezenRef.current[p.id]
+      (p) =>
+        p.afstandTriggerpunt <= p.straal &&
+        (!voorgelezenRef.current[p.id] || Herhaal.magOpnieuw(herhaalRef.current, p.id, nu, herhaalMsRef.current))
     )
     if (nieuw.length === 0) return
+    const opnieuw = new Set(nieuw.filter((p) => voorgelezenRef.current[p.id]).map((p) => p.id))
     const volgendeMap = { ...voorgelezenRef.current }
     nieuw.forEach((p) => {
       volgendeMap[p.id] = true
+      Herhaal.noteer(herhaalRef.current, p.id, nu)
     })
     voorgelezenRef.current = volgendeMap
-    setVoorgelezen(volgendeMap)
+    if (opnieuw.size < nieuw.length) setVoorgelezen(volgendeMap)
     const soort = ecoRef.current ? 'eco' : 'lijst'
     nieuw.forEach((p) => {
-      logboek.noteer('trigger', triggerTekst(p, soort))
+      // H4a: een herhaling herkenbaar in het logboek; ✓ en teller blijven unieke POI's tellen.
+      logboek.noteer('trigger', (opnieuw.has(p.id) ? '(opnieuw) ' : '') + triggerTekst(p, soort))
     })
     voer(
       besluitBinnen({

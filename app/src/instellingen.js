@@ -22,6 +22,8 @@
  *   voorlees1      Voorleestaal, 1e keus (0.24.0, T2): 'bediening' (zoals de
  *                  bedieningstaal) of een taal uit VOORLEES_TALEN
  *   voorlees2      Voorleestaal, 2e keus: een taal of 'geen'
+ *   herhaalMin     Opnieuw voorlezen na de cirkel uit + zoveel minuten (0.25.3, H2b):
+ *                  10/30/60, of 0 = nooit (één keer per rit)
  *
  * migreerTaalKeuze() neemt één keer de eigen volgorde uit stap 2 (sleutel
  * wikipoi.taalkeuze, vóór 0.24.0) over als voorleestaal 1/2 (V4b) en wist
@@ -30,6 +32,7 @@
 import { EIGEN_MAX_METERS } from './zoekbron.js'
 import { TAAL_INSTELLINGEN, getal } from './vertaal.js'
 import { geldigeVoorlees1, geldigeVoorlees2, voorleesUitOudeKeuze } from './taalvolgorde.js'
+import { HERHAAL_KEUZES, STANDAARD_HERHAAL_MIN } from './onderweg/herhaal.js'
 
 export const INSTELLINGEN_SLEUTEL = 'wikipoi.instellingen'
 // Keuze "Taal van de teksten" uit stap 2 (0.17.0–0.23.5).
@@ -55,6 +58,7 @@ export const STANDAARD_INSTELLINGEN = Object.freeze({
   taal: 'auto',
   voorlees1: 'bediening',
   voorlees2: 'en',
+  herhaalMin: STANDAARD_HERHAAL_MIN,
 })
 
 function standaardOpslag() {
@@ -88,6 +92,7 @@ export function normaliseer(ruw) {
     taal: TAAL_INSTELLINGEN.includes(r.taal) ? r.taal : s.taal,
     voorlees1: geldigeVoorlees1(r.voorlees1) || s.voorlees1,
     voorlees2: geldigeVoorlees2(r.voorlees2) || s.voorlees2,
+    herhaalMin: HERHAAL_KEUZES.includes(r.herhaalMin) ? r.herhaalMin : s.herhaalMin,
   }
 }
 

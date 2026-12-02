@@ -179,7 +179,16 @@ function logboekSamenvatting(data) {
   )
 }
 
-function Onderweg({ pois, summariesById, routePunten, haalSamenvattingen, onRit, standaardVervoer, keuzeMs }) {
+function Onderweg({
+  pois,
+  summariesById,
+  routePunten,
+  haalSamenvattingen,
+  onRit,
+  standaardVervoer,
+  keuzeMs,
+  herhaalMin,
+}) {
   const [vervoer, setVervoer] = useState(() => (VERVOER[standaardVervoer] ? standaardVervoer : STANDAARD_VERVOER))
   // Samenvattingen ophalen vóór de start (0.20.0): { aantal } of null.
   const [ophalen, setOphalen] = useState(null)
@@ -236,6 +245,7 @@ function Onderweg({ pois, summariesById, routePunten, haalSamenvattingen, onRit,
     achtergrond: achtergrondGekozen,
     trackOpnemen,
     keuzeMs,
+    herhaalMin,
   })
   // Andere standaard-vervoerwijze in Instellingen (0.22.0): meteen overnemen,
   // behalve tijdens een rit.

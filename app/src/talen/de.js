@@ -477,6 +477,11 @@ export default {
     'inst.vervoer': 'Fortbewegungsart beim Start',
     'inst.afteltijd': 'Countdown des Auswahlfensters',
     'inst.afteltijdUitleg': 'Wie lange das Fenster offen bleibt, wenn mehrere POIs gleichzeitig kommen.',
+    // Opnieuw voorlezen (0.25.3, H2b)
+    'inst.herhaal': 'Erneut vorlesen',
+    'inst.herhaalUitleg':
+      'Kommst du während derselben Fahrt wieder an einen POI, der schon vorgelesen wurde, hörst du ihn erneut, wenn du zuerst seinen Kreis verlassen hast und diese Zeit vorbei ist.',
+    'inst.herhaalNooit': 'Nie (einmal pro Fahrt)',
     'inst.updates': 'Updates',
     'inst.updateAuto': 'Beim Start nach Updates suchen (höchstens einmal am Tag)',
     'inst.update.bezig': 'Wird geprüft…',

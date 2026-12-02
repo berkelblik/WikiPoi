@@ -48,7 +48,7 @@ const kapot = {
   },
 }
 
-test('standaard: 2 km, zonder tekst uit, 250 m, fietser, 10 s, update aan, taal automatisch, voorlezen bediening/en', () => {
+test('standaard: 2 km, zonder tekst uit, 250 m, fietser, 10 s, update aan, taal automatisch, voorlezen bediening/en, opnieuw na 10 min', () => {
   assert.deepStrictEqual(leesInstellingen(nepOpslag()), {
     eigenMaxM: 2000,
     ookZonderTekst: false,
@@ -59,6 +59,7 @@ test('standaard: 2 km, zonder tekst uit, 250 m, fietser, 10 s, update aan, taal 
     taal: 'auto',
     voorlees1: 'bediening',
     voorlees2: 'en',
+    herhaalMin: 10,
   })
   assert.strictEqual(STANDAARD_INSTELLINGEN.eigenMaxM, EIGEN_MAX_METERS)
 })
@@ -75,6 +76,7 @@ test('bewaren en teruglezen', () => {
     taal: 'en',
     voorlees1: 'es',
     voorlees2: 'geen',
+    herhaalMin: 30,
   }
   assert.deepStrictEqual(bewaarInstellingen(inst, o), inst)
   assert.deepStrictEqual(leesInstellingen(o), inst)
@@ -87,6 +89,12 @@ test('ongeldige waarden vallen per veld terug op de standaard', () => {
   assert.strictEqual(normaliseer({ corridorM: 25 }).corridorM, 250)
   assert.strictEqual(normaliseer({ corridorM: 525 }).corridorM, 250)
   assert.strictEqual(normaliseer({ corridorM: 500 }).corridorM, 500)
+})
+
+test('opnieuw voorlezen (0.25.3, H2b): 10/30/60/0, anders 10', () => {
+  for (const m of [10, 30, 60, 0]) assert.strictEqual(normaliseer({ herhaalMin: m }).herhaalMin, m)
+  for (const m of [5, '10', null, -1]) assert.strictEqual(normaliseer({ herhaalMin: m }).herhaalMin, 10)
+  assert.strictEqual(STANDAARD_INSTELLINGEN.herhaalMin, 10)
 })
 
 test('taal: auto, nl, en, de, fr, es, it; iets anders → auto', () => {

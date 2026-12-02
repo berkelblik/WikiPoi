@@ -34,6 +34,7 @@ import { bepaalAankondigTaal } from '../stemmen.js'
 import { isWeb, webAchtervoegsel } from '../platform.js'
 import { bewaarDeepl, controleerSleutel, leesDeepl, wisDeepl } from '../deepl.js'
 import { deeplBeschikbaar, deeplHttp } from '../deeplHttp.js'
+import { HERHAAL_KEUZES } from '../onderweg/herhaal.js'
 import './Over.css'
 
 // Naam van een taal; zonder naam in talen/*.js (bijv. 'ja') die van de browser.
@@ -335,6 +336,16 @@ function Instellingen({ instellingen, versie, update, onWijzig, onStandaard, onC
           waarde={i.keuzeS}
           tekst={(w) => `${w} s`}
           onKies={(w) => onWijzig({ keuzeS: w })}
+        />
+
+        {/* Opnieuw voorlezen tijdens dezelfde rit (0.25.3, H1a/H2b). */}
+        <h3 className="over-kop">{t('inst.herhaal')}</h3>
+        <p className="over-klein">{t('inst.herhaalUitleg')}</p>
+        <Keuzeknoppen
+          waarden={HERHAAL_KEUZES}
+          waarde={i.herhaalMin}
+          tekst={(w) => (w === 0 ? t('inst.herhaalNooit') : `${w} min`)}
+          onKies={(w) => onWijzig({ herhaalMin: w })}
         />
 
         {/* Updatecontrole zoekt een nieuwe APK: niet in de webversie (0.24.4, W3a). */}
