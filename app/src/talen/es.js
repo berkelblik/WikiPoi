@@ -233,6 +233,7 @@ export default {
     'stap5.alleenBijPoi': ', fuera del corredor: solo junto al propio POI',
     'stap5.geenArtikel': ', sin artículo',
     'stap5.ookBijRoute': 'anunciar también en la ruta',
+    'stap5.doenMeeKop': 'Incluidos ({aantal})', // kop van de inklapbare lijst (0.25.2, K4a)
     'stap5.nietOpgenomen': 'No incluidos ({aantal}{aangevinkt})',
     'stap5.aangevinkt': ', {aantal} marcados',
     'stap5.nietOpgenomenUitleg':

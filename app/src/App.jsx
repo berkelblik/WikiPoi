@@ -346,6 +346,9 @@ function App() {
   const [gekozen, setGekozen] = useState({})
   // Kader "Niet opgenomen" bij stap 5 open of dicht (standaard dicht).
   const [toonNietOpgenomen, setToonNietOpgenomen] = useState(false)
+  // Lijst van POI's die meedoen (stap 5): begint ingeklapt (0.25.2, K4a).
+  const [toonDoenMee, setToonDoenMee] = useState(false)
+  const doenMeeKop = useRef(null)
   // Lijst met POI's en samenvattingen in stap 6: begint ingeklapt (0.25.1, K2a).
   const [toonSamenvattingen, setToonSamenvattingen] = useState(false)
   const samenvattingenKop = useRef(null)
@@ -2062,45 +2065,74 @@ function App() {
                   ? t('stap5.nietOpgenomenAantal', { aantal: nietOpgenomen.length - gekozenCount })
                   : '.'}
               </p>
-              <ul className="poi-list">
-                {meldPois.map((poi) => (
-                  <li key={poi.id}>
-                    <CategoryDot categoryKey={poi.categoryKey} />
-                    <span>
-                      {poi.label}{' '}
-                      <span className="muted">
-                        ({poi.categoryLabel},{' '}
-                        {Number.isFinite(poi.distanceToRoute)
-                          ? `${Math.round(poi.distanceToRoute)} m`
-                          : t('alg.afstandOnbekend')}
-                        {poi.zelfGekozen
-                          ? poi.inCorridor && poi.eigen && poi.distanceToRoute > corridorMeters
-                            ? t('stap5.ookBijRouteRegel')
-                            : t('stap5.zelfGekozen')
-                          : poi.alleenBijPoi
-                            ? t('stap5.alleenBijPoi')
-                            : !poi.eigen && !poi.wikipediaUrl && t('stap5.geenArtikel')}
-                        )
-                      </span>
-                      {/* Eigen POI buiten de corridor (0.22.3, V1): ook bij de
-                          route laten melden, zonder omweg via de grens. */}
-                      {poi.inCorridor &&
-                        poi.eigen &&
-                        Number.isFinite(poi.distanceToRoute) &&
-                        poi.distanceToRoute > corridorMeters && (
-                          <label className="ook-bij-route">
-                            <input
-                              type="checkbox"
-                              checked={poi.zelfGekozen}
-                              onChange={() => wisselGekozen(poi.id)}
-                            />{' '}
-                            {t('stap5.ookBijRoute')}
-                          </label>
-                        )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
+              {meldPois.length > 0 && (
+                <div className="niet-opgenomen">
+                  <button
+                    type="button"
+                    ref={doenMeeKop}
+                    className="niet-opgenomen-kop"
+                    aria-expanded={toonDoenMee}
+                    onClick={() => setToonDoenMee((v) => !v)}
+                  >
+                    <span>{t('stap5.doenMeeKop', { aantal: meldPois.length })}</span>
+                    <KlapTeken open={toonDoenMee} />
+                  </button>
+                  {toonDoenMee && (
+                    <>
+                    <ul className="poi-list">
+                      {meldPois.map((poi) => (
+                        <li key={poi.id}>
+                          <CategoryDot categoryKey={poi.categoryKey} />
+                          <span>
+                            {poi.label}{' '}
+                            <span className="muted">
+                              ({poi.categoryLabel},{' '}
+                              {Number.isFinite(poi.distanceToRoute)
+                                ? `${Math.round(poi.distanceToRoute)} m`
+                                : t('alg.afstandOnbekend')}
+                              {poi.zelfGekozen
+                                ? poi.inCorridor && poi.eigen && poi.distanceToRoute > corridorMeters
+                                  ? t('stap5.ookBijRouteRegel')
+                                  : t('stap5.zelfGekozen')
+                                : poi.alleenBijPoi
+                                  ? t('stap5.alleenBijPoi')
+                                  : !poi.eigen && !poi.wikipediaUrl && t('stap5.geenArtikel')}
+                              )
+                            </span>
+                            {/* Eigen POI buiten de corridor (0.22.3, V1): ook bij de
+                                route laten melden, zonder omweg via de grens. */}
+                            {poi.inCorridor &&
+                              poi.eigen &&
+                              Number.isFinite(poi.distanceToRoute) &&
+                              poi.distanceToRoute > corridorMeters && (
+                                <label className="ook-bij-route">
+                                  <input
+                                    type="checkbox"
+                                    checked={poi.zelfGekozen}
+                                    onChange={() => wisselGekozen(poi.id)}
+                                  />{' '}
+                                  {t('stap5.ookBijRoute')}
+                                </label>
+                              )}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                      <button
+                        type="button"
+                        className="btn btn-indigo btn-small niet-opgenomen-inklappen"
+                        onClick={() => {
+                          setToonDoenMee(false)
+                          const kop = doenMeeKop.current
+                          if (kop && kop.scrollIntoView) kop.scrollIntoView({ block: 'nearest' })
+                        }}
+                      >
+                        {t('stap5.inklappen')}
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
               {nietOpgenomen.length > 0 && (
                 <div className="niet-opgenomen">
                   <button

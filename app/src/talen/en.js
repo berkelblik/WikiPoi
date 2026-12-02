@@ -224,6 +224,7 @@ export default {
     'stap5.alleenBijPoi': ', outside the corridor: only at the POI itself',
     'stap5.geenArtikel': ', no article',
     'stap5.ookBijRoute': 'also announce at the route',
+    'stap5.doenMeeKop': 'Included ({aantal})', // kop van de inklapbare lijst (0.25.2, K4a)
     'stap5.nietOpgenomen': 'Not included ({aantal}{aangevinkt})',
     'stap5.aangevinkt': ', {aantal} ticked',
     'stap5.nietOpgenomenUitleg':

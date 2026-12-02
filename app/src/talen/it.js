@@ -229,6 +229,7 @@ export default {
     'stap5.alleenBijPoi': ', fuori dal corridoio: solo presso il POI stesso',
     'stap5.geenArtikel': ', nessun articolo',
     'stap5.ookBijRoute': 'annuncia anche sul percorso',
+    'stap5.doenMeeKop': 'Inclusi ({aantal})', // kop van de inklapbare lijst (0.25.2, K4a)
     'stap5.nietOpgenomen': 'Non inclusi ({aantal}{aangevinkt})',
     'stap5.aangevinkt': ', {aantal} selezionati',
     'stap5.nietOpgenomenUitleg':

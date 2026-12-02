@@ -231,6 +231,7 @@ export default {
     'stap5.alleenBijPoi': ', hors du corridor : seulement près du POI lui-même',
     'stap5.geenArtikel': ', pas d’article',
     'stap5.ookBijRoute': 'annoncer aussi le long de l’itinéraire',
+    'stap5.doenMeeKop': 'Retenus ({aantal})', // kop van de inklapbare lijst (0.25.2, K4a)
     'stap5.nietOpgenomen': 'Non retenus ({aantal}{aangevinkt})',
     'stap5.aangevinkt': ', {aantal} coché(s)',
     'stap5.nietOpgenomenUitleg':
