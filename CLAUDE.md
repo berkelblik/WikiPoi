@@ -242,6 +242,8 @@ Open / eerstvolgend:
    1 dec; kostenvoorstel in `OVERDRACHT.md`). Na 0.30.0-beta: Peter test **Achtergrond-GPS** met het scherm
    uit en met een andere app vooraan (Poco/HyperOS: batterijbesparing); gaat dat goed → gewone keuze, standaard
    aan (B1a). Derde offline kopie van de `.jks` (Peter).
+   Proefrit 2 (3 dec): triggers + voorlezen op de achtergrond werken; fietsbel niet (HTML-audio) →
+   **0.30.1-beta: N1a (bel als meldingsgeluid) + N2a (melding per POI met klok/afstand/foto)**, zie OVERDRACHT.md.
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
    Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).
    Idee: Burg Bentheim e.d. ("Schloss" i.p.v. "Burg" in Wikidata) worden door Kastelen gemist.

@@ -24,16 +24,33 @@ dit document vult dat aan met de stand van deze chat.
   useEffect. Reparatie A1–A4 in 0.30.0-beta (zie CLAUDE.md "Achtergrond"); **in de cloud niet op een
   telefoon te testen**.
 
+- **Proefrit 2, Almen 3 dec 16:02 (0.30.0-beta, Achtergrond-GPS, Filemanager vooraan): A1 werkt.** Kerk (16:06:12,
+  100 m) en Canadezen-monument (16:07:15, 124 m) getriggerd met "[scherm verborgen]"; voorlezen volledig
+  (spreek-einde). Hartslag nog steeds stil (3,8 min) — verwacht, geen probleem. **Fietsbel klonk niet**
+  ("bel-tijd": HTML-audio speelt niet op de achtergrond; dankzij tijdgrens.js ging het voorlezen na 4 s door).
+  Wijzerplaat niet te zien (andere app vooraan). Peter wil de wijzerplaat met Wikipedia-foto als popup zolang
+  je in de cirkel bent (vooral bij kleine POI's).
+- **Voorstel 0.30.1-beta (akkoord Peter 3 dec, V2a):**
+
+  | Code | Besluit |
+  |---|---|
+  | **N1a** | Fietsbel op de achtergrond als **meldingsgeluid** (native, via Android), bijv. fietsbel in `res/raw` als geluid van een eigen meldingskanaal. |
+  | **N2a** | **Melding per POI** zolang je in de cirkel bent: naam, "op 2 uur · 100 m", zo mogelijk de foto (groot icoon/plaatje — uitzoeken wat `@capacitor/local-notifications` kan); heads-up over andere apps; tik → WikiPoi met eco-scherm/wijzerplaat; weg bij het verlaten van de cirkel. Alles aangestuurd vanuit `controleerTriggers` (niet via timers/effecten, zie CLAUDE.md "Achtergrond"). |
+  | **N3** | Echte zwevende popup over andere apps (SYSTEM_ALERT_WINDOW, eigen native code): **later**, alleen als N2 niet volstaat. |
+  | **V2a** | 0.30.0-beta nu publiceren; N1/N2 worden 0.30.1-beta. |
+
+  Bij N1/N2: privacyverklaring/handleiding bijwerken (meldingen), alle zes talen, proefrit door Peter.
+
 ### Eerstvolgende stappen (in deze volgorde)
 
-1. **Peter**: pullen, APK 0.30.0-beta bouwen, over 0.27.2 heen installeren.
-2. **Proefrit** zoals 3 dec: Achtergrond-GPS aan (Testen), Route starten, vaste melding controleren, dan
+1. ✔ APK 0.30.0-beta gebouwd en geïnstalleerd (Peter, 3 dec).
+2. ✔ Proefrit (zie hierboven: triggers en voorlezen werken op de achtergrond; bel niet → N1). Oorspronkelijke opzet: Achtergrond-GPS aan (Testen), Route starten, vaste melding controleren, dan
    Filemanager/Spotify vooraan en scherm uit. Na afloop: GPX, "Track laatste rit …", "Filter laatste rit …",
    logboek. Beoordelen: triggers met "[scherm verborgen]", bel-einde/bel-tijd, spreek-einde, hartslag-gat.
    Testinstructie staat in de chat van 3 dec (samengevat in deze stap). Poco: batterijbesparing "Geen
    beperkingen"; let ook op muziek + voorlezen (dempt of pauzeert Spotify?).
-3. Werkt het → (eventueel) B1a: Achtergrond-GPS als gewone keuze, standaard aan, in een volgende bèta.
-   Werkt de bel op de achtergrond niet (bel-tijd in het logboek) → A2a (bel overslaan bij verborgen scherm).
+3. **0.30.1-beta: N1a + N2a** bouwen (eerst kort bevestigen/details met codes), daarna proefrit. Daarna
+   beslissen over B1a (Achtergrond-GPS als gewone keuze, standaard aan).
 4. **Publiceren 0.30.0-beta** (B10): derde offline kopie van `wikipoi-release.jks` (Peter), dan in de Codespace
    `gh release create v0.30.0-beta app/android/app/build/outputs/apk/release/WikiPoi-0.30.0-beta-release.apk
    --prerelease --title "WikiPoi 0.30.0-beta" --notes-file docs/release/0.30.0-beta.md`; daarna op een telefoon
@@ -188,5 +205,5 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.30.0-beta (vastgelegd, nog niet gepubliceerd).
-> Lees CLAUDE.md en OVERDRACHT.md. Ik heb een proefrit gemaakt met Achtergrond-GPS; logboek en track volgen.
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.30.0-beta. Lees CLAUDE.md en OVERDRACHT.md.
+> Volgende: 0.30.1-beta (N1/N2: fietsbel en melding met wijzerplaat op de achtergrond).
