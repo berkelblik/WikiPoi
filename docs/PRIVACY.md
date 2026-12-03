@@ -1,6 +1,6 @@
 # Privacyverklaring WikiPoi
 
-**Voor versie 0.30.1-beta · 3 december 2026 · Nederlands** · [English version](PRIVACY.en.md)
+**Voor versie 0.30.2-beta · 3 december 2026 · Nederlands** · [English version](PRIVACY.en.md)
 
 ## In het kort
 
@@ -60,7 +60,7 @@ melding wordt door je telefoon zelf gemaakt; er gaat niets naar buiten. Hij kan 
 ## Delen
 
 Met **"Logboek delen"** of **"Track opslaan (GPX)"** kies je zelf naar wie of welke app het gaat. Let
-op: het logboek en de track bevatten je **route en posities** van de laatste rit. Deel ze alleen met mensen
+op: het logboek en de track bevatten je **route en posities** van de laatste rit (het logboek ook het accupercentage). Deel ze alleen met mensen
 die je vertrouwt, bijvoorbeeld de maker als je een probleem wilt melden.
 
 ## Webversie

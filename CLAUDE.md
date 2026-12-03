@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 3 december 2026, versie **0.30.1-beta** (fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 3 december 2026, versie **0.30.2-beta** (accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -183,6 +183,10 @@ foutmeldingen in gewone taal + Api-User-Agent).
   opent eco-scherm, `ecoTrigger` voor die POI). Logboek: `melding`, `bel-melding`, `melding-fout`. Kanaal-
   instellingen liggen vast zodra het kanaal bestaat: wijzigen = nieuw kanaal-id. Foto in de melding kan de
   plugin niet (largeIcon alleen drawable, attachments alleen iOS) → later eigen native code (N2d-b).
+- **Accu** (0.30.2-beta, Z1a): `onderweg/accu.js` (puur: `maakAccuMeter({ meet, noteer, nu })` met `start`/`tik`/
+  `stop`, `leesAccu`, `accuRegel`, `accuSamenvatting`), `meet` = `Device.getBatteryInfo()` (`@capacitor/device`;
+  web: navigator.getBattery via de plugin). Start na `beginLogboek`, `tik()` bij elke positie (hoogstens eens per
+  minuut meten, eens per 10 min een regel `accu`), samenvatting `accu rit: …` in `stopLogboek`. Geen timers.
 - Pure logica in losse modules zodat ze in Node te testen zijn; `useOnderweg.js` is niet in Node te
   importeren (fietsbel.mp3). In de hook: callbacks die elkaar aanroepen via refs.
 
@@ -202,7 +206,7 @@ Alles in één keer, vanuit de hoofdmap:
 cd src && for t in test-*.js; do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ../app && for t in $(find src -name 'test-*.js' | sort); do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ..
 ```
 
-Verwacht: 33 regels, alle "geslaagd" (12 in `src/`, 21 in `app/src/`). `| tail -1` verbergt de foutcode:
+Verwacht: 34 regels, alle "geslaagd" (12 in `src/`, 22 in `app/src/`). `| tail -1` verbergt de foutcode:
 bij twijfel de volledige uitvoer van die test bekijken. Nieuwe pure logica krijgt een `test-*.js`.
 
 ## Bouwen en controleren (release-APK)
@@ -245,7 +249,8 @@ opnieuw voorlezen na de cirkel uit + wachttijd, instelbaar 10/30/60 min/nooit (0
 eigen icoon en splash (0.26.0), DeepL aan/uit + icoon in de kop (0.26.1), handleiding (0.27.0), privacyverklaring (0.27.1), installatie-instructie (0.27.2),
 eerste bèta **0.30.0-beta** (A1–A4: triggers met het scherm uit / andere app vooraan; B1c: Achtergrond-GPS blijft proefoptie onder Testen; B2a: "Proefrit thuis (simulatie)"
 onder Testen; B3a: logboek laatste rit altijd zichtbaar, buiten Testen; B4b: `ECO_BIJ_START = true`; README herschreven; gepubliceerd als Release),
-**0.30.1-beta** (N1a: fietsbel als meldingsgeluid; N2a–N2e: melding per POI met klokteken/naam/klok/afstand, weg na de cirkel, tik → eco-scherm).
+**0.30.1-beta** (N1a: fietsbel als meldingsgeluid; N2a–N2e: melding per POI met klokteken/naam/klok/afstand, weg na de cirkel, tik → eco-scherm),
+**0.30.2-beta** (Z1a: accupercentage in het logboek).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
@@ -256,7 +261,8 @@ Open / eerstvolgend:
    uit en met een andere app vooraan (Poco/HyperOS: batterijbesparing); gaat dat goed → gewone keuze, standaard
    aan (B1a). Derde offline kopie van de `.jks` (Peter).
    Proefrit 2 (3 dec): triggers + voorlezen op de achtergrond werken; fietsbel niet (HTML-audio) →
-   **0.30.1-beta: N1a + N2a** gebouwd; proefrit door Peter nog te doen. Daarna eventueel N2d-b (foto in de
+   **0.30.1-beta: N1a + N2a** gebouwd + **0.30.2-beta: Z1a** (accu); proefrit door Peter nog te doen (scherm uit
+   zonder andere app apart beproeven; accuverbruik eco-scherm vs. scherm uit vergelijken → evt. Z2: GPS zuiniger). Daarna eventueel N2d-b (foto in de
    melding, eigen native code) en N3 (zwevende popup), zie OVERDRACHT.md.
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
    Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).

@@ -1,6 +1,6 @@
 # WikiPoi privacy statement
 
-**For version 0.30.1-beta · 3 December 2026 · English** · [Nederlandse versie](PRIVACY.md)
+**For version 0.30.2-beta · 3 December 2026 · English** · [Nederlandse versie](PRIVACY.md)
 
 ## In short
 
@@ -61,7 +61,7 @@ notification is created by your phone itself; nothing is sent anywhere. It may a
 ## Sharing
 
 With **"Share log"** or **"Save track (GPX)"** you choose yourself who or which app receives it. Note: the
-log and the track contain your **route and positions** of the last trip. Only share them with people you
+log and the track contain your **route and positions** of the last trip (the log also the battery level). Only share them with people you
 trust, for example the maker when you want to report a problem.
 
 ## Web version

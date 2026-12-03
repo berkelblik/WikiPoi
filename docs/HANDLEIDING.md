@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.30.1-beta · december 2026 · Nederlands**
+**Voor versie 0.30.2-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -467,7 +467,10 @@ Het logboek wordt in de webversie als bestand gedownload. Gebruik voor echte rit
 - **Logboek**: in stap 8 → **Logboek delen** (of **Logboek tonen** en de tekst kopiëren). Het logboek is
   altijd Nederlands en bevat o.a. de versie, de telefoon, de talen ("landtalen POI's: nl 34, de 12",
   "aankondigingen: …"), de stand van DeepL ("DeepL: aan") en per POI wanneer hij is voorgelezen. Je
-  DeepL-sleutel staat er nooit in.
+  DeepL-sleutel staat er nooit in. Sinds 0.30.2-beta ook het **accupercentage**: bij de start, ongeveer elke
+  10 minuten en bij Stop een samenvatting, bijv. "accu  rit: 92% → 71% in 1 u 35 min (−21 procentpunt, ±13%
+  per uur)". Zo kun je zien hoeveel een rit kost, bijvoorbeeld met het eco-scherm of met Achtergrond-GPS en
+  het scherm uit.
 - **Track**: na het stoppen → **Track opslaan (GPX)**.
 - Het logboek staat in stap 8 na een rit, onder de knoppen. Onder **Testen** (onderaan stap 8) staan
   daarnaast de regels "Track laatste rit …" en "Filter laatste rit …". Die zijn handig bij een

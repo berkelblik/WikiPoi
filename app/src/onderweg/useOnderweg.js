@@ -87,6 +87,10 @@
  * hem weg buiten de cirkel; Stop haalt alles weg. Een tik op de melding opent
  * het eco-scherm voor die POI (onMeldingTik).
  *
+ * Accu (0.30.2-beta, Z1a; accu.js): accupercentage bij de start, elke
+ * 10 min en een samenvatting bij Stop in het logboek; gemeten bij de
+ * posities (geen timers), via Device.getBatteryInfo().
+ *
  * Bouwstap 4 van "Onderweg": eco-scherm; sinds 0.18.0 met track.
  */
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
@@ -104,6 +108,8 @@ import { track, segmentenVan } from './track.js'
 import { groteCirkel, triggerAfstand, triggerStraalVan, triggerTekst } from './trigger.js'
 import { t, tIn, bedieningsTaal } from '../vertaal.js'
 import { toelichtingVan } from './voorleestekst.js'
+import { Device } from '@capacitor/device'
+import { maakAccuMeter } from './accu.js'
 import { meldingenMogelijk, toonMelding, werkMeldingBij, haalWeg, luisterTik } from './meldingen.js'
 import {
   maakStaat as maakMeldingStaat,
@@ -422,6 +428,14 @@ export function useOnderweg(
   useEffect(() => {
     onMeldingTikRef.current = onMeldingTik
   }, [onMeldingTik])
+  // Accupercentage in het logboek (0.30.2-beta, Z1a).
+  const accuRef = useRef(null)
+  if (accuRef.current === null) {
+    accuRef.current = maakAccuMeter({
+      meet: () => Device.getBatteryInfo(),
+      noteer: (soort, tekst) => logboek.noteer(soort, tekst),
+    })
+  }
   const pauzeAangebodenRef = useRef(false) // O7: één aanbod per pauze
   const vorigAanbodRef = useRef(null) // P6: { tijd, ids } van het laatste aanbod
 
@@ -498,6 +512,7 @@ export function useOnderweg(
   const verwerkPositie = useCallback(
     (pos) => {
       tikSpreek() // A2b/A3: verlopen wachttijden van bel en voorlezen afhandelen
+      accuRef.current.tik() // Z1a: hoogstens eens per minuut
       const m = leesMeting(pos)
       if (!m) return
       logboek.positie({ tijd: m.tijd, nauwkeurigheid: m.nauwkeurigheid })
@@ -512,6 +527,7 @@ export function useOnderweg(
   const verwerkGps = useCallback(
     (pos) => {
       tikSpreek() // A2b/A3: verlopen wachttijden van bel en voorlezen afhandelen
+      accuRef.current.tik() // Z1a: hoogstens eens per minuut
       const m = leesMeting(pos)
       if (!m) return
       const r = filterRef.current.verwerk(m)
@@ -540,6 +556,7 @@ export function useOnderweg(
     if (logboekStopRef.current) {
       const t = filterRef.current.tellers()
       if (t.geaccepteerd + t.nauwkeurigheid + t.sprong > 0) logboek.noteer('filter', tellersTekst(t))
+      accuRef.current.stop()
       track.stop()
       logboekStopRef.current()
       logboekStopRef.current = null
@@ -613,6 +630,7 @@ export function useOnderweg(
     stopLogboek()
     if (Array.isArray(simulatie) && simulatie.length >= 2) {
       logboekStopRef.current = beginLogboek('simulatie', poisRef.current, samenvattingenRef.current)
+      accuRef.current.start()
       if (trackOpnemen) track.begin('simulatie')
       const sim = maakSimulatie(simulatie, {
         snelheidKmu:
@@ -628,6 +646,7 @@ export function useOnderweg(
     }
     const soort = achtergrond ? 'achtergrond' : 'voorgrond'
     logboekStopRef.current = beginLogboek(soort, poisRef.current, samenvattingenRef.current)
+    accuRef.current.start()
     if (trackOpnemen) track.begin(soort)
     try {
       const bron = await startPositieBron(soort, {
