@@ -382,7 +382,7 @@ export default {
     'onderweg.logboek.nietBeschikbaar': 'Delen niet beschikbaar. Kies "Logboek tonen" en kopieer de tekst.',
     'onderweg.test.titel': 'Testen',
     'onderweg.test.eerstStoppen': 'Stop eerst de rit om simulatie of achtergrond-GPS te kiezen.',
-    'onderweg.test.simulatie': 'Simulatie: rit langs de route zonder GPS',
+    'onderweg.test.simulatie': 'Proefrit thuis (simulatie): rit langs de route zonder GPS',
     'onderweg.test.achtergrond': 'Achtergrond-GPS: blijft werken met het scherm uit (proef, met vaste melding)',
     'onderweg.test.filter':
       'Filter laatste rit: {posities} posities; metingen {metingen}, waarvan weggegooid {nauwkeurigheid} ' +

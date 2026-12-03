@@ -407,7 +407,7 @@ export default {
     'onderweg.logboek.nietBeschikbaar': 'No se puede compartir. Elige «Mostrar registro» y copia el texto.',
     'onderweg.test.titel': 'Pruebas',
     'onderweg.test.eerstStoppen': 'Detén primero el trayecto para elegir simulación o GPS en segundo plano.',
-    'onderweg.test.simulatie': 'Simulación: recorrer la ruta sin GPS',
+    'onderweg.test.simulatie': 'Prueba en casa (simulación): recorrer la ruta sin GPS',
     'onderweg.test.achtergrond':
       'GPS en segundo plano: sigue funcionando con la pantalla apagada (prueba, con una notificación fija)',
     'onderweg.test.filter':

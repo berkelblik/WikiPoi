@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.27.2 (bèta) · december 2026 · Nederlands**
+**Voor versie 0.30.0-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -176,11 +176,14 @@ moet gelijk zijn aan de naam van de route in EuroPoi. Tik op **CSV delen of opsl
 3. Tik op **Route starten**. Ontbreken er nog samenvattingen, dan haalt WikiPoi die eerst op (internet
    nodig). Met **Nu starten zonder** start je meteen; de teksten worden dan onderweg nog gebruikt zodra
    ze binnen zijn.
+4. Het **eco-scherm** gaat meteen open. Zo is WikiPoi bedoeld voor onderweg: zwart scherm, accu sparen,
+   en bij een POI de wijzer op de klok. Met **3× snel tikken** ga je terug naar het gewone scherm.
 
-**Scherm uit?** Standaard houdt WikiPoi het scherm aan; gebruik het **eco-scherm** om de accu te sparen.
-Onder **Testen** (onderaan stap 8) staat de proefoptie **Achtergrond-GPS**: dan blijft WikiPoi werken
-met het scherm uit en staat er een vaste melding "WikiPoi volgt uw route" in de meldingenbalk. Deze
-optie is nog in de proeffase.
+**Scherm uit?** WikiPoi houdt het scherm aan; het zwarte eco-scherm spaart de accu. Onder **Testen**
+(onderaan stap 8) staat de proefoptie **Achtergrond-GPS**: dan zou WikiPoi ook met het scherm uit moeten
+blijven werken, met een vaste melding "WikiPoi volgt uw route" in de meldingenbalk. Deze optie is nog in
+de proeffase; op sommige telefoons (o.a. Xiaomi/Poco) moet je dan bij de app-instellingen de
+batterijbesparing voor WikiPoi uitzetten.
 
 ### Wat hoor je bij een POI?
 
@@ -195,7 +198,8 @@ opnieuw als je eerst zijn cirkel uit bent geweest én de wachttijd voorbij is (i
 
 ### Eco-scherm
 
-Een zwart scherm dat de accu spaart en alleen bij een POI iets toont.
+Een zwart scherm dat de accu spaart en alleen bij een POI iets toont. Het gaat vanzelf open bij **Route
+starten**; via de knop **Eco-scherm** open je het opnieuw.
 
 - **1× tikken** = fietsbel (handig als waarschuwing voor anderen)
 - **3× snel tikken** = terug naar het gewone scherm
@@ -214,6 +218,17 @@ bezienswaardigheden: …" en verschijnt een keuzevenster.
 ### Stoppen
 
 Tik op **Route stoppen**. Heb je een track opgenomen, dan kun je die opslaan als GPX of weggooien.
+Daaronder staat het **logboek van de laatste rit** met **Logboek delen**: handig om een probleem te melden
+(hoofdstuk 11).
+
+### Testen
+
+Onderaan stap 8 staat het inklapbare kopje **Testen**:
+
+- **Proefrit thuis (simulatie)** — WikiPoi rijdt de route na zonder GPS, zodat je thuis kunt horen hoe
+  het werkt. Met ×1/×5/×10 versnel je de rit; met **Naar volgende POI** spring je verder.
+- **Achtergrond-GPS** — proefoptie (zie hierboven bij "Scherm uit?").
+- Na een rit de regels "Track laatste rit …" en "Filter laatste rit …" (voor de maker).
 
 ---
 
@@ -441,8 +456,9 @@ Het logboek wordt in de webversie als bestand gedownload. Gebruik voor echte rit
   "aankondigingen: …"), de stand van DeepL ("DeepL: aan") en per POI wanneer hij is voorgelezen. Je
   DeepL-sleutel staat er nooit in.
 - **Track**: na het stoppen → **Track opslaan (GPX)**.
-- Onder **Testen** (onderaan stap 8) staan na een rit de regels "Track laatste rit …" en "Filter laatste
-  rit …". Die zijn handig bij een foutmelding.
+- Het logboek staat in stap 8 na een rit, onder de knoppen. Onder **Testen** (onderaan stap 8) staan
+  daarnaast de regels "Track laatste rit …" en "Filter laatste rit …". Die zijn handig bij een
+  foutmelding.
 
 ---
 

@@ -384,7 +384,7 @@ export default {
     'onderweg.logboek.nietBeschikbaar': 'Sharing not available. Choose "Show log" and copy the text.',
     'onderweg.test.titel': 'Testing',
     'onderweg.test.eerstStoppen': 'First stop the ride to choose simulation or background GPS.',
-    'onderweg.test.simulatie': 'Simulation: ride along the route without GPS',
+    'onderweg.test.simulatie': 'Test ride at home (simulation): ride along the route without GPS',
     'onderweg.test.achtergrond': 'Background GPS: keeps working with the screen off (trial, with a fixed notification)',
     'onderweg.test.filter':
       'Filter last ride: {posities} positions; measurements {metingen}, of which discarded {nauwkeurigheid} ' +

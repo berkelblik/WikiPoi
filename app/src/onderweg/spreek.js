@@ -35,6 +35,17 @@
 import { TextToSpeech } from '@capacitor-community/text-to-speech'
 import { appTaal } from '../taal.js'
 import belUrl from './fietsbel.mp3'
+import { maakTijdgrenzen } from './tijdgrens.js'
+
+// Wachttijden (veiligheidsgrenzen, tussenpoze) via tijdgrens.js: die verlopen ook als de
+// klokjes van de WebView bevroren zijn; useOnderweg roept tikSpreek() aan bij elke positie
+// (0.30.0-beta, A2b/A3).
+const tijd = maakTijdgrenzen()
+
+/** Verlopen wachttijden afhandelen (bij elke binnenkomende positie). */
+export function tikSpreek() {
+  return tijd.tik()
+}
 
 const TEMPO = 1.0
 
@@ -117,7 +128,7 @@ function startBel() {
     const einde = (hoe, tekst = '') => {
       if (afgerond) return
       afgerond = true
-      if (timer !== null) clearTimeout(timer)
+      if (timer !== null) timer()
       timer = null
       if (audio) actieveGeluiden.delete(audio)
       meld(hoe === 'einde' ? 'bel-einde' : hoe === 'tijd' ? 'bel-tijd' : 'bel-fout', tekst)
@@ -129,7 +140,7 @@ function startBel() {
       actieveGeluiden.add(audio)
       audio.addEventListener('ended', () => einde('einde'), { once: true })
       audio.addEventListener('error', () => einde('fout', 'laadfout'), { once: true })
-      timer = setTimeout(() => einde('tijd'), BEL_MAX_MS)
+      timer = tijd.na(BEL_MAX_MS, () => einde('tijd'))
       const p = audio.play()
       if (p && typeof p.catch === 'function') {
         p.catch((err) => {
@@ -157,7 +168,7 @@ function speelBron(bron) {
     const einde = (gelukt, soort, tekst) => {
       if (afgerond) return
       afgerond = true
-      if (timer !== null) clearTimeout(timer)
+      if (timer !== null) timer()
       timer = null
       if (audio) {
         actieveGeluiden.delete(audio)
@@ -183,14 +194,13 @@ function speelBron(bron) {
         'playing',
         () => {
           gestart = true
-          if (timer !== null) clearTimeout(timer)
+          if (timer !== null) timer()
           timer = null
           // Veiligheidsgrens: blijft 'ended' uit (bijv. de verbinding valt
           // weg), dan gaat de wachtrij na de duur plus een marge toch verder.
           if (Number.isFinite(audio.duration) && audio.duration > 0) {
-            timer = setTimeout(
-              () => einde(true, 'mp3-einde', `${bron.soort}, tijdgrens`),
-              audio.duration * 1000 + AUDIO_MARGE_MS
+            timer = tijd.na(audio.duration * 1000 + AUDIO_MARGE_MS, () =>
+              einde(true, 'mp3-einde', `${bron.soort}, tijdgrens`)
             )
           }
         },
@@ -210,9 +220,9 @@ function speelBron(bron) {
         // Fout na de start: wat al klonk, is gehoord; geen terugval.
         einde(gestart, 'mp3-fout', `${omschrijving}: ${gestart ? 'onderbroken' : 'laadfout'} (code ${code})`)
       })
-      timer = setTimeout(() => {
+      timer = tijd.na(AUDIO_START_MS, () => {
         if (!gestart) einde(false, 'mp3-fout', `${omschrijving}: begon niet binnen ${AUDIO_START_MS / 1000} s`)
-      }, AUDIO_START_MS)
+      })
       audio.src = bron.src
       const p = audio.play()
       if (p && typeof p.catch === 'function') {
@@ -243,7 +253,7 @@ async function speelAudioItem(item, gen) {
 }
 
 function wacht(ms) {
-  return new Promise((klaar) => setTimeout(klaar, ms))
+  return new Promise((klaar) => tijd.na(ms, klaar))
 }
 
 async function speelDubbeleBel(tussenpozeMs, gen) {

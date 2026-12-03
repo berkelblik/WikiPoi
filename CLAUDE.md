@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 2 december 2026, versie **0.27.2** (installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 3 december 2026, versie **0.30.0-beta** (eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -15,7 +15,11 @@ foutmeldingen in gewone taal + Api-User-Agent).
 - Eigenaar: Peter Drukker (GitHub `berkelblik`). Licentie **GPL-3.0-only**; uitzondering
   `app/src/onderweg/fietsbel.mp3` (Pixabay Content License).
 - Distributie: **APK via GitHub Releases** (geen Google Play). **Nooit APK's in de repo.**
-  Eerste Release (bèta) pas na handleiding, privacyverklaring en installatie-instructie.
+  Eerste Release: **0.30.0-beta** (pre-release, tag `v0.30.0-beta`, releasetekst NL+EN in
+  `docs/release/<versie>.md`). Peter publiceert vanuit de Codespace na het bouwen:
+  `gh release create v<versie> app/android/app/build/outputs/apk/release/WikiPoi-<versie>-release.apk
+  --prerelease --title "WikiPoi <versie>" --notes-file docs/release/<versie>.md` (terugval: met de hand op github.com).
+  Bèta-versies: `x.y.z-beta` (versionCode uit x.y.z; een volgende bèta krijgt dus een hogere patch, bijv. 0.30.1-beta).
 - **Webversie** (0.24.4): https://wikipoi.europoi.nl (GitHub Pages; tussentijds
   https://berkelblik.github.io/WikiPoi/). `.github/workflows/web.yml` draait bij elke wijziging van
   `app/package.json` (dus de commit "Versie x.y.z") of met de hand ("Run workflow"): netwerkloze tests →
@@ -159,6 +163,14 @@ foutmeldingen in gewone taal + Api-User-Agent).
   (Wikidata, Wikipedia, Commons; niet Overpass). CORS-preflight voor `api-user-agent` gecontroleerd (1 dec).
 - **Esri** (0.25.0, E1a/E2a): SAT-kaart zonder sleutel, met "Powered by Esri · © Esri, Maxar, Earthstar
   Geographics"; geen offline tegels. Vóór 1.0.0 de voorwaarden opnieuw bekijken.
+- **Achtergrond** (0.30.0-beta, A1–A4; proefrit Almen 3 dec): met het scherm uit of een andere app vooraan komen
+  posities van de achtergrond-GPS wél binnen (native callback), maar Android bevriest timers en de render van
+  React. Daarom: triggercontrole **rechtstreeks bij elke positie** (`toonPositie` → `triggerControleRef` →
+  `controleerTriggers`, met `afstandenVan` en refs: `actiefRef`, `rijrichtingRef`; ook `poisMetAfstandRef`),
+  niet in een useEffect. Wachttijden in `spreek.js` (bel-grens, tussenpoze, mp3-grenzen) via
+  `onderweg/tijdgrens.js` (`maakTijdgrenzen`: setTimeout + verlopen bij `tikSpreek()` bij elke positie).
+  Logboek: trigger met "[scherm verborgen]". **Geen nieuwe logica onderweg die alleen via timers of
+  React-effecten loopt.**
 - Pure logica in losse modules zodat ze in Node te testen zijn; `useOnderweg.js` is niet in Node te
   importeren (fietsbel.mp3). In de hook: callbacks die elkaar aanroepen via refs.
 
@@ -178,7 +190,7 @@ Alles in één keer, vanuit de hoofdmap:
 cd src && for t in test-*.js; do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ../app && for t in $(find src -name 'test-*.js' | sort); do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ..
 ```
 
-Verwacht: 31 regels, alle "geslaagd" (12 in `src/`, 19 in `app/src/`). `| tail -1` verbergt de foutcode:
+Verwacht: 32 regels, alle "geslaagd" (12 in `src/`, 20 in `app/src/`). `| tail -1` verbergt de foutcode:
 bij twijfel de volledige uitvoer van die test bekijken. Nieuwe pure logica krijgt een `test-*.js`.
 
 ## Bouwen en controleren (release-APK)
@@ -218,16 +230,18 @@ opnieuw voorlezen na de cirkel uit + wachttijd, instelbaar 10/30/60 min/nooit (0
 `onderweg/herhaal.js`, `herhaalMin` in instellingen, logboek "(opnieuw)"), versie in het logboek (V1a),
 "Alles aanvinken" bij Niet opgenomen + waarschuwing alleen bij overlappende cirkels van zelf gekozen POI's
 (0.25.4, S1a/S2a: `overlappendeGekozen` in `onderweg/trigger.js`, straal van de standaard-vervoerwijze),
-eigen icoon en splash (0.26.0), DeepL aan/uit + icoon in de kop (0.26.1), handleiding (0.27.0), privacyverklaring (0.27.1), installatie-instructie (0.27.2).
+eigen icoon en splash (0.26.0), DeepL aan/uit + icoon in de kop (0.26.1), handleiding (0.27.0), privacyverklaring (0.27.1), installatie-instructie (0.27.2),
+eerste bèta **0.30.0-beta** (A1–A4: triggers met het scherm uit / andere app vooraan; B1c: Achtergrond-GPS blijft proefoptie onder Testen; B2a: "Proefrit thuis (simulatie)"
+onder Testen; B3a: logboek laatste rit altijd zichtbaar, buiten Testen; B4b: `ECO_BIJ_START = true`; README herschreven).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
 1. **Testrit 0.23.1** nog te rijden (Cammock/Twentekanaal met "ook bij de route melden"); daarna
    beslissen over **W1/E1** (kleine POI binnen een grote cirkel belandt vaak in "Later beluisteren").
 2. **Taalrollen 0.24.x** klaar (0.24.0–0.24.7). ElevenLabs (L1) uitgesteld tot na de bèta (Peters keuze
-   1 dec; kostenvoorstel in `OVERDRACHT.md`). Volgende: eerste
-   GitHub Release **0.30.0-beta** (vooraf `TEST_SIMULATIE`/`TEST_ACHTERGROND` herzien, README,
-   derde offline kopie van de `.jks`).
+   1 dec; kostenvoorstel in `OVERDRACHT.md`). Na 0.30.0-beta: Peter test **Achtergrond-GPS** met het scherm
+   uit en met een andere app vooraan (Poco/HyperOS: batterijbesparing); gaat dat goed → gewone keuze, standaard
+   aan (B1a). Derde offline kopie van de `.jks` (Peter).
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
    Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).
    Idee: Burg Bentheim e.d. ("Schloss" i.p.v. "Burg" in Wikidata) worden door Kastelen gemist.

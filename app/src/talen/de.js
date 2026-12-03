@@ -397,7 +397,7 @@ export default {
     'onderweg.logboek.nietBeschikbaar': 'Teilen nicht verfügbar. Wähle „Protokoll zeigen“ und kopiere den Text.',
     'onderweg.test.titel': 'Testen',
     'onderweg.test.eerstStoppen': 'Beende zuerst die Fahrt, um Simulation oder Hintergrund-GPS zu wählen.',
-    'onderweg.test.simulatie': 'Simulation: die Route ohne GPS abfahren',
+    'onderweg.test.simulatie': 'Probefahrt zu Hause (Simulation): die Route ohne GPS abfahren',
     'onderweg.test.achtergrond':
       'Hintergrund-GPS: funktioniert auch bei ausgeschaltetem Bildschirm (Test, mit fester Benachrichtigung)',
     'onderweg.test.filter':

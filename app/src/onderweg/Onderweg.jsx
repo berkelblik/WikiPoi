@@ -89,11 +89,12 @@ function download(inhoud, naam, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-// Productie: true = eco-scherm meteen bij "Route starten". Testfase: false,
-// dan blijft de lijst zichtbaar en open je het eco-scherm met de knop.
-const ECO_BIJ_START = false
+// true = eco-scherm meteen bij "Route starten" (sinds 0.30.0-beta, B4b: het eco-scherm is de
+// bedoeling onderweg). false = de lijst blijft zichtbaar en je opent het eco-scherm met de knop.
+const ECO_BIJ_START = true
 
-// Testfase: true = keuze "Simulatie" zichtbaar. Productie: false.
+// Testfase: true = keuze "Proefrit thuis (simulatie)" onder Testen zichtbaar (bèta, B2a).
+// Vóór 1.0.0: false.
 const TEST_SIMULATIE = true
 
 // Proef achtergrond-GPS: true = keuze "Achtergrond-GPS" zichtbaar (alleen in
@@ -354,7 +355,9 @@ function Onderweg({
     }
   }, [actief])
 
-  const vorigLogboek = useMemo(() => (TEST_ACHTERGROND && !actief ? logboek.laad() : null), [actief])
+  // Logboek van de laatste rit: altijd zichtbaar na een rit, los van de proefopties (0.30.0-beta, B3a),
+  // zodat bètatesters het kunnen delen bij een probleem.
+  const vorigLogboek = useMemo(() => (!actief ? logboek.laad() : null), [actief])
 
   const deelLogboek = async () => {
     const tekst = alsTekst(vorigLogboek)
@@ -431,7 +434,7 @@ function Onderweg({
   // Eigen POI's (CSV) hebben geen samenvatting nodig.
   const zonderSamenvatting = pois.filter((p) => !p.eigen && !(p.id in (summariesById || {}))).length
 
-  const testenZichtbaar = simulatieMogelijk || achtergrondKeuze || (TEST_ACHTERGROND && vorigeTrack) || vorigLogboek
+  const testenZichtbaar = simulatieMogelijk || achtergrondKeuze || (TEST_ACHTERGROND && vorigeTrack)
 
   return (
     <>
@@ -664,6 +667,41 @@ function Onderweg({
         </div>
       )}
       {trackMelding && <p className="muted">{trackMelding}</p>}
+      {/* 0.30.0-beta (B3a): logboek van de laatste rit buiten "Testen", altijd zichtbaar. */}
+      {vorigLogboek && (
+        <>
+          <p className="muted">
+            {t('onderweg.test.logboek', { samenvatting: logboekSamenvatting(vorigLogboek) })}
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
+            <button type="button" className="btn btn-indigo btn-small" onClick={deelLogboek}>
+              {t('onderweg.logboek.delen')}
+            </button>
+            <button
+              type="button"
+              className="btn btn-indigo btn-small"
+              aria-pressed={logboekTonen}
+              onClick={() => setLogboekTonen((v) => !v)}
+            >
+              {logboekTonen ? t('onderweg.logboek.verbergen') : t('onderweg.logboek.tonen')}
+            </button>
+          </div>
+          {logboekMelding && <p className="muted">{logboekMelding}</p>}
+          {logboekTonen && (
+            <pre
+              style={{
+                whiteSpace: 'pre-wrap',
+                fontSize: '12px',
+                maxHeight: '320px',
+                overflow: 'auto',
+                userSelect: 'text',
+              }}
+            >
+              {alsTekst(vorigLogboek)}
+            </pre>
+          )}
+        </>
+      )}
       {testenZichtbaar && (
         <details style={{ marginTop: '16px' }}>
           <summary className="muted" style={{ cursor: 'pointer' }}>
@@ -704,40 +742,6 @@ function Onderweg({
                   sprong: vorigeTrackTelling.sprong,
                 })}
               </p>
-            )}
-            {vorigLogboek && (
-              <>
-                <p className="muted">
-                  {t('onderweg.test.logboek', { samenvatting: logboekSamenvatting(vorigLogboek) })}
-                </p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
-                  <button type="button" className="btn btn-indigo btn-small" onClick={deelLogboek}>
-                    {t('onderweg.logboek.delen')}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-indigo btn-small"
-                    aria-pressed={logboekTonen}
-                    onClick={() => setLogboekTonen((v) => !v)}
-                  >
-                    {logboekTonen ? t('onderweg.logboek.verbergen') : t('onderweg.logboek.tonen')}
-                  </button>
-                </div>
-                {logboekMelding && <p className="muted">{logboekMelding}</p>}
-                {logboekTonen && (
-                  <pre
-                    style={{
-                      whiteSpace: 'pre-wrap',
-                      fontSize: '12px',
-                      maxHeight: '320px',
-                      overflow: 'auto',
-                      userSelect: 'text',
-                    }}
-                  >
-                    {alsTekst(vorigLogboek)}
-                  </pre>
-                )}
-              </>
             )}
           </div>
         </details>

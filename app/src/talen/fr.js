@@ -414,7 +414,7 @@ export default {
     'onderweg.test.titel': 'Tests',
     'onderweg.test.eerstStoppen':
       'Terminez d’abord le trajet pour choisir la simulation ou le GPS en arrière-plan.',
-    'onderweg.test.simulatie': 'Simulation : parcourir l’itinéraire sans GPS',
+    'onderweg.test.simulatie': 'Essai à la maison (simulation) : parcourir l’itinéraire sans GPS',
     'onderweg.test.achtergrond':
       'GPS en arrière-plan : fonctionne aussi écran éteint (test, avec notification permanente)',
     'onderweg.test.filter':

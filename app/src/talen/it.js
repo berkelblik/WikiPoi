@@ -406,7 +406,7 @@ export default {
       'Condivisione non disponibile. Scegli «Mostra registro» e copia il testo.',
     'onderweg.test.titel': 'Test',
     'onderweg.test.eerstStoppen': 'Ferma prima il giro per scegliere la simulazione o il GPS in background.',
-    'onderweg.test.simulatie': 'Simulazione: percorri il percorso senza GPS',
+    'onderweg.test.simulatie': 'Prova a casa (simulazione): percorri il percorso senza GPS',
     'onderweg.test.achtergrond':
       'GPS in background: continua a funzionare a schermo spento (prova, con una notifica fissa)',
     'onderweg.test.filter':

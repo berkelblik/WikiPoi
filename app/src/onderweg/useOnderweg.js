@@ -84,7 +84,7 @@
  */
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { afstand, peiling, klokRichting } from './geo.js'
-import { spreek, bel, dubbeleBel, speelAudio, stopSpreken, zetDiagnose } from './spreek.js'
+import { spreek, bel, dubbeleBel, speelAudio, stopSpreken, tikSpreek, zetDiagnose } from './spreek.js'
 import { audioBronnen } from './mp3bron.js'
 import { startPositieBron } from './positieBron.js'
 import { logboek, koppelBrowser } from './logboek.js'
@@ -246,6 +246,34 @@ function labelVan(pois, id) {
   return p ? p.label : String(id)
 }
 
+// Per POI: triggerafstand (T1: de kleinste van triggerpunt op de route en
+// de POI zelf; afstandTriggerpunt), beide afstanden apart, triggerstraal
+// (radius uit de CSV of die van de vervoerwijze) en klokrichting.
+// Gesorteerd op triggerafstand. Los van React, zodat de triggercontrole ook
+// rechtstreeks bij een positie kan (0.30.0-beta, A1).
+function afstandenVan(pois, positie, rijrichting, vervoerStraal) {
+  if (!positie) return []
+  return (pois || [])
+    .map((p) => {
+      const t = triggerAfstand(positie, p)
+      // Straal: CSV, vervoerwijze of grote cirkel om de POI (0.23.1).
+      const { straal, soort } = triggerStraalVan(p, vervoerStraal)
+      return {
+        ...p,
+        afstandTriggerpunt: t.afstand,
+        afstandPoi: t.totPoi,
+        afstandRoutepunt: t.totRoutepunt,
+        straal,
+        straalSoort: soort,
+        eigenStraal: soort === 'csv',
+        groteCirkel: groteCirkel(p),
+        klok: rijrichting === null ? null : klokRichting(rijrichting, peiling(positie, p)),
+      }
+    })
+    .filter((p) => Number.isFinite(p.afstandTriggerpunt))
+    .sort((a, b) => a.afstandTriggerpunt - b.afstandTriggerpunt)
+}
+
 function schermZichtbaar() {
   return typeof document === 'undefined' || document.visibilityState !== 'hidden'
 }
@@ -333,6 +361,11 @@ export function useOnderweg(
   const [later, setLater] = useState([])
 
   const bronRef = useRef(null) // { bron, stop } van positieBron.js
+  // Voor de triggercontrole rechtstreeks bij een positie (0.30.0-beta, A1): met het scherm uit of
+  // een andere app vooraan bevriest Android de render van React, maar posities komen wel binnen.
+  const actiefRef = useRef(false)
+  const rijrichtingRef = useRef(null)
+  const triggerControleRef = useRef(null)
   const logboekStopRef = useRef(null)
   const richtingPuntRef = useRef(null)
   const voorgelezenRef = useRef({})
@@ -410,7 +443,8 @@ export function useOnderweg(
     if (!vorig) {
       richtingPuntRef.current = punt
     } else if (afstand(vorig, punt) >= MIN_VERPLAATSING_VOOR_RICHTING_M) {
-      setRijrichting(peiling(vorig, punt))
+      rijrichtingRef.current = peiling(vorig, punt)
+      setRijrichting(rijrichtingRef.current)
       richtingPuntRef.current = punt
     }
     const d = track.huidig()
@@ -421,11 +455,14 @@ export function useOnderweg(
       werkPauzeBij()
     }
     setPositie({ ...punt, nauwkeurigheid: p.nauwkeurigheid, tijd: p.tijd })
+    // A1: cirkels meteen controleren, niet pas als React het scherm bijwerkt.
+    if (triggerControleRef.current) triggerControleRef.current(punt)
   }, [werkPauzeBij])
 
   // Simulatie: geen filter.
   const verwerkPositie = useCallback(
     (pos) => {
+      tikSpreek() // A2b/A3: verlopen wachttijden van bel en voorlezen afhandelen
       const m = leesMeting(pos)
       if (!m) return
       logboek.positie({ tijd: m.tijd, nauwkeurigheid: m.nauwkeurigheid })
@@ -439,6 +476,7 @@ export function useOnderweg(
   // Echte GPS: eerst door het positiefilter.
   const verwerkGps = useCallback(
     (pos) => {
+      tikSpreek() // A2b/A3: verlopen wachttijden van bel en voorlezen afhandelen
       const m = leesMeting(pos)
       if (!m) return
       const r = filterRef.current.verwerk(m)
@@ -485,6 +523,8 @@ export function useOnderweg(
     setFout(null)
     setPositie(null)
     setRijrichting(null)
+    rijrichtingRef.current = null
+    actiefRef.current = false
     richtingPuntRef.current = null
     voorgelezenRef.current = {}
     herhaalRef.current = {}
@@ -521,6 +561,7 @@ export function useOnderweg(
         onStatus: setSimStatus,
       })
       simRef.current = sim
+      actiefRef.current = true
       sim.start()
       setActief(true)
       return
@@ -542,12 +583,14 @@ export function useOnderweg(
       })
       bronRef.current = bron
       logboek.noteer('info', `bron actief: ${bron.bron}`)
+      actiefRef.current = true
       setActief(true)
     } catch (err) {
       const f = gpsFout(err)
       logboek.noteer('gps-fout', tIn('nl', f.sleutel, f.params))
       stopLogboek()
       setFout(f)
+      actiefRef.current = false
       setActief(false)
     }
   }, [simulatie, achtergrond, trackOpnemen, stopBron, stopSim, stopLogboek, verwerkPositie, verwerkGps])
@@ -618,6 +661,7 @@ export function useOnderweg(
     langePauzeRef.current = false
     setLangePauze(false)
     zetKeuze(null)
+    actiefRef.current = false
     setActief(false)
   }, [stopBron, stopSim, stopVoorlezen, stopLogboek, zetKeuze])
 
@@ -690,33 +734,11 @@ export function useOnderweg(
     })
   }, [])
 
-  // Per POI: triggerafstand (T1: de kleinste van triggerpunt op de route en
-  // de POI zelf; afstandTriggerpunt), beide afstanden apart, triggerstraal
-  // (radius uit de CSV of die van de vervoerwijze) en klokrichting.
-  // Gesorteerd op triggerafstand.
-  const poisMetAfstand = useMemo(() => {
-    if (!positie) return []
-    const vervoerStraal = triggerStraal(vervoer)
-    return pois
-      .map((p) => {
-        const t = triggerAfstand(positie, p)
-        // Straal: CSV, vervoerwijze of grote cirkel om de POI (0.23.1).
-        const { straal, soort } = triggerStraalVan(p, vervoerStraal)
-        return {
-          ...p,
-          afstandTriggerpunt: t.afstand,
-          afstandPoi: t.totPoi,
-          afstandRoutepunt: t.totRoutepunt,
-          straal,
-          straalSoort: soort,
-          eigenStraal: soort === 'csv',
-          groteCirkel: groteCirkel(p),
-          klok: rijrichting === null ? null : klokRichting(rijrichting, peiling(positie, p)),
-        }
-      })
-      .filter((p) => Number.isFinite(p.afstandTriggerpunt))
-      .sort((a, b) => a.afstandTriggerpunt - b.afstandTriggerpunt)
-  }, [pois, positie, rijrichting, vervoer])
+  // Afstanden en klokrichting per POI voor het scherm (afstandenVan, boven).
+  const poisMetAfstand = useMemo(
+    () => afstandenVan(pois, positie, rijrichting, triggerStraal(vervoer)),
+    [pois, positie, rijrichting, vervoer]
+  )
 
   // Laatste afstanden/klokrichting, voor besluiten buiten de render om.
   useEffect(() => {
@@ -828,8 +850,20 @@ export function useOnderweg(
   // Automatische trigger: alle POI's binnen hun straal die deze rit nog niet
   // aan de beurt waren (dichtstbijzijnde eerst); poiKeuze.js beslist of er
   // voorgelezen, gekozen of gewacht wordt (0.19.0).
-  useEffect(() => {
-    if (!actief) return
+  // Sinds 0.30.0-beta (A1) rechtstreeks bij elke positie (toonPositie →
+  // triggerControleRef), niet meer in een useEffect: met het scherm uit of
+  // een andere app vooraan werkte React het scherm niet bij en bleef de
+  // trigger uit (proefrit Almen 3 dec). Hier ook poisMetAfstandRef bijwerken,
+  // zodat klokrichting en afstand in de aankondiging kloppen.
+  function controleerTriggers(punt) {
+    if (!actiefRef.current) return
+    const poisMetAfstand = afstandenVan(
+      poisRef.current,
+      punt,
+      rijrichtingRef.current,
+      triggerStraal(vervoerRef.current)
+    )
+    poisMetAfstandRef.current = poisMetAfstand
     // Eerst bijhouden welke al voorgelezen POI's je cirkel uit bent; een
     // POI mag opnieuw na de cirkel uit + de wachttijd (0.25.3, H1a/H2b).
     const nu = Date.now()
@@ -849,19 +883,29 @@ export function useOnderweg(
     voorgelezenRef.current = volgendeMap
     if (opnieuw.size < nieuw.length) setVoorgelezen(volgendeMap)
     const soort = ecoRef.current ? 'eco' : 'lijst'
+    const zichtbaar = schermZichtbaar()
     nieuw.forEach((p) => {
       // H4a: een herhaling herkenbaar in het logboek; ✓ en teller blijven unieke POI's tellen.
-      logboek.noteer('trigger', (opnieuw.has(p.id) ? '(opnieuw) ' : '') + triggerTekst(p, soort))
+      // A4: ook of het scherm zichtbaar was.
+      logboek.noteer(
+        'trigger',
+        (opnieuw.has(p.id) ? '(opnieuw) ' : '') + triggerTekst(p, soort) + (zichtbaar ? '' : ' [scherm verborgen]')
+      )
     })
     voer(
       besluitBinnen({
         nieuw,
         bezig: !!bezigIdRef.current,
         keuze: keuzeRef.current,
-        zichtbaar: schermZichtbaar(),
+        zichtbaar,
       })
     )
-  }, [actief, poisMetAfstand, voer])
+  }
+  // De functie wordt na elke render vervangen (useEffect), zodat hij de nieuwste voer() gebruikt;
+  // aanroepen kan ook als React daarna niet meer rendert (scherm verborgen).
+  useEffect(() => {
+    triggerControleRef.current = controleerTriggers
+  })
 
   // Venster verloopt zonder keuze (O3).
   useEffect(() => {

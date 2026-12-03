@@ -1,59 +1,49 @@
 # WikiPoi
 
-**WikiPoi** vindt automatisch bezienswaardigheden langs een fietsroute en zet ze om naar een CSV-bestand dat direct te importeren is in [EuroPoi](https://github.com/berkelblik/EuroPoi).
+**WikiPoi** is een gratis Android-app (met een webversie) die bezienswaardigheden langs je fiets- of
+wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook je
+eigen bezienswaardigheden met eigen mp3's toevoegen. Open source, licentie GPL-3.0.
 
-## Waarom dit project bestaat
+**Status: bèta (0.30.0-beta).** De app werkt en wordt op Android getest; de teksten komen uit Wikipedia en
+kunnen fouten bevatten.
 
-EuroPoi is een GPS-triggered audio-POI-app: terwijl je fietst, leest de app een kort verhaal voor zodra je een monument, kerk of ander bezienswaardig punt passeert. Om dat te laten werken, moet er eerst een CSV met POI's (naam, locatie, verhaaltje) worden aangemaakt.
+## Downloaden
 
-Voor gevorderde gebruikers is dat geen probleem — die verzamelen zelf POI's en zetten die om met de bestaande [`gpx2europoi`](https://www.europoi.nl/introduktie/bulk-poi-input/conversie-waypoint-gpx-csv)-tool.
-
-**WikiPoi is er voor de rest.** Je laadt alleen een GPX-route in, en WikiPoi:
-
-1. trekt een zoekstrook van ~400 meter aan weerszijden van de route,
-2. zoekt via **Wikidata** en **OpenStreetMap** welke monumenten/bezienswaardigheden daarbinnen liggen,
-3. haalt bij elke vondst een korte samenvatting op via de **Wikipedia REST API**,
-4. zet het geheel om naar hetzelfde CSV-formaat dat EuroPoi al gebruikt.
-
-Geen handmatig werk, geen technische voorkennis nodig — alleen een route.
-
-## Verhouding tot EuroPoi
-
-| | EuroPoi | WikiPoi |
-|---|---|---|
-| Rol | De app die onderweg de verhalen afspeelt | De voorbereidingstool die automatisch POI's vindt |
-| Gebruiker | Fietser/wandelaar onderweg | Iedereen die snel een route wil "vullen" zonder zelf content te maken |
-| Invoer | CSV (`lat;lng;pluscode;name;desc;category;radius;mp3`) | GPX-route |
-| Uitvoer | Audio onderweg | Diezelfde CSV, klaar om in EuroPoi te importeren |
-
-WikiPoi hergebruikt bewust de CSV/Plus Code-aanpak uit EuroPoi's bestaande `gpx2europoi`-tooling, zodat het resultaat zonder aanpassingen in EuroPoi werkt. Zie [`src/europoi-csv.js`](src/europoi-csv.js) voor de gedeelde module (Plus Code-encoder + CSV-writer, overgenomen en compatibel gehouden met de EuroPoi-referentie-export: UTF-8 BOM + CRLF).
-
-## Status
-
-✅ **Werkend.** WikiPoi is een Android-app (React + Capacitor). De app doorzoekt Wikidata (en optioneel OpenStreetMap) langs een GPX-route en levert een CSV op die direct in EuroPoi te importeren is. De app is getest op Android; verdere verfijning volgt.
-
-Het opdrachtregelscript uit de beginfase (`poc-gpx-naar-csv.js`) is in versie 0.19.1 verwijderd: de app doet alles wat het script deed en meer. Het script is terug te vinden in de Git-geschiedenis (tot en met commit `dda02a9`).
+- **Android**: APK via de [releasepagina](https://github.com/berkelblik/WikiPoi/releases) (niet in de Play
+  Store). Stap voor stap: [Installeren en bijwerken](docs/INSTALLEREN.md) ·
+  [Installing and updating](docs/INSTALL.en.md).
+- **Webversie** (iPhone, computer): https://wikipoi.europoi.nl — zonder installatie, met beperkingen (geen
+  rit met het scherm uit, geen offline mp3's).
 
 ## Gebruik
 
-De volledige **handleiding** (Nederlands) staat in [docs/HANDLEIDING.md](docs/HANDLEIDING.md).
-De **privacyverklaring** staat in [docs/PRIVACY.md](docs/PRIVACY.md) (English:
-[docs/PRIVACY.en.md](docs/PRIVACY.en.md)).
-**Installeren en bijwerken**: [docs/INSTALLEREN.md](docs/INSTALLEREN.md) (English:
-[docs/INSTALL.en.md](docs/INSTALL.en.md)).
+- **[Handleiding](docs/HANDLEIDING.md)** (Nederlands)
+- **Privacy**: [privacyverklaring](docs/PRIVACY.md) · [privacy statement](docs/PRIVACY.en.md)
 
-### De app (Android)
-
-De app leidt je in zes stappen van route naar CSV:
+In het kort: je kiest een GPX-route, WikiPoi zoekt de bezienswaardigheden in een strook langs die route,
+haalt de korte Wikipedia-teksten op en leest ze onderweg voor zodra je in de buurt komt.
 
 1. **Route** — kies een GPX-bestand (track of route).
-2. **Categorieën** — vink aan wat je zoekt (bijv. kerken, molens, kastelen, oorlogsgeschiedenis); je hoeft niets van Wikidata te weten.
-3. **Zoeken** — WikiPoi doorzoekt Wikidata (en waar nodig OpenStreetMap) binnen de zoekstrook, met een voortgangsmelding en teller.
-4. **Kaart** — de route en de gevonden POI's op een kaart; met een schuifje stel je de breedte van de strook (corridor) in. Alleen POI's binnen die strook komen in de CSV.
-5. **Samenvattingen** — per POI de korte Wikipedia-tekst die EuroPoi onderweg voorleest.
-6. **Exporteren** — sla de CSV op en deel hem direct, bijvoorbeeld met EuroPoi.
+2. **Bronnen** — Wikidata/Wikipedia, je eigen POI's uit een CSV, of beide.
+3. **Categorieën** — vink aan wat je zoekt (kerken, molens, kastelen, natuur, …) en eventueel
+   OpenStreetMap.
+4. **Zoeken** — WikiPoi doorzoekt Wikidata (en desgewenst OpenStreetMap) langs de route.
+5. **Kaart** — route en POI's op de kaart; met een schuifje stel je de breedte van de strook in.
+6. **Samenvattingen** — de korte Wikipedia-tekst per POI, eventueel vertaald met DeepL (eigen sleutel).
+7. **Exporteren** (optioneel) — als CSV voor [EuroPoi](https://github.com/berkelblik/EuroPoi).
+8. **Onderweg** — WikiPoi volgt je positie en leest elke POI voor met een fietsbel, de richting op de klok
+   ("op 2 uur") en de tekst; het zwarte **eco-scherm** spaart de accu.
 
-POI's die (vrijwel) op dezelfde plek liggen — zoals twee Wikidata-items voor één pand — worden automatisch samengevoegd tot één POI met gecombineerde naam.
+De bediening is er in zes talen (nl, en, de, fr, es, it). Voorlezen kan in ±30 talen; de aankondigingen
+volgen de taal van je telefoon.
+
+## Verhouding tot EuroPoi
+
+WikiPoi is een spin-off van [EuroPoi](https://github.com/berkelblik/EuroPoi), de GPS-gestuurde
+audio-POI-app. Begonnen als hulpmiddel om automatisch een EuroPoi-CSV te maken, is WikiPoi uitgegroeid tot
+een zelfstandige app die zelf voorleest. De export naar EuroPoi blijft bestaan: zie
+[`src/europoi-csv.js`](src/europoi-csv.js) (Plus Code-encoder + CSV-writer, compatibel met de
+EuroPoi-referentie-export: UTF-8 BOM + CRLF).
 
 ## Architectuur
 
