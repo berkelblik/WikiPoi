@@ -51,7 +51,7 @@
  * een cirkel om de POI. Eigen POI's met een radius > 0 in de CSV hebben die
  * straal (trigger.js).
  */
-import { useState, useEffect, useMemo, useRef } from 'react'
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
@@ -196,6 +196,7 @@ function Onderweg({
   const [ophaalTekst, setOphaalTekst] = useState('')
   const overslaanRef = useRef(null)
   const [ecoOpen, setEcoOpen] = useState(false)
+  const openEcoVoorMelding = useCallback(() => setEcoOpen(true), [])
   const [simAan, setSimAan] = useState(false)
   const [simMelding, setSimMelding] = useState('')
   const [achtergrondAan, setAchtergrondAan] = useState(false)
@@ -247,6 +248,8 @@ function Onderweg({
     trackOpnemen,
     keuzeMs,
     herhaalMin,
+    // Tik op een melding van een POI (0.30.1-beta, N2c): eco-scherm openen.
+    onMeldingTik: openEcoVoorMelding,
   })
   // Andere standaard-vervoerwijze in Instellingen (0.22.0): meteen overnemen,
   // behalve tijdens een rit.

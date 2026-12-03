@@ -1,6 +1,6 @@
 # Privacyverklaring WikiPoi
 
-**Voor versie 0.27.1 (bèta) · 2 december 2026 · Nederlands** · [English version](PRIVACY.en.md)
+**Voor versie 0.30.1-beta · 3 december 2026 · Nederlands** · [English version](PRIVACY.en.md)
 
 ## In het kort
 
@@ -40,8 +40,14 @@ WikiPoi bewaart op je toestel (in de app, of in de browser bij de webversie):
 - je **eigen POI's en mp3's** (offline bewaard);
 - de **track** en het **logboek** van je laatste rit.
 
-Je locatie wordt alleen gebruikt **terwijl WikiPoi open is**. WikiPoi vraagt geen toestemming voor locatie
-op de achtergrond.
+Je locatie wordt alleen gebruikt **terwijl een route loopt**. Met de proefoptie **Achtergrond-GPS** gaat dat
+ook door met het scherm uit of een andere app vooraan; je ziet dan steeds de vaste melding "WikiPoi volgt uw
+route", tot je de route stopt. WikiPoi vraagt geen toestemming voor locatie op de achtergrond.
+
+**Meldingen** (sinds 0.30.1-beta, alleen met Achtergrond-GPS): als WikiPoi niet zichtbaar is, krijgt de POI
+die wordt voorgelezen een melding met de fietsbel, de naam, de richting op de klok en de afstand. Die
+melding wordt door je telefoon zelf gemaakt; er gaat niets naar buiten. Hij kan ook op het
+**vergrendelscherm** te zien zijn (instelbaar in Android: Instellingen → Meldingen).
 
 ## Toestemmingen in Android
 
@@ -49,6 +55,7 @@ op de achtergrond.
 |---|---|
 | Locatie (nauwkeurig) | weten waar je bent, zodat WikiPoi op tijd voorleest (alleen terwijl de app open is) |
 | Internet | gegevens opvragen bij de diensten hierboven |
+| Meldingen | de vaste melding van Achtergrond-GPS en de melding per POI (alleen met Achtergrond-GPS) |
 
 ## Delen
 

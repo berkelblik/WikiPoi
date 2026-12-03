@@ -27,6 +27,14 @@
  * als geen enkele bron lukt de terugvaltekst (voorlezen), zoals EuroPoi
  * (src/audioEngine.js, 7 s). Afspelen via HTML-audio in de WebView.
  *
+ * Bel via een melding (0.30.1-beta, N1a): HTML-audio klinkt niet als WikiPoi
+ * niet zichtbaar is. bel() en dubbeleBel() kunnen daarom een functie
+ * `melding` meekrijgen; die beslist bij het afspelen of er een Android-
+ * melding komt (met de fietsbel als meldingsgeluid) en plaatst hem. Geeft
+ * hij true (of een belofte met true), dan klinkt geen HTML-bel maar wacht de
+ * wachtrij BEL_MELDING_MS (de bel van de melding), ook bij de dubbele bel
+ * (een melding klinkt één keer, N1b).
+ *
  * Diagnose (proef achtergrond-GPS): met zetDiagnose(fn) krijgt fn(soort,
  * tekst) een melding bij begin, einde en mislukken van bel, voorlezen en
  * mp3 (mp3-start, mp3-einde, mp3-fout, mp3-terugval), voor het logboek
@@ -36,6 +44,7 @@ import { TextToSpeech } from '@capacitor-community/text-to-speech'
 import { appTaal } from '../taal.js'
 import belUrl from './fietsbel.mp3'
 import { maakTijdgrenzen } from './tijdgrens.js'
+import { BEL_MELDING_MS } from './poiMelding.js'
 
 // Wachttijden (veiligheidsgrenzen, tussenpoze) via tijdgrens.js: die verlopen ook als de
 // klokjes van de WebView bevroren zijn; useOnderweg roept tikSpreek() aan bij elke positie
@@ -58,6 +67,9 @@ const BEL_MAX_MS = 4000
 const AUDIO_START_MS = 7000
 // Marge boven de duur van een mp3 voordat de wachtrij toch verdergaat.
 const AUDIO_MARGE_MS = 15000
+
+// Hoelang op het plaatsen van een melding wordt gewacht (N1a).
+const MELDING_ANTWOORD_MS = 2000
 
 // Standaard tijd tussen bel 1 en bel 2 bij dubbeleBel().
 export const DUBBELE_BEL_TUSSENPOZE_MS = 1000
@@ -264,6 +276,31 @@ async function speelDubbeleBel(tussenpozeMs, gen) {
   await Promise.all([eerste, tweede])
 }
 
+// Bel via een melding (N1a): true als de melding de bel geeft (geplaatst,
+// daarna BEL_MELDING_MS gewacht), false als de gewone bel moet klinken.
+async function belViaMelding(fn) {
+  let geplaatst = false
+  try {
+    const r = await Promise.race([
+      Promise.resolve(fn()),
+      wacht(MELDING_ANTWOORD_MS).then(() => 'tijd'),
+    ])
+    if (r === 'tijd') {
+      meld('melding-fout', 'geen antwoord binnen ' + MELDING_ANTWOORD_MS / 1000 + ' s')
+      geplaatst = true
+    } else {
+      geplaatst = r === true
+    }
+  } catch (err) {
+    meld('melding-fout', foutBericht(err))
+    geplaatst = false
+  }
+  if (!geplaatst) return false
+  meld('bel-melding')
+  await wacht(BEL_MELDING_MS)
+  return true
+}
+
 async function verwerk() {
   if (bezig) return
   bezig = true
@@ -271,7 +308,10 @@ async function verwerk() {
   while (gen === generatie && wachtrij.length > 0) {
     const item = wachtrij.shift()
     if (item.onStart) item.onStart()
-    if (item.soort === 'bel') {
+    const isBel = item.soort === 'bel' || item.soort === 'dubbeleBel'
+    if (isBel && item.melding && (await belViaMelding(item.melding))) {
+      // De melding gaf de bel.
+    } else if (item.soort === 'bel') {
       await startBel()
     } else if (item.soort === 'dubbeleBel') {
       await speelDubbeleBel(item.tussenpozeMs, gen)
@@ -300,10 +340,10 @@ export function spreek(tekst, { lang = appTaal(), onStart, onEinde } = {}) {
 
 /**
  * Eén fietsbel achteraan de wachtrij zetten.
- * onStart en onEinde zijn optioneel.
+ * onStart, onEinde en melding (N1a, zie boven) zijn optioneel.
  */
-export function bel({ onStart, onEinde } = {}) {
-  wachtrij.push({ soort: 'bel', onStart, onEinde })
+export function bel({ onStart, onEinde, melding } = {}) {
+  wachtrij.push({ soort: 'bel', onStart, onEinde, melding })
   verwerk()
 }
 
@@ -311,8 +351,8 @@ export function bel({ onStart, onEinde } = {}) {
  * Dubbele fietsbel achteraan de wachtrij zetten: bel 1 direct (onStart),
  * bel 2 na tussenpozeMs; onEinde als bel 2 is uitgeklonken.
  */
-export function dubbeleBel({ tussenpozeMs = DUBBELE_BEL_TUSSENPOZE_MS, onStart, onEinde } = {}) {
-  wachtrij.push({ soort: 'dubbeleBel', tussenpozeMs, onStart, onEinde })
+export function dubbeleBel({ tussenpozeMs = DUBBELE_BEL_TUSSENPOZE_MS, onStart, onEinde, melding } = {}) {
+  wachtrij.push({ soort: 'dubbeleBel', tussenpozeMs, onStart, onEinde, melding })
   verwerk()
 }
 

@@ -1,13 +1,16 @@
-# Overdracht WikiPoi — 3 december 2026
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.30.1-beta)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
-- Versie op GitHub: **0.30.0-beta** (vastgelegd, **nog niet gepubliceerd** als Release). Peter bouwt de APK zelf in
-  zijn Codespace: `cd /workspaces/WikiPoi && git pull`, daarna het bouwcommando uit `CLAUDE.md` **zonder** het
-  `npm version`-deel (APK-naam `WikiPoi-0.30.0-beta-release.apk`, versionCode 3000).
+- **0.30.0-beta** is gepubliceerd als Release (Peter, 3 dec): https://github.com/berkelblik/WikiPoi/releases/tag/v0.30.0-beta
+- **0.30.1-beta** gebouwd (chat 3 dec, N1a/N1b/N2a–N2e/N4a, zie hieronder en CLAUDE.md "Meldingen per POI"):
+  fietsbel als meldingsgeluid + melding per POI op de achtergrond. Peter bouwt de APK in de Codespace:
+  `cd /workspaces/WikiPoi && git pull`, daarna het bouwcommando uit `CLAUDE.md` **zonder** het
+  `npm version`-deel (APK-naam `WikiPoi-0.30.1-beta-release.apk`, versionCode 3001). Releasetekst:
+  `docs/release/0.30.1-beta.md`.
 - **Webversie**: https://wikipoi.europoi.nl (automatisch bijgewerkt bij een commit die `app/package.json` wijzigt).
 - Gedaan in de chat van 2–3 december:
   - **0.27.1 Privacyverklaring** (P1a, P2b, P3a–P7a) — https://github.com/berkelblik/WikiPoi/commit/ce723ee , …/818c859
@@ -41,6 +44,21 @@ dit document vult dat aan met de stand van deze chat.
 
   Bij N1/N2: privacyverklaring/handleiding bijwerken (meldingen), alle zes talen, proefrit door Peter.
 
+- **Gebouwd in 0.30.1-beta (akkoord Peter 3 dec):** N1a (kanaal "POI in de buurt" met fietsbel), N1b (op de
+  achtergrond één bel i.p.v. dubbel), N1c (meldingsvolume, in de handleiding), N2a (melding "🕑 naam — op 2 uur ·
+  100 m", uitgeklapt het begin van de toelichting; bijgewerkt zonder opnieuw bellen), N2b (weg na straal + 25 m,
+  bij Stop/nieuwe rit), N2c (tik → eco-scherm voor die POI), N2d-a (zonder foto: de plugin kan alleen plaatjes
+  uit de app zelf tonen, geen foto van internet; foto in de melding later met eigen Android-code = **N2d-b**,
+  Peter vindt een foto "best wel ondersteunend"), N2e (logboek `melding`, `bel-melding`, `melding-fout`), N4a
+  (privacy NL+EN, handleiding, releasetekst; Over in de app niet gewijzigd: er gaat niets naar buiten).
+  Klikproef web (simulatie, eigen POI): bel + voorlezen ongewijzigd, geen fouten. **Op de telefoon nog niet
+  getest.**
+- **Proefrit 0.30.1-beta (Peter):** Achtergrond-GPS aan, Route starten, dan een andere app vooraan / scherm uit.
+  Letten op: klinkt de bel (meldingsvolume aan, geen Niet storen)? Verschijnt de melding bovenin over de andere
+  app, met klokje, naam, "op x uur · y m"? Werkt de afstand bij? Verdwijnt hij na de cirkel? Tik → eco-scherm
+  met foto? Na afloop het logboek delen (regels `melding`, `bel-melding`, `melding-fout`). Bij de eerste start:
+  Android kan om toestemming voor meldingen vragen.
+
 ### Eerstvolgende stappen (in deze volgorde)
 
 1. ✔ APK 0.30.0-beta gebouwd en geïnstalleerd (Peter, 3 dec).
@@ -49,19 +67,20 @@ dit document vult dat aan met de stand van deze chat.
    logboek. Beoordelen: triggers met "[scherm verborgen]", bel-einde/bel-tijd, spreek-einde, hartslag-gat.
    Testinstructie staat in de chat van 3 dec (samengevat in deze stap). Poco: batterijbesparing "Geen
    beperkingen"; let ook op muziek + voorlezen (dempt of pauzeert Spotify?).
-3. **0.30.1-beta: N1a + N2a** bouwen (eerst kort bevestigen/details met codes), daarna proefrit. Daarna
-   beslissen over B1a (Achtergrond-GPS als gewone keuze, standaard aan).
-4. **Publiceren 0.30.0-beta** (B10): derde offline kopie van `wikipoi-release.jks` (Peter), dan in de Codespace
-   `gh release create v0.30.0-beta app/android/app/build/outputs/apk/release/WikiPoi-0.30.0-beta-release.apk
-   --prerelease --title "WikiPoi 0.30.0-beta" --notes-file docs/release/0.30.0-beta.md`; daarna op een telefoon
-   met 0.27.2 controleren of de updatemelding verschijnt. Releasetekst eventueel aanpassen als A1–A4 werkt
-   (nu staat er "Achtergrond-GPS is nog een proefoptie").
+3. ✔ **0.30.1-beta: N1a + N2a** gebouwd (3 dec). **Nu: APK bouwen en proefrit (Peter)**, zie hierboven. Daarna
+   beslissen over B1a (Achtergrond-GPS als gewone keuze, standaard aan) en N2d-b (foto in de melding).
+4. ✔ **0.30.0-beta gepubliceerd** (3 dec). 0.30.1-beta publiceren na een geslaagde proefrit:
+   `gh release create v0.30.1-beta app/android/app/build/outputs/apk/release/WikiPoi-0.30.1-beta-release.apk
+   --prerelease --title "WikiPoi 0.30.1-beta" --notes-file docs/release/0.30.1-beta.md`; daarna op een telefoon
+   met 0.30.0-beta controleren of de updatemelding verschijnt. Derde offline kopie van `wikipoi-release.jks`
+   (Peter, nog open?).
 5. Peter wil de APK-grootte doorgeven (`ls -lh`): klopt "minstens 100 MB" in INSTALLEREN.md?
 6. Nog open (ongewijzigd): **testrit 0.23.1** (Cammock/Twentekanaal), daarna beslissen over **W1/E1**.
 
-Links voor Peter (bij elke update volledig geven): commits zoals hierboven; Release (na publicatie)
+Links voor Peter (bij elke update volledig geven): commits zoals hierboven; Release
 https://github.com/berkelblik/WikiPoi/releases/tag/v0.30.0-beta en de directe APK
 https://github.com/berkelblik/WikiPoi/releases/download/v0.30.0-beta/WikiPoi-0.30.0-beta-release.apk ;
+na publicatie van 0.30.1-beta: …/releases/tag/v0.30.1-beta en …/releases/download/v0.30.1-beta/WikiPoi-0.30.1-beta-release.apk ;
 webversie https://wikipoi.europoi.nl .
 
 ## 2. Cloudsessie: wat wel en niet kan
@@ -125,7 +144,9 @@ webversie https://wikipoi.europoi.nl .
 | 0.27.0 | ✔ Handleiding `docs/HANDLEIDING.md` (H1a–H7a) |
 | 0.27.1 | ✔ Privacyverklaring (P1a, P2b, P3a–P7a) |
 | 0.27.2 | ✔ Installatie-instructie (I1a–I8a) |
-| 0.30.0-beta | ✔ vastgelegd (B1c, B2a, B3a, B4b, B5a–B10a, A1–A4); **proefrit + publiceren nog te doen** |
+| 0.30.0-beta | ✔ gepubliceerd (B1c, B2a, B3a, B4b, B5a–B10a, A1–A4); proefrit 2: triggers op de achtergrond werken |
+| 0.30.1-beta | ✔ gebouwd: N1a/N1b (bel als meldingsgeluid), N2a–N2e (melding per POI), N4a; **proefrit Peter nog te doen** |
+| later | N2d-b: foto in de melding (eigen Android-code); N3: zwevende popup (alleen als N2 niet volstaat) |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
 
 Voor de **installatie-instructie (0.27.0)**, op verzoek van Peter (2 dec): een nieuwe APK **over de oude
@@ -201,9 +222,9 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
   Header `Authorization: DeepL-Auth-Key …`. In de klikproef nabootsen. Peter levert de sleutel **zelf
   in de app** in; nooit in de chat.
 - Elke nieuwe zichtbare tekst in **alle zes** talen (`test-vertaling.js` controleert dat).
-- Tests: 31 bestanden (12 in `src/`, 19 in `app/src/`), alle "geslaagd".
+- Tests: 33 bestanden (12 in `src/`, 21 in `app/src/`), alle "geslaagd".
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.30.0-beta. Lees CLAUDE.md en OVERDRACHT.md.
-> Volgende: 0.30.1-beta (N1/N2: fietsbel en melding met wijzerplaat op de achtergrond).
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.30.1-beta. Lees CLAUDE.md en OVERDRACHT.md.
+> Uitslag proefrit 0.30.1-beta: … (logboek bijgevoegd). Volgende: …

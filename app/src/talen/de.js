@@ -425,6 +425,8 @@ export default {
 
     // ---- GPS (positieBron.js); im Protokoll immer Niederländisch ----
     'gps.melding': 'WikiPoi folgt deiner Route',
+    'melding.kanaal': 'POI in der Nähe',
+    'melding.kanaalUitleg': 'Benachrichtigung mit Fahrradklingel, wenn WikiPoi im Hintergrund einen POI vorliest.',
     'gps.fout': 'GPS-Fehler: {bericht}',
     'gps.geenToestemming': 'Keine Berechtigung für den Standort. Erlaube dies in den Android-Einstellungen.',
     'gps.geenToestemmingNauwkeurig':

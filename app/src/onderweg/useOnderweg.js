@@ -80,6 +80,13 @@
  * beluisteren" (later); bij een pauze van de track worden die aangeboden.
  * Met het scherm uit geen venster: dichtstbijzijnde eerst, rest naar later.
  *
+ * Melding per POI (0.30.1-beta, N1a/N2a–N2e; poiMelding.js, meldingen.js):
+ * met de achtergrond-GPS en WikiPoi niet zichtbaar geeft een Android-melding
+ * de fietsbel (meldingsgeluid) en toont klokteken, naam, klokrichting en
+ * afstand. controleerTriggers werkt de melding bij elke positie bij en haalt
+ * hem weg buiten de cirkel; Stop haalt alles weg. Een tik op de melding opent
+ * het eco-scherm voor die POI (onMeldingTik).
+ *
  * Bouwstap 4 van "Onderweg": eco-scherm; sinds 0.18.0 met track.
  */
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
@@ -95,7 +102,18 @@ import { maakSimulatie, volgendeDoel, SIM_SNELHEID_KMU, SIM_VOORLOOP_M } from '.
 import { maakPositieFilter, MAX_SNELHEID_KMU, tellersTekst } from './positieFilter.js'
 import { track, segmentenVan } from './track.js'
 import { groteCirkel, triggerAfstand, triggerStraalVan, triggerTekst } from './trigger.js'
-import { tIn } from '../vertaal.js'
+import { t, tIn, bedieningsTaal } from '../vertaal.js'
+import { toelichtingVan } from './voorleestekst.js'
+import { meldingenMogelijk, toonMelding, werkMeldingBij, haalWeg, luisterTik } from './meldingen.js'
+import {
+  maakStaat as maakMeldingStaat,
+  meldingId,
+  meldingInhoud,
+  noteerGetoond,
+  noteerWeg,
+  heeftMelding,
+  bijPositie as meldingenBijPositie,
+} from './poiMelding.js'
 import { aankondigTaal } from '../aankondigtaal.js'
 import { aankondigLogTekst, bepaalAankondigTaal } from '../stemmen.js'
 import { netwerkFoutRegels, wisNetwerkFouten } from '../foutmelding.js'
@@ -155,7 +173,7 @@ function spreekPoi(
   poi,
   samenvattingen,
   klok,
-  { soort = 'handmatig', zonderBel = false, afstand = null, onStart, onEinde } = {}
+  { soort = 'handmatig', zonderBel = false, afstand = null, melding, onStart, onEinde } = {}
 ) {
   if (afstandNoemen(afstand)) {
     logboek.noteer('voorlezen', `${poi.label}: afstand genoemd (${Math.round(afstand)} m)`)
@@ -163,17 +181,17 @@ function spreekPoi(
   const online = typeof navigator === 'undefined' || navigator.onLine !== false
   const audio = audioBronnen(poi, online)
   if (audio.bronnen.length > 0) {
-    speelPoiAudio(poi, samenvattingen, klok, audio, { soort, zonderBel, afstand, onStart, onEinde })
+    speelPoiAudio(poi, samenvattingen, klok, audio, { soort, zonderBel, afstand, melding, onStart, onEinde })
     return true
   }
   const delen = voorleesDelen(poi, samenvattingen, soort === 'eco' ? null : klok, afstand)
   if (delen.length === 0) return false
   let startGebruikt = false
   if (soort === 'lijst' && !zonderBel) {
-    bel({ onStart })
+    bel({ onStart, melding })
     startGebruikt = true
   } else if (soort === 'eco' && !zonderBel) {
-    dubbeleBel({ onStart })
+    dubbeleBel({ onStart, melding })
     startGebruikt = true
   }
   delen.forEach((deel, i) => {
@@ -189,13 +207,19 @@ function spreekPoi(
 // Variant van spreekPoi voor een POI met audio: bel (lijst/eco), klokzin
 // (niet bij eco) of, ver weg, afstand en naam (0.19.3), dan de audio met de
 // toelichting zonder klokzin als terugval.
-function speelPoiAudio(poi, samenvattingen, klok, audio, { soort, zonderBel, afstand, onStart, onEinde }) {
+function speelPoiAudio(
+  poi,
+  samenvattingen,
+  klok,
+  audio,
+  { soort, zonderBel, afstand, melding, onStart, onEinde }
+) {
   let startGebruikt = false
   if (soort === 'lijst' && !zonderBel) {
-    bel({ onStart })
+    bel({ onStart, melding })
     startGebruikt = true
   } else if (soort === 'eco' && !zonderBel) {
-    dubbeleBel({ onStart })
+    dubbeleBel({ onStart, melding })
     startGebruikt = true
   }
   audioOpening(poi, soort === 'eco' ? null : klok, afstand).forEach((deel) => {
@@ -274,6 +298,10 @@ function afstandenVan(pois, positie, rijrichting, vervoerStraal) {
     .sort((a, b) => a.afstandTriggerpunt - b.afstandTriggerpunt)
 }
 
+function foutTekst(err) {
+  return err && err.message ? err.message : String(err)
+}
+
 function schermZichtbaar() {
   return typeof document === 'undefined' || document.visibilityState !== 'hidden'
 }
@@ -338,6 +366,7 @@ export function useOnderweg(
     trackOpnemen = true,
     keuzeMs = KEUZE_MS,
     herhaalMin = Herhaal.STANDAARD_HERHAAL_MIN,
+    onMeldingTik = null,
   } = {}
 ) {
   const [actief, setActief] = useState(false)
@@ -387,6 +416,12 @@ export function useOnderweg(
   const wachtendRef = useRef([]) // ids die na de huidige aan de beurt zijn
   const bezigIdRef = useRef(null) // POI die nu automatisch wordt voorgelezen
   const poisMetAfstandRef = useRef([])
+  // Meldingen per POI (0.30.1-beta, N2a): staat uit poiMelding.js.
+  const meldingStaatRef = useRef(maakMeldingStaat())
+  const onMeldingTikRef = useRef(onMeldingTik)
+  useEffect(() => {
+    onMeldingTikRef.current = onMeldingTik
+  }, [onMeldingTik])
   const pauzeAangebodenRef = useRef(false) // O7: één aanbod per pauze
   const vorigAanbodRef = useRef(null) // P6: { tijd, ids } van het laatste aanbod
 
@@ -511,6 +546,30 @@ export function useOnderweg(
     }
   }, [])
 
+  // Alle meldingen per POI weg (N2b: Stop, nieuwe rit, verlaten van stap 8).
+  const meldingenWeg = useCallback(() => {
+    const staat = meldingStaatRef.current
+    const ids = Object.keys(staat.actief).map((id) => staat.ids[id])
+    meldingStaatRef.current = maakMeldingStaat()
+    haalWeg(ids).catch((err) => logboek.noteer('melding-fout', 'weghalen: ' + foutTekst(err)))
+  }, [])
+
+  // Tik op een melding (N2c): WikiPoi is weer zichtbaar; eco-scherm voor die
+  // POI (Onderweg opent het via onMeldingTik). De melding is dan al weg.
+  useEffect(
+    () =>
+      luisterTik((poiId) => {
+        const p = (poisRef.current || []).find((x) => String(x.id) === poiId)
+        if (!p) return
+        noteerWeg(meldingStaatRef.current, p.id)
+        logboek.noteer('melding', 'tik: ' + p.label)
+        setLaatstePoiId(p.id)
+        setEcoTrigger({ id: p.id, klaar: bezigIdRef.current !== p.id })
+        if (onMeldingTikRef.current) onMeldingTikRef.current(p)
+      }),
+    []
+  )
+
   const stopSim = useCallback(() => {
     if (simRef.current) {
       simRef.current.stop()
@@ -548,6 +607,7 @@ export function useOnderweg(
       MAX_SNELHEID_KMU[vervoerRef.current] || MAX_SNELHEID_KMU[STANDAARD_VERVOER]
     )
     laadFotosVooraf(poisRef.current, samenvattingenRef.current)
+    meldingenWeg()
     stopSim()
     stopBron()
     stopLogboek()
@@ -593,7 +653,17 @@ export function useOnderweg(
       actiefRef.current = false
       setActief(false)
     }
-  }, [simulatie, achtergrond, trackOpnemen, stopBron, stopSim, stopLogboek, verwerkPositie, verwerkGps])
+  }, [
+    simulatie,
+    achtergrond,
+    trackOpnemen,
+    stopBron,
+    stopSim,
+    stopLogboek,
+    verwerkPositie,
+    verwerkGps,
+    meldingenWeg,
+  ])
 
   // Elke seconde: pauzestatus bijwerken (de duur van een pauze loopt door
   // zonder nieuwe posities). Bij de simulatie ook pauzeren zonder nieuwe
@@ -655,6 +725,7 @@ export function useOnderweg(
     stopBron()
     stopSim()
     stopVoorlezen()
+    meldingenWeg()
     stopLogboek()
     pauzeRef.current = false
     setTrackGepauzeerd(false)
@@ -663,7 +734,7 @@ export function useOnderweg(
     zetKeuze(null)
     actiefRef.current = false
     setActief(false)
-  }, [stopBron, stopSim, stopVoorlezen, stopLogboek, zetKeuze])
+  }, [stopBron, stopSim, stopVoorlezen, stopLogboek, zetKeuze, meldingenWeg])
 
   // Bij verlaten van de pagina/component GPS-volgen, simulatie, voorlezen en
   // logboek stoppen.
@@ -672,9 +743,10 @@ export function useOnderweg(
       stopBron()
       if (simRef.current) simRef.current.stop()
       stopSpreken()
+      meldingenWeg()
       stopLogboek()
     },
-    [stopBron, stopLogboek]
+    [stopBron, stopLogboek, meldingenWeg]
   )
 
   const simPauze = useCallback(() => {
@@ -753,6 +825,42 @@ export function useOnderweg(
     []
   )
 
+  // Inhoud van de melding (N2a): bedieningstaal, toelichting zoals voorgelezen.
+  const meldingInhoudVan = useCallback(
+    (p) =>
+      meldingInhoud(p, {
+        opUur: (uur) => t('onderweg.opUur', { uur }).replace(/^[,\s]+/, ''),
+        toelichting: toelichtingVan(p, samenvattingenRef.current),
+        komma: bedieningsTaal() !== 'en',
+      }),
+    []
+  )
+
+  // Bel via een melding (N1a/N2a): alleen met de achtergrond-GPS en als
+  // WikiPoi niet zichtbaar is. Beslist pas op het moment van de bel (de POI
+  // kan in de wachtrij hebben gestaan); geeft false → gewone bel.
+  const meldingVoor = useCallback(
+    (poi) => () => {
+      if (!meldingenMogelijk() || !bronRef.current || bronRef.current.bron !== 'achtergrond') return false
+      if (schermZichtbaar()) return false
+      const staat = meldingStaatRef.current
+      const p = poisMetAfstandRef.current.find((x) => x.id === poi.id) || poi
+      const inhoud = meldingInhoudVan(p)
+      noteerGetoond(staat, p.id, inhoud.titel + '|' + inhoud.tekst)
+      return toonMelding(meldingId(staat, p.id), inhoud, p.id).then(
+        () => {
+          logboek.noteer('melding', `${p.label} (${inhoud.tekst || 'zonder klok/afstand'})`)
+          return true
+        },
+        (err) => {
+          noteerWeg(staat, p.id)
+          throw err
+        }
+      )
+    },
+    [meldingInhoudVan]
+  )
+
   // Volgende uit de wachtrij; via een ref, omdat speelAuto en volgende
   // elkaar aanroepen.
   const volgendeRef = useRef(() => {})
@@ -773,6 +881,7 @@ export function useOnderweg(
         soort,
         zonderBel,
         afstand: p.afstandPoi,
+        melding: meldingVoor(p),
         onStart: () => {
           setNuAanHetVoorlezen(p.label)
           setLaatstePoiId(p.id)
@@ -792,7 +901,7 @@ export function useOnderweg(
         volgendeRef.current()
       }
     },
-    [zoekPoi, uitLater]
+    [zoekPoi, uitLater, meldingVoor]
   )
 
   // Volgende uit de wachtrij (O6). Niet zolang er op een keuze wordt
@@ -847,6 +956,36 @@ export function useOnderweg(
     [naarLater, zetKeuze, speelAuto, volgende]
   )
 
+  // Meldingen bij een nieuwe positie (N2a/N2b): klok en afstand bijwerken
+  // (zonder opnieuw te bellen), weghalen buiten straal + marge. Een melding
+  // die er niet meer staat (weggeveegd), komt niet terug.
+  const werkMeldingenBij = useCallback(
+    (poisMetAfstand) => {
+      const staat = meldingStaatRef.current
+      if (Object.keys(staat.actief).length === 0) return
+      const r = meldingenBijPositie(staat, poisMetAfstand, meldingInhoudVan)
+      if (r.weg.length > 0) {
+        const ids = r.weg.map((id) => meldingId(staat, id))
+        r.weg.forEach((id) => {
+          noteerWeg(staat, id)
+          logboek.noteer('melding', 'weg (cirkel uit): ' + labelVan(poisRef.current, id))
+        })
+        haalWeg(ids).catch((err) => logboek.noteer('melding-fout', 'weghalen: ' + foutTekst(err)))
+      }
+      r.bijwerken.forEach(({ poi, inhoud, sleutel }) => {
+        noteerGetoond(staat, poi.id, sleutel)
+        werkMeldingBij(meldingId(staat, poi.id), inhoud, poi.id)
+          .then((gelukt) => {
+            if (gelukt || !heeftMelding(staat, poi.id)) return
+            noteerWeg(staat, poi.id)
+            logboek.noteer('melding', 'weggeveegd: ' + poi.label)
+          })
+          .catch((err) => logboek.noteer('melding-fout', 'bijwerken: ' + foutTekst(err)))
+      })
+    },
+    [meldingInhoudVan]
+  )
+
   // Automatische trigger: alle POI's binnen hun straal die deze rit nog niet
   // aan de beurt waren (dichtstbijzijnde eerst); poiKeuze.js beslist of er
   // voorgelezen, gekozen of gewacht wordt (0.19.0).
@@ -864,6 +1003,7 @@ export function useOnderweg(
       triggerStraal(vervoerRef.current)
     )
     poisMetAfstandRef.current = poisMetAfstand
+    werkMeldingenBij(poisMetAfstand)
     // Eerst bijhouden welke al voorgelezen POI's je cirkel uit bent; een
     // POI mag opnieuw na de cirkel uit + de wachttijd (0.25.3, H1a/H2b).
     const nu = Date.now()

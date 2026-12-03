@@ -441,6 +441,8 @@ export default {
 
     // ---- GPS (positieBron.js) ; le journal reste toujours en néerlandais ----
     'gps.melding': 'WikiPoi suit votre itinéraire',
+    'melding.kanaal': 'POI à proximité',
+    'melding.kanaalUitleg': 'Notification avec sonnette de vélo quand WikiPoi lit un POI en arrière-plan.',
     'gps.fout': 'Erreur GPS : {bericht}',
     'gps.geenToestemming':
       'Pas d’autorisation pour la localisation. Autorisez-la dans les paramètres Android.',

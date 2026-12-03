@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.30.0-beta · december 2026 · Nederlands**
+**Voor versie 0.30.1-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -184,6 +184,19 @@ moet gelijk zijn aan de naam van de route in EuroPoi. Tik op **CSV delen of opsl
 blijven werken, met een vaste melding "WikiPoi volgt uw route" in de meldingenbalk. Deze optie is nog in
 de proeffase; op sommige telefoons (o.a. Xiaomi/Poco) moet je dan bij de app-instellingen de
 batterijbesparing voor WikiPoi uitzetten.
+
+**Melding bij een POI** (sinds 0.30.1-beta, alleen met Achtergrond-GPS): staat het scherm uit of heb je
+een andere app vooraan (bijv. een navigatie- of muziekapp), dan klinkt de fietsbel als **meldingsgeluid**
+en verschijnt bovenin een melding, bijv. "🕑 Hervormde kerk — op 2 uur · 100 m". Trek je hem omlaag,
+dan zie je het begin van de toelichting. Zolang je in de cirkel bent, worden richting en afstand
+bijgewerkt (zonder opnieuw te bellen); buiten de cirkel verdwijnt de melding vanzelf. **Tik** je erop,
+dan opent WikiPoi met het eco-scherm voor die POI, mét foto.
+
+- De bel volgt het **meldingsvolume** van je telefoon, niet het mediavolume. Staat je telefoon op stil,
+  trillen of **Niet storen**, dan hoor je geen bel; het voorlezen gaat wel door.
+- In de Android-instellingen (Apps → WikiPoi → Meldingen) heet deze soort melding **"POI in de buurt"**.
+  Daar kun je hem ook uitzetten of het geluid veranderen.
+- Een foto in de melding zelf kan nog niet; die zie je na het tikken.
 
 ### Wat hoor je bij een POI?
 
@@ -489,6 +502,8 @@ Het logboek wordt in de webversie als bestand gedownload. Gebruik voor echte rit
   OpenStreetMap of Esri. Mp3's uit je eigen CSV komen van de links die jij opgeeft. Deze diensten zien je
   IP-adres, niet wie je bent.
 - Met een DeepL-sleutel gaan de te vertalen teksten naar DeepL (zonder je locatie; alleen in de app).
+- Meldingen bij een POI (alleen met Achtergrond-GPS) maakt je telefoon zelf; er gaat niets naar buiten.
+  Ze kunnen op het vergrendelscherm te zien zijn.
 - De updatecontrole vraagt bij GitHub welke versies er zijn (zonder persoonlijke gegevens; alleen in de
   app); uit te zetten in Instellingen.
 - Alles wissen: Android-instellingen → Apps → WikiPoi → Opslag → Gegevens wissen (webversie: sitegegevens
@@ -533,6 +548,12 @@ In de app: ⓘ **Over → Privacy → Volledige privacyverklaring**.
 Niet per se. Haal thuis de samenvattingen op (stap 6); die worden bewaard voor de rit. Eigen mp3's
 werken ook offline. Voor GPS is geen internet nodig. De kaart heeft wel internet nodig, en zonder
 internet kunnen ontbrekende samenvattingen niet meer worden opgehaald.
+
+**Ik hoor geen fietsbel als het scherm uit is.**
+Met Achtergrond-GPS komt de bel dan van de melding "POI in de buurt" en volgt hij het **meldingsvolume**.
+Zet dat volume hoger en zet Niet storen uit. Kijk ook in Android → Apps → WikiPoi → Meldingen of
+"POI in de buurt" aan staat en geluid heeft. Zonder Achtergrond-GPS werkt WikiPoi alleen met het scherm aan
+(eco-scherm).
 
 **Waarom hoor ik een POI niet nog een keer?**
 Elke POI wordt één keer per passage voorgelezen. Opnieuw pas als je zijn cirkel uit bent geweest en de

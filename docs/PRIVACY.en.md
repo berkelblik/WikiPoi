@@ -1,6 +1,6 @@
 # WikiPoi privacy statement
 
-**For version 0.27.1 (beta) · 2 December 2026 · English** · [Nederlandse versie](PRIVACY.md)
+**For version 0.30.1-beta · 3 December 2026 · English** · [Nederlandse versie](PRIVACY.md)
 
 ## In short
 
@@ -40,8 +40,15 @@ WikiPoi stores on your device (in the app, or in the browser for the web version
 - your **own POIs and mp3 files** (stored offline);
 - the **track** and the **log** of your last trip.
 
-Your location is only used **while WikiPoi is open**. WikiPoi does not ask for permission to use your
-location in the background.
+Your location is only used **while a route is running**. With the trial option **Background GPS** this
+continues with the screen off or another app in front; you then always see the permanent notification
+"WikiPoi is following your route" until you stop the route. WikiPoi does not ask for permission to use
+your location in the background.
+
+**Notifications** (since 0.30.1-beta, only with Background GPS): when WikiPoi is not visible, the POI being
+read aloud gets a notification with the bicycle bell, its name, the clock direction and the distance. The
+notification is created by your phone itself; nothing is sent anywhere. It may also be visible on the
+**lock screen** (adjustable in Android: Settings → Notifications).
 
 ## Android permissions
 
@@ -49,6 +56,7 @@ location in the background.
 |---|---|
 | Location (precise) | knowing where you are, so WikiPoi reads aloud at the right moment (only while the app is open) |
 | Internet | requesting data from the services above |
+| Notifications | the permanent notification of Background GPS and the notification per POI (only with Background GPS) |
 
 ## Sharing
 
