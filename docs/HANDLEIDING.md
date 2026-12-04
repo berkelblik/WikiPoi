@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.30.2-beta · december 2026 · Nederlands**
+**Voor versie 0.30.3-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -193,8 +193,10 @@ batterijbesparing voor WikiPoi uitzetten.
 
 **Melding bij een POI** (sinds 0.30.1-beta, alleen met Achtergrond-GPS): staat het scherm uit of heb je
 een andere app vooraan (bijv. een navigatie- of muziekapp), dan klinkt de fietsbel als **meldingsgeluid**
-en verschijnt bovenin een melding, bijv. "🕑 Hervormde kerk — op 2 uur · 100 m". Trek je hem omlaag,
-dan zie je het begin van de toelichting. Zolang je in de cirkel bent, worden richting en afstand
+en komt er een melding bij, bijv. "🕑 Hervormde kerk — op 2 uur · 100 m". Sinds 0.30.3-beta springt die
+melding **niet** over je navigatie- of muziekapp heen: onderweg hoort je aandacht bij de weg, WikiPoi
+vertelt het je. Je ziet alleen een speldje in de statusbalk en de melding op het vergrendelscherm. Sta je
+stil, trek dan de meldingenlijst omlaag: daar staat de melding met het begin van de toelichting. Zolang je in de cirkel bent, worden richting en afstand
 bijgewerkt (zonder opnieuw te bellen); buiten de cirkel verdwijnt de melding vanzelf. **Tik** je erop,
 dan opent WikiPoi met het eco-scherm voor die POI, mét foto.
 

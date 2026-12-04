@@ -865,17 +865,13 @@ export function useOnderweg(
       const staat = meldingStaatRef.current
       const p = poisMetAfstandRef.current.find((x) => x.id === poi.id) || poi
       const inhoud = meldingInhoudVan(p)
-      noteerGetoond(staat, p.id, inhoud.titel + '|' + inhoud.tekst)
-      return toonMelding(meldingId(staat, p.id), inhoud, p.id).then(
-        () => {
-          logboek.noteer('melding', `${p.label} (${inhoud.tekst || 'zonder klok/afstand'})`)
-          return true
-        },
-        (err) => {
-          noteerWeg(staat, p.id)
-          throw err
-        }
-      )
+      // M2a (0.30.3-beta): pas als "getoond" noteren als de melding echt geplaatst is; anders ziet
+      // werkMeldingenBij hem nog niet in de balk en concludeert ten onrechte "weggeveegd" (proefrit 4 dec).
+      return toonMelding(meldingId(staat, p.id), inhoud, p.id).then(() => {
+        if (meldingStaatRef.current === staat) noteerGetoond(staat, p.id, inhoud.titel + '|' + inhoud.tekst)
+        logboek.noteer('melding', `${p.label} (${inhoud.tekst || 'zonder klok/afstand'})`)
+        return true
+      })
     },
     [meldingInhoudVan]
   )

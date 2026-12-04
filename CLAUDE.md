@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 3 december 2026, versie **0.30.2-beta** (accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 3 december 2026, versie **0.30.3-beta** (melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -173,12 +173,15 @@ foutmeldingen in gewone taal + Api-User-Agent).
   React-effecten loopt.**
 - **Meldingen per POI** (0.30.1-beta, N1a/N2a–N2e; proefrit 2 Almen 3 dec: bel klonk niet op de achtergrond):
   alleen met bron `achtergrond` en WikiPoi niet zichtbaar. `onderweg/meldingen.js` (Capacitor: kanaal
-  `wikipoi-poi-1` "POI in de buurt", belangrijkheid 4, geluid `android/app/src/main/res/raw/fietsbel.mp3`,
+  `wikipoi-poi-2` "POI in de buurt", belangrijkheid 3 = geluid zonder pop-up (0.30.3-beta, M5a; oud kanaal
+  `wikipoi-poi-1` wordt verwijderd), `foreground: false`, `isExactNotification: false` (M1a: anders vraagt de
+  plugin op Android 14+ eerst "Wekkers en herinneringen" en hangt de melding op de achtergrond), geluid `android/app/src/main/res/raw/fietsbel.mp3`,
   icoon `ic_melding_route`; `toonMelding`, `werkMeldingBij` (alleen als hij nog in de balk staat, anders zou
   hij opnieuw bellen), `haalWeg`, `luisterTik`) + `onderweg/poiMelding.js` (puur: klokteken 🕐–🕛, inhoud,
   vaste ids vanaf 7001, `bijPositie` → weg buiten straal + `UIT_MARGE_M` / bijwerken bij zichtbare
   verandering). Bel: `bel`/`dubbeleBel` in `spreek.js` krijgen `melding` (functie, beslist bij het afspelen);
-  geeft die true, dan geen HTML-bel maar `BEL_MELDING_MS` (2,5 s) wachten (N1b: één bel). Bijwerken/weghalen
+  geeft die true, dan geen HTML-bel maar `BEL_MELDING_MS` (2,5 s) wachten (N1b: één bel). M2a: pas
+  `noteerGetoond` als `toonMelding` klaar is (anders ten onrechte "weggeveegd"). Bijwerken/weghalen
   in `controleerTriggers` (`werkMeldingenBij`); Stop/start: `meldingenWeg`. Tik → `onMeldingTik` (Onderweg
   opent eco-scherm, `ecoTrigger` voor die POI). Logboek: `melding`, `bel-melding`, `melding-fout`. Kanaal-
   instellingen liggen vast zodra het kanaal bestaat: wijzigen = nieuw kanaal-id. Foto in de melding kan de
@@ -250,7 +253,8 @@ eigen icoon en splash (0.26.0), DeepL aan/uit + icoon in de kop (0.26.1), handle
 eerste bèta **0.30.0-beta** (A1–A4: triggers met het scherm uit / andere app vooraan; B1c: Achtergrond-GPS blijft proefoptie onder Testen; B2a: "Proefrit thuis (simulatie)"
 onder Testen; B3a: logboek laatste rit altijd zichtbaar, buiten Testen; B4b: `ECO_BIJ_START = true`; README herschreven; gepubliceerd als Release),
 **0.30.1-beta** (N1a: fietsbel als meldingsgeluid; N2a–N2e: melding per POI met klokteken/naam/klok/afstand, weg na de cirkel, tik → eco-scherm),
-**0.30.2-beta** (Z1a: accupercentage in het logboek).
+**0.30.2-beta** (Z1a: accupercentage in het logboek),
+**0.30.3-beta** (M1a/M2a: melding hing op de achtergrond, ten onrechte "weggeveegd"; M5a: melding zonder pop-up).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
@@ -261,8 +265,9 @@ Open / eerstvolgend:
    uit en met een andere app vooraan (Poco/HyperOS: batterijbesparing); gaat dat goed → gewone keuze, standaard
    aan (B1a). Derde offline kopie van de `.jks` (Peter).
    Proefrit 2 (3 dec): triggers + voorlezen op de achtergrond werken; fietsbel niet (HTML-audio) →
-   **0.30.1-beta: N1a + N2a** gebouwd + **0.30.2-beta: Z1a** (accu); proefrit door Peter nog te doen (scherm uit
-   zonder andere app apart beproeven; accuverbruik eco-scherm vs. scherm uit vergelijken → evt. Z2: GPS zuiniger). Daarna eventueel N2d-b (foto in de
+   **0.30.1-beta: N1a + N2a** + **0.30.2-beta: Z1a** (accu); proefrit 4 dec: GPS, triggers, voorlezen en bel (scherm
+   uit) goed, melding hing (→ **0.30.3-beta: M1a/M2a/M5a**), Spotify niet zachter (→ M4, later). Volgende: proefrit
+   0.30.3-beta, dan **startkeuze R1a–R6a** (0.31.0-beta). Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N2d-b (foto in de
    melding, eigen native code) en N3 (zwevende popup), zie OVERDRACHT.md.
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
    Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).

@@ -1,4 +1,4 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.30.2-beta)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.30.3-beta, 4 december)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
@@ -72,6 +72,21 @@ dit document vult dat aan met de stand van deze chat.
   | **R5b** | Geen "Onthoud mijn keuze" (eerst kijken of de vraag hindert). |
   | **R6a** | Handleiding hoofdstuk 5, zes talen, klikproef. Handleiding heeft al een alinea "Eco-scherm is niet hetzelfde als op de achtergrond" (4 dec). |
 
+- **Proefrit Almen 4 dec (0.30.2-beta, Achtergrond-GPS):** heen met het scherm uit (aan/uit-knop): kerk met bel +
+  melding op het vergrendelscherm (logboek overschreven); terug met Spotify (logboek 09:38:57–09:45:03, 385
+  posities, gat max. 2,7 s): kerk en Canadezen-monument getriggerd [scherm verborgen] en volledig voorgelezen,
+  maar `melding-fout geen antwoord binnen 2 s` + direct `melding weggeveegd`; melding pas om 09:44:37 (WikiPoi
+  weer zichtbaar). Oorzaak: plugin vraagt bij `isExactNotification` (standaard true) op Android 14+ eerst het
+  scherm "Wekkers en herinneringen" → hangt op de achtergrond; plus mijn fout (te vroeg "weggeveegd"). Spotify
+  werd niet zachter (geen audio focus/ducking). Accu 92 → 92% in 6 min (Peter: 93 → 90% totaal).
+  Peter: meldingen moeten de aandacht niet van de weg halen → **M5a**.
+- **0.30.3-beta (akkoord Peter 4 dec):** **M1a** `isExactNotification: false`; **M2a** "getoond" pas na plaatsen;
+  **M3a** opnieuw proefrit; **M5a** kanaal `wikipoi-poi-2` belang 3 (bel, statusbalk, vergrendelscherm, geen
+  pop-up), oud kanaal verwijderd. Later: **M4** muziek zachter tijdens voorlezen (eigen native code, samen met
+  N2d-b); **M6** keuze "alleen geluid / met pop-up" in Instellingen (nu niet).
+- **Proefrit 0.30.3-beta (Peter):** bel? speldje in de statusbalk? geen pop-up over Spotify/navigatie? in de
+  meldingenlijst (bij stilstand) de juiste afstand? melding weg na de POI? tik → eco-scherm met foto? logboek:
+  geen `melding-fout`, regel `melding …` op het moment van de trigger (niet pas bij het openen).
 - **Proefrit 0.30.1/0.30.2-beta (Peter):** ook: accu bij start/einde (staat nu in het logboek), een stuk met alleen
   het scherm uit (aan/uit-knop) en een stuk met een andere app vooraan. Achtergrond-GPS aan, Route starten, dan een andere app vooraan / scherm uit.
   Letten op: klinkt de bel (meldingsvolume aan, geen Niet storen)? Verschijnt de melding bovenin over de andere
@@ -88,11 +103,12 @@ dit document vult dat aan met de stand van deze chat.
    Testinstructie staat in de chat van 3 dec (samengevat in deze stap). Poco: batterijbesparing "Geen
    beperkingen"; let ook op muziek + voorlezen (dempt of pauzeert Spotify?).
 3. ✔ **0.30.1-beta: N1a + N2a** en **0.30.2-beta: Z1a** gebouwd (3 dec). **Nu: APK 0.30.2-beta bouwen en proefrit (Peter)**;
-   daarna **R1a–R6a** (startkeuze) bouwen, met R3a of R3b afhankelijk van de proefrit, zie hierboven. Daarna
+   daarna **R1a–R6a** (startkeuze) bouwen, met R3a of R3b afhankelijk van de proefrit.
+   ✔ Proefrit 4 dec gedaan → **0.30.3-beta** (M1a/M2a/M5a) gebouwd; **nu: APK 0.30.3-beta + proefrit**, dan R1a–R6a, zie hierboven. Daarna
    beslissen over B1a (Achtergrond-GPS als gewone keuze, standaard aan) en N2d-b (foto in de melding).
-4. ✔ **0.30.0-beta gepubliceerd** (3 dec). 0.30.2-beta (bevat ook 0.30.1) publiceren na een geslaagde proefrit:
-   `gh release create v0.30.2-beta app/android/app/build/outputs/apk/release/WikiPoi-0.30.2-beta-release.apk
-   --prerelease --title "WikiPoi 0.30.2-beta" --notes-file docs/release/0.30.2-beta.md`; daarna op een telefoon
+4. ✔ **0.30.0-beta gepubliceerd** (3 dec). 0.30.3-beta (bevat ook 0.30.1 en 0.30.2) publiceren na een geslaagde proefrit:
+   `gh release create v0.30.3-beta app/android/app/build/outputs/apk/release/WikiPoi-0.30.3-beta-release.apk
+   --prerelease --title "WikiPoi 0.30.3-beta" --notes-file docs/release/0.30.3-beta.md`; daarna op een telefoon
    met 0.30.0-beta controleren of de updatemelding verschijnt. Derde offline kopie van `wikipoi-release.jks`
    (Peter, nog open?).
 5. Peter wil de APK-grootte doorgeven (`ls -lh`): klopt "minstens 100 MB" in INSTALLEREN.md?
@@ -101,7 +117,7 @@ dit document vult dat aan met de stand van deze chat.
 Links voor Peter (bij elke update volledig geven): commits zoals hierboven; Release
 https://github.com/berkelblik/WikiPoi/releases/tag/v0.30.0-beta en de directe APK
 https://github.com/berkelblik/WikiPoi/releases/download/v0.30.0-beta/WikiPoi-0.30.0-beta-release.apk ;
-na publicatie van 0.30.2-beta: …/releases/tag/v0.30.2-beta en …/releases/download/v0.30.2-beta/WikiPoi-0.30.2-beta-release.apk ;
+na publicatie van 0.30.3-beta: …/releases/tag/v0.30.3-beta en …/releases/download/v0.30.3-beta/WikiPoi-0.30.3-beta-release.apk ;
 webversie https://wikipoi.europoi.nl .
 
 ## 2. Cloudsessie: wat wel en niet kan
@@ -167,7 +183,9 @@ webversie https://wikipoi.europoi.nl .
 | 0.27.2 | ✔ Installatie-instructie (I1a–I8a) |
 | 0.30.0-beta | ✔ gepubliceerd (B1c, B2a, B3a, B4b, B5a–B10a, A1–A4); proefrit 2: triggers op de achtergrond werken |
 | 0.30.1-beta | ✔ gebouwd: N1a/N1b (bel als meldingsgeluid), N2a–N2e (melding per POI), N4a; **proefrit Peter nog te doen** |
-| 0.30.2-beta | ✔ gebouwd: Z1a (accupercentage in het logboek); releasetekst `docs/release/0.30.2-beta.md` (incl. 0.30.1) |
+| 0.30.2-beta | ✔ gebouwd: Z1a (accupercentage in het logboek); proefrit 4 dec |
+| 0.30.3-beta | ✔ gebouwd: M1a/M2a (melding hing), M5a (geen pop-up); releasetekst `docs/release/0.30.3-beta.md` (incl. 0.30.1/0.30.2) |
+| 0.31.0-beta | R1a–R6a: startkeuze "Hoe wil je onderweg kijken?" |
 | later | N2d-b: foto in de melding (eigen Android-code); N3: zwevende popup (alleen als N2 niet volstaat) |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
 
@@ -248,5 +266,5 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.30.2-beta. Lees CLAUDE.md en OVERDRACHT.md.
-> Uitslag proefrit 0.30.2-beta: … (logboek bijgevoegd). Volgende: …
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.30.3-beta. Lees CLAUDE.md en OVERDRACHT.md.
+> Uitslag proefrit 0.30.3-beta: … (logboek bijgevoegd). Volgende: …

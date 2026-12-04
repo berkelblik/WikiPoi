@@ -5,8 +5,10 @@
  * @capacitor/local-notifications. Alleen in de Android-app; op het web doet
  * alles niets (meldingenMogelijk() = false).
  *
- * - Eigen meldingskanaal KANAAL ("POI in de buurt"), belangrijkheid hoog
- *   (heads-up: de melding schuift over een andere app heen), met de fietsbel
+ * - Eigen meldingskanaal KANAAL ("POI in de buurt"), sinds 0.30.3-beta (M5a)
+ *   belangrijkheid normaal (3): wel geluid, statusbalk en vergrendelscherm,
+ *   maar geen pop-up over een andere app (afleiding onderweg). Het oude
+ *   kanaal OUD_KANAAL (belangrijkheid hoog) wordt verwijderd. Met de fietsbel
  *   uit res/raw/fietsbel.mp3 als geluid (N1a). Het geluid volgt het
  *   meldingsvolume van de telefoon (N1c). Instellingen van een kanaal liggen
  *   vast zodra het bestaat: wie later iets verandert, geeft het kanaal een
@@ -22,7 +24,8 @@ import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { t } from '../vertaal.js'
 
-export const KANAAL = 'wikipoi-poi-1'
+export const KANAAL = 'wikipoi-poi-2'
+const OUD_KANAAL = 'wikipoi-poi-1'
 const GELUID = 'fietsbel.mp3'
 const ICOON = 'ic_melding_route'
 
@@ -36,11 +39,13 @@ export function meldingenMogelijk() {
 export function maakKanaal() {
   if (!meldingenMogelijk()) return Promise.resolve()
   if (!kanaalKlaar) {
+    // Oud kanaal (0.30.1/0.30.2, met pop-up) weg; mislukken is niet erg.
+    LocalNotifications.deleteChannel({ id: OUD_KANAAL }).catch(() => {})
     kanaalKlaar = LocalNotifications.createChannel({
       id: KANAAL,
       name: t('melding.kanaal'),
       description: t('melding.kanaalUitleg'),
-      importance: 4,
+      importance: 3,
       visibility: 1,
       sound: GELUID,
       vibration: true,
@@ -71,8 +76,13 @@ export async function toonMelding(id, inhoud, poiId) {
         channelId: KANAAL,
         sound: GELUID,
         smallIcon: ICOON,
-        foreground: true,
+        // M5a: geen pop-up, ook niet op Android 7 (daar telt de prioriteit i.p.v. het kanaal).
+        foreground: false,
         autoCancel: true,
+        // M1a (0.30.3-beta): meteen tonen, geen exacte wekker. Anders opent de plugin op Android 14+
+        // eerst het scherm "Wekkers en herinneringen" en blijft de melding op de achtergrond hangen
+        // tot WikiPoi weer zichtbaar is (proefrit Almen 4 dec: "geen antwoord binnen 2 s").
+        isExactNotification: false,
         extra: { poiId: String(poiId) },
       },
     ],
