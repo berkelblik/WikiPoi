@@ -110,14 +110,13 @@ import { t, tIn, bedieningsTaal } from '../vertaal.js'
 import { toelichtingVan } from './voorleestekst.js'
 import { Device } from '@capacitor/device'
 import { maakAccuMeter } from './accu.js'
-import { meldingenMogelijk, toonMelding, werkMeldingBij, haalWeg, luisterTik } from './meldingen.js'
+import { meldingenMogelijk, toonMelding, haalWeg, luisterTik } from './meldingen.js'
 import {
   maakStaat as maakMeldingStaat,
   meldingId,
   meldingInhoud,
   noteerGetoond,
   noteerWeg,
-  heeftMelding,
   bijPositie as meldingenBijPositie,
 } from './poiMelding.js'
 import { aankondigTaal } from '../aankondigtaal.js'
@@ -971,35 +970,20 @@ export function useOnderweg(
     [naarLater, zetKeuze, speelAuto, volgende]
   )
 
-  // Meldingen bij een nieuwe positie (N2a/N2b): klok en afstand bijwerken
-  // (zonder opnieuw te bellen), weghalen buiten straal + marge. Een melding
-  // die er niet meer staat (weggeveegd), komt niet terug.
-  const werkMeldingenBij = useCallback(
-    (poisMetAfstand) => {
-      const staat = meldingStaatRef.current
-      if (Object.keys(staat.actief).length === 0) return
-      const r = meldingenBijPositie(staat, poisMetAfstand, meldingInhoudVan)
-      if (r.weg.length > 0) {
-        const ids = r.weg.map((id) => meldingId(staat, id))
-        r.weg.forEach((id) => {
-          noteerWeg(staat, id)
-          logboek.noteer('melding', 'weg (cirkel uit): ' + labelVan(poisRef.current, id))
-        })
-        haalWeg(ids).catch((err) => logboek.noteer('melding-fout', 'weghalen: ' + foutTekst(err)))
-      }
-      r.bijwerken.forEach(({ poi, inhoud, sleutel }) => {
-        noteerGetoond(staat, poi.id, sleutel)
-        werkMeldingBij(meldingId(staat, poi.id), inhoud, poi.id)
-          .then((gelukt) => {
-            if (gelukt || !heeftMelding(staat, poi.id)) return
-            noteerWeg(staat, poi.id)
-            logboek.noteer('melding', 'weggeveegd: ' + poi.label)
-          })
-          .catch((err) => logboek.noteer('melding-fout', 'bijwerken: ' + foutTekst(err)))
-      })
-    },
-    [meldingInhoudVan]
-  )
+  // Meldingen bij een nieuwe positie (N2b): weghalen buiten straal + marge.
+  // Niet meer bijwerken (M7a, 0.30.4-beta): elke update belde opnieuw.
+  const werkMeldingenBij = useCallback((poisMetAfstand) => {
+    const staat = meldingStaatRef.current
+    if (Object.keys(staat.actief).length === 0) return
+    const r = meldingenBijPositie(staat, poisMetAfstand)
+    if (r.weg.length === 0) return
+    const ids = r.weg.map((id) => meldingId(staat, id))
+    r.weg.forEach((id) => {
+      noteerWeg(staat, id)
+      logboek.noteer('melding', 'weg (cirkel uit): ' + labelVan(poisRef.current, id))
+    })
+    haalWeg(ids).catch((err) => logboek.noteer('melding-fout', 'weghalen: ' + foutTekst(err)))
+  }, [])
 
   // Automatische trigger: alle POI's binnen hun straal die deze rit nog niet
   // aan de beurt waren (dichtstbijzijnde eerst); poiKeuze.js beslist of er

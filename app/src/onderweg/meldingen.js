@@ -13,8 +13,11 @@
  *   meldingsvolume van de telefoon (N1c). Instellingen van een kanaal liggen
  *   vast zodra het bestaat: wie later iets verandert, geeft het kanaal een
  *   nieuw id.
- * - Bijwerken met hetzelfde id klinkt niet opnieuw (de plugin zet
- *   setOnlyAlertOnce).
+ * - Niet bijwerken: schedule() met hetzelfde id haalt de melding eerst weg en
+ *   zet hem opnieuw neer, en dan belt hij opnieuw (proefrit 4 dec,
+ *   0.30.4-beta, M7a).
+ * - Weghalen met removeDeliveredNotificationsById: cancel() haalt alleen
+ *   geplande meldingen weg, niet een melding die al in de balk staat (M8a).
  * - Een tik op de melding opent WikiPoi; luisterTik() geeft het poiId door
  *   (N2c: eco-scherm voor die POI).
  *
@@ -58,7 +61,7 @@ export function maakKanaal() {
 }
 
 /**
- * Melding tonen of bijwerken.
+ * Melding tonen (één keer per POI; niet gebruiken om bij te werken, M7a).
  * - id: vast nummer per POI (poiMelding.meldingId)
  * - inhoud: { titel, tekst, lang } (poiMelding.meldingInhoud)
  * - poiId: komt terug bij een tik
@@ -89,24 +92,10 @@ export async function toonMelding(id, inhoud, poiId) {
   })
 }
 
-/**
- * Melding bijwerken, maar alleen als hij er nog staat: een weggeveegde
- * melding (of na een tik) komt niet terug, want een nieuwe melding zou
- * opnieuw bellen. Geeft true (bijgewerkt) of false (staat er niet meer).
- */
-export async function werkMeldingBij(id, inhoud, poiId) {
-  if (!meldingenMogelijk()) return false
-  const r = await LocalNotifications.getDeliveredNotifications()
-  const staat = (r && r.notifications ? r.notifications : []).some((n) => Number(n.id) === id)
-  if (!staat) return false
-  await toonMelding(id, inhoud, poiId)
-  return true
-}
-
-/** Meldingen weghalen (ids: nummers). */
+/** Meldingen uit de balk weghalen (ids: nummers), M8a. */
 export async function haalWeg(ids) {
   if (!meldingenMogelijk() || !ids || ids.length === 0) return
-  await LocalNotifications.cancel({ notifications: ids.map((id) => ({ id })) })
+  await LocalNotifications.removeDeliveredNotificationsById({ ids })
 }
 
 /**

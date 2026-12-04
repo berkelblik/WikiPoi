@@ -1,4 +1,4 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.30.3-beta, 4 december)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.30.4-beta, 4 december)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
@@ -72,9 +72,10 @@ dit document vult dat aan met de stand van deze chat.
   | **R5b** | Geen "Onthoud mijn keuze" (eerst kijken of de vraag hindert). |
   | **R6a** | Handleiding hoofdstuk 5, zes talen, klikproef. Handleiding heeft al een alinea "Eco-scherm is niet hetzelfde als op de achtergrond" (4 dec). |
 
-- **Proefrit Almen 4 dec (0.30.2-beta, Achtergrond-GPS):** heen met het scherm uit (aan/uit-knop): kerk met bel +
-  melding op het vergrendelscherm (logboek overschreven); terug met Spotify (logboek 09:38:57–09:45:03, 385
-  posities, gat max. 2,7 s): kerk en Canadezen-monument getriggerd [scherm verborgen] en volledig voorgelezen,
+- **Proefrit Almen 4 dec (0.30.2-beta, Achtergrond-GPS):** twee logboeken. **09:38** = heenweg met het scherm uit
+  (aan/uit-knop): kerk met bel + melding op het vergrendelscherm. **09:47** = terugweg met Spotify vooraan
+  (Peter stuurde dit logboek later na). (Eerder stond hier ten onrechte dat 09:38 de terugweg was.) Op de
+  achtergrond: kerk en Canadezen-monument getriggerd [scherm verborgen] en volledig voorgelezen,
   maar `melding-fout geen antwoord binnen 2 s` + direct `melding weggeveegd`; melding pas om 09:44:37 (WikiPoi
   weer zichtbaar). Oorzaak: plugin vraagt bij `isExactNotification` (standaard true) op Android 14+ eerst het
   scherm "Wekkers en herinneringen" → hangt op de achtergrond; plus mijn fout (te vroeg "weggeveegd"). Spotify
@@ -84,9 +85,32 @@ dit document vult dat aan met de stand van deze chat.
   **M3a** opnieuw proefrit; **M5a** kanaal `wikipoi-poi-2` belang 3 (bel, statusbalk, vergrendelscherm, geen
   pop-up), oud kanaal verwijderd. Later: **M4** muziek zachter tijdens voorlezen (eigen native code, samen met
   N2d-b); **M6** keuze "alleen geluid / met pop-up" in Instellingen (nu niet).
-- **Proefrit 0.30.3-beta (Peter):** bel? speldje in de statusbalk? geen pop-up over Spotify/navigatie? in de
-  meldingenlijst (bij stilstand) de juiste afstand? melding weg na de POI? tik → eco-scherm met foto? logboek:
-  geen `melding-fout`, regel `melding …` op het moment van de trigger (niet pas bij het openen).
+- **Proefrit Almen 4 dec middag (0.30.3-beta, logboek 14:16–15:07, 51 min, scherm verborgen, deels Spotify):**
+  GPS foutloos (3149 posities, gat max. 2,7 s, 0 weggegooid); accu 72 → 65% in 50 min (±8%/uur); meldingen
+  meteen geplaatst (M1a/M2a werken), geen `melding-fout`; triggers + voorlezen op de achtergrond goed, ook met
+  Spotify. **Problemen:** (1) ± 10 bellen bij 2 POI's (kerk + monument): `toonMelding` bij elke zichtbare
+  verandering (10 m) → plugin `LocalNotificationManager.schedule()` doet `dismissVisibleNotification(id)` +
+  opnieuw bouwen → belt opnieuw; (2) melding bleef staan na "weg (cirkel uit)": `LocalNotifications.cancel()`
+  haalt alleen geplande meldingen weg (storage), niet een getoonde; (3) Staringkoepel (eigen POI, mp3-link,
+  429 m van de route, trigger via routepunt op 441 m, klopt): aankondiging goed, daarna `mp3-fout` kopie én
+  link "begon niet binnen 7 s" → terugval voorlezen (23 tekens). HTML-audio speelt niet in een verborgen
+  WebView (zelfde oorzaak als de fietsbel). Met WikiPoi zichtbaar (14:48, handmatig) speelde de kopie volledig.
+- **0.30.4-beta (akkoord Peter 4 dec):** **M7a** melding niet meer bijwerken (tekst = moment van de trigger,
+  één bel per POI; `werkMeldingBij` en `bijwerken` in `bijPositie` vervallen); **M8a** `haalWeg` via
+  `removeDeliveredNotificationsById({ ids })` (plugin 8.3.0+). M7b (stil bijwerken via eigen native code)
+  niet gekozen. Handleiding: FAQ "De mp3 van mijn eigen POI speelt niet met het scherm uit".
+- **Volgende: 0.30.5-beta = M9a + M4** (voorstel, nog geen akkoord op de uitvoering): eigen kleine native
+  Capacitor-plugin (Kotlin, `MediaPlayer`) voor mp3's van eigen POI's (bewaarde kopie, anders link), zodat ze
+  ook met het scherm uit spelen, met **audio focus** (`AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`) zodat Spotify
+  zachter gaat tijdens voorlezen en mp3 (M4). M9b (plugin van derden) niet aangeraden. **Peter (4 dec): alleen voor Achtergrond-GPS met WikiPoi niet zichtbaar; eco-scherm en WikiPoi zichtbaar blijven ongewijzigd** (dus HTML-audio daar laten, net als bij de meldingen). Daarna R1a–R6a als
+  0.31.0-beta. Proefrit 0.30.4: één bel per POI? melding weg na de cirkel? (mp3 op de achtergrond nog niet.)
+- **EuroPoi vergeleken (4 dec, op vraag van Peter):** `src/audioEngine.js` + `src/hooks/useTrigger.js`. Volgorde
+  per POI: bel (AudioContext) → 1,8 s → aankondiging (TTS) → 0,4 s → bel → 1,8 s → toelichting: mp3-link
+  (online, `fixDrop`) → `audioBulk` → `audioData` (inline) → ElevenLabs → TTS; 7 s starttijd. Meerdere POI's:
+  dichtstbij eerst, rest zonder vragen in een wachtrij (geen controle of je nog in de cirkel bent). Speelt mp3
+  ook via HTML-audio en heeft geen achtergrond-GPS-plugin (alleen in `capacitor.config.js`) → biedt geen
+  oplossing voor M9. Overnemen: E1 inline audio (nee, WikiPoi bewaart al een kopie), E2 ElevenLabs (= L1,
+  later, pas zinvol na M9a), E3 wachtrij zonder vragen (nee, bewust O1–O7).
 - **Proefrit 0.30.1/0.30.2-beta (Peter):** ook: accu bij start/einde (staat nu in het logboek), een stuk met alleen
   het scherm uit (aan/uit-knop) en een stuk met een andere app vooraan. Achtergrond-GPS aan, Route starten, dan een andere app vooraan / scherm uit.
   Letten op: klinkt de bel (meldingsvolume aan, geen Niet storen)? Verschijnt de melding bovenin over de andere
@@ -104,11 +128,12 @@ dit document vult dat aan met de stand van deze chat.
    beperkingen"; let ook op muziek + voorlezen (dempt of pauzeert Spotify?).
 3. ✔ **0.30.1-beta: N1a + N2a** en **0.30.2-beta: Z1a** gebouwd (3 dec). **Nu: APK 0.30.2-beta bouwen en proefrit (Peter)**;
    daarna **R1a–R6a** (startkeuze) bouwen, met R3a of R3b afhankelijk van de proefrit.
-   ✔ Proefrit 4 dec gedaan → **0.30.3-beta** (M1a/M2a/M5a) gebouwd; **nu: APK 0.30.3-beta + proefrit**, dan R1a–R6a, zie hierboven. Daarna
+   ✔ Proefrit 4 dec gedaan → **0.30.3-beta** (M1a/M2a/M5a) gebouwd; ✔ proefrit 0.30.3 (4 dec middag) →
+   **0.30.4-beta** (M7a/M8a) gebouwd; **nu: APK 0.30.4-beta + korte proefrit**, dan **0.30.5-beta (M9a + M4)**, dan R1a–R6a. Daarna
    beslissen over B1a (Achtergrond-GPS als gewone keuze, standaard aan) en N2d-b (foto in de melding).
-4. ✔ **0.30.0-beta gepubliceerd** (3 dec). 0.30.3-beta (bevat ook 0.30.1 en 0.30.2) publiceren na een geslaagde proefrit:
-   `gh release create v0.30.3-beta app/android/app/build/outputs/apk/release/WikiPoi-0.30.3-beta-release.apk
-   --prerelease --title "WikiPoi 0.30.3-beta" --notes-file docs/release/0.30.3-beta.md`; daarna op een telefoon
+4. ✔ **0.30.0-beta gepubliceerd** (3 dec). 0.30.4-beta (bevat ook 0.30.1–0.30.3) publiceren na een geslaagde proefrit:
+   `gh release create v0.30.4-beta app/android/app/build/outputs/apk/release/WikiPoi-0.30.4-beta-release.apk
+   --prerelease --title "WikiPoi 0.30.4-beta" --notes-file docs/release/0.30.4-beta.md`; daarna op een telefoon
    met 0.30.0-beta controleren of de updatemelding verschijnt. Derde offline kopie van `wikipoi-release.jks`
    (Peter, nog open?).
 5. Peter wil de APK-grootte doorgeven (`ls -lh`): klopt "minstens 100 MB" in INSTALLEREN.md?
@@ -117,7 +142,7 @@ dit document vult dat aan met de stand van deze chat.
 Links voor Peter (bij elke update volledig geven): commits zoals hierboven; Release
 https://github.com/berkelblik/WikiPoi/releases/tag/v0.30.0-beta en de directe APK
 https://github.com/berkelblik/WikiPoi/releases/download/v0.30.0-beta/WikiPoi-0.30.0-beta-release.apk ;
-na publicatie van 0.30.3-beta: …/releases/tag/v0.30.3-beta en …/releases/download/v0.30.3-beta/WikiPoi-0.30.3-beta-release.apk ;
+na publicatie van 0.30.4-beta: …/releases/tag/v0.30.4-beta en …/releases/download/v0.30.4-beta/WikiPoi-0.30.4-beta-release.apk ;
 webversie https://wikipoi.europoi.nl .
 
 ## 2. Cloudsessie: wat wel en niet kan
@@ -185,6 +210,8 @@ webversie https://wikipoi.europoi.nl .
 | 0.30.1-beta | ✔ gebouwd: N1a/N1b (bel als meldingsgeluid), N2a–N2e (melding per POI), N4a; **proefrit Peter nog te doen** |
 | 0.30.2-beta | ✔ gebouwd: Z1a (accupercentage in het logboek); proefrit 4 dec |
 | 0.30.3-beta | ✔ gebouwd: M1a/M2a (melding hing), M5a (geen pop-up); releasetekst `docs/release/0.30.3-beta.md` (incl. 0.30.1/0.30.2) |
+| 0.30.4-beta | ✔ gebouwd: M7a (één bel per POI, melding niet bijwerken), M8a (melding echt weg); releasetekst `docs/release/0.30.4-beta.md` (incl. 0.30.1–0.30.3) |
+| 0.30.5-beta | M9a + M4: eigen native audio (mp3 op de achtergrond, Spotify zachter) — voorstel |
 | 0.31.0-beta | R1a–R6a: startkeuze "Hoe wil je onderweg kijken?" |
 | later | N2d-b: foto in de melding (eigen Android-code); N3: zwevende popup (alleen als N2 niet volstaat) |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |

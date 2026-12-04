@@ -2,8 +2,8 @@
  * test-poiMelding.js
  *
  * Netwerkloze test voor poiMelding.js (0.30.1-beta, N2a–N2e): inhoud van de
- * melding, vaste nummers, bijwerken alleen bij een zichtbare verandering en
- * weghalen na de cirkel uit (straal + marge).
+ * melding, vaste nummers en weghalen na de cirkel uit (straal + marge).
+ * Sinds 0.30.4-beta (M7a) wordt een melding niet meer bijgewerkt.
  *
  * Uitvoeren vanuit app/:  node src/onderweg/test-poiMelding.js
  */
@@ -114,41 +114,38 @@ const poi = (afstand, klok = 2, straal = 100) => ({
 })
 
 test('bij positie: niets als er geen melding staat', () => {
-  const r = bijPositie(maakStaat(), [poi(50)], inhoud)
-  assert.deepStrictEqual(r, { weg: [], bijwerken: [] })
+  const r = bijPositie(maakStaat(), [poi(50)])
+  assert.deepStrictEqual(r, { weg: [] })
 })
 
-test('bij positie: alleen bijwerken als klok of afstand zichtbaar verandert', () => {
+test('bij positie: nooit bijwerken (M7a), ook niet bij andere klok of afstand', () => {
   const s = maakStaat()
   const i = inhoud(poi(98))
   noteerGetoond(s, 'Q1', i.titel + '|' + i.tekst)
-  assert.strictEqual(bijPositie(s, [poi(101)], inhoud).bijwerken.length, 0) // beide "100 m"
-  const r = bijPositie(s, [poi(80)], inhoud)
-  assert.strictEqual(r.bijwerken.length, 1)
-  assert.strictEqual(r.bijwerken[0].inhoud.tekst, 'op 2 uur · 80 m')
-  assert.strictEqual(bijPositie(s, [poi(98, 3)], inhoud).bijwerken.length, 1) // andere klok
-  assert.deepStrictEqual(bijPositie(s, [poi(98)], inhoud).weg, [])
+  assert.deepStrictEqual(bijPositie(s, [poi(80)]), { weg: [] })
+  assert.deepStrictEqual(bijPositie(s, [poi(30, 3)]), { weg: [] })
+  assert.strictEqual(s.actief.Q1, i.titel + '|' + i.tekst)
 })
 
 test('bij positie: weg pas buiten straal + marge', () => {
   const s = maakStaat()
   noteerGetoond(s, 'Q1', 'x')
-  assert.deepStrictEqual(bijPositie(s, [poi(100 + UIT_MARGE_M)], inhoud).weg, [])
-  assert.deepStrictEqual(bijPositie(s, [poi(100 + UIT_MARGE_M + 1)], inhoud).weg, ['Q1'])
+  assert.deepStrictEqual(bijPositie(s, [poi(100 + UIT_MARGE_M)]).weg, [])
+  assert.deepStrictEqual(bijPositie(s, [poi(100 + UIT_MARGE_M + 1)]).weg, ['Q1'])
 })
 
 test('bij positie: weg als de POI ontbreekt of geen afstand heeft', () => {
   const s = maakStaat()
   noteerGetoond(s, 'Q7', 'x')
   noteerGetoond(s, 'Q1', 'x')
-  const r = bijPositie(s, [{ ...poi(50), afstandTriggerpunt: null }], inhoud)
+  const r = bijPositie(s, [{ ...poi(50), afstandTriggerpunt: null }])
   assert.deepStrictEqual(r.weg.map(String).sort(), ['Q1', 'Q7'])
 })
 
 test('bij positie: getal-id blijft een getal', () => {
   const s = maakStaat()
   noteerGetoond(s, 5, 'x')
-  const r = bijPositie(s, [{ ...poi(500), id: 5 }], inhoud)
+  const r = bijPositie(s, [{ ...poi(500), id: 5 }])
   assert.deepStrictEqual(r.weg, [5])
 })
 

@@ -5,18 +5,19 @@
  * 3 dec: met een andere app vooraan werkten trigger en voorlezen, maar de
  * fietsbel (HTML-audio) klonk niet en het eco-scherm was niet te zien.
  * Daarom krijgt de POI die aan de beurt is een Android-melding met de
- * fietsbel als geluid (N1a, meldingen.js). Zolang je in de cirkel bent,
- * worden klokrichting en afstand bijgewerkt (zonder opnieuw te bellen); de
- * melding verdwijnt als je de cirkel uit bent (straal + UIT_MARGE_M, net
- * als bij opnieuw voorlezen) of bij Stop.
+ * fietsbel als geluid (N1a, meldingen.js). De melding toont klokrichting en
+ * afstand op het moment van de trigger en wordt daarna niet meer bijgewerkt:
+ * de plugin haalt bij elke update de melding weg en zet hem opnieuw neer,
+ * waardoor hij opnieuw belde (proefrit Almen 4 dec, 0.30.3-beta: ± 10 bellen
+ * bij 2 POI's; 0.30.4-beta, M7a). De melding verdwijnt als je de cirkel uit
+ * bent (straal + UIT_MARGE_M, net als bij opnieuw voorlezen) of bij Stop.
  *
  * Alles wordt aangestuurd vanuit controleerTriggers (bij elke positie), niet
  * via timers of React-effecten (zie CLAUDE.md "Achtergrond").
  *
  * Puur, zonder Capacitor: netwerkloos getest in test-poiMelding.js. De staat
  * is { volgende, ids: { [poiId]: nummer }, actief: { [poiId]: sleutel } };
- * sleutel = de laatst getoonde tekst, zodat een melding alleen wordt
- * bijgewerkt als klok of afstand zichtbaar verandert.
+ * sleutel = de getoonde tekst (titel|tekst).
  */
 import { UIT_MARGE_M } from './herhaal.js'
 
@@ -108,24 +109,18 @@ export function heeftMelding(staat, poiId) {
 
 /**
  * Bij een nieuwe positie: welke meldingen moeten weg (cirkel uit, of de POI
- * staat niet meer in de lijst) en welke moeten worden bijgewerkt (tekst
- * veranderd)? Wijzigt `staat` niet; de aanroeper noteert na het uitvoeren.
- * - pois: [{ id, label, klok, afstandPoi, afstandTriggerpunt, straal }]
- * - inhoud: (poi) => { titel, tekst, lang }
- * Geeft { weg: [poiId], bijwerken: [{ poi, inhoud, sleutel }] }.
+ * staat niet meer in de lijst)? Wijzigt `staat` niet; de aanroeper noteert
+ * na het uitvoeren. Bijwerken gebeurt niet meer (M7a, zie boven).
+ * - pois: [{ id, afstandTriggerpunt, straal }]
+ * Geeft { weg: [poiId] }.
  */
-export function bijPositie(staat, pois, inhoud) {
+export function bijPositie(staat, pois) {
   const weg = []
-  const bijwerken = []
   Object.keys(staat.actief).forEach((sleutelId) => {
     const p = (pois || []).find((x) => String(x.id) === sleutelId)
     if (!p || !Number.isFinite(p.afstandTriggerpunt) || p.afstandTriggerpunt > p.straal + UIT_MARGE_M) {
       weg.push(p ? p.id : sleutelId)
-      return
     }
-    const i = inhoud(p)
-    const sleutel = i.titel + '|' + i.tekst
-    if (sleutel !== staat.actief[sleutelId]) bijwerken.push({ poi: p, inhoud: i, sleutel })
   })
-  return { weg, bijwerken }
+  return { weg }
 }
