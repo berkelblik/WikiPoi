@@ -178,7 +178,7 @@ function spreekPoi(
   poi,
   samenvattingen,
   klok,
-  { soort = 'handmatig', zonderBel = false, afstand = null, melding, onStart, onEinde } = {}
+  { soort = 'handmatig', zonderBel = false, afstand = null, melding, natief, onStart, onEinde } = {}
 ) {
   if (afstandNoemen(afstand)) {
     logboek.noteer('voorlezen', `${poi.label}: afstand genoemd (${Math.round(afstand)} m)`)
@@ -186,7 +186,8 @@ function spreekPoi(
   const online = typeof navigator === 'undefined' || navigator.onLine !== false
   const audio = audioBronnen(poi, online)
   if (audio.bronnen.length > 0) {
-    speelPoiAudio(poi, samenvattingen, klok, audio, { soort, zonderBel, afstand, melding, onStart, onEinde })
+    const opties = { soort, zonderBel, afstand, melding, natief, onStart, onEinde }
+    speelPoiAudio(poi, samenvattingen, klok, audio, opties)
     return true
   }
   const delen = voorleesDelen(poi, samenvattingen, soort === 'eco' ? null : klok, afstand)
@@ -217,7 +218,7 @@ function speelPoiAudio(
   samenvattingen,
   klok,
   audio,
-  { soort, zonderBel, afstand, melding, onStart, onEinde }
+  { soort, zonderBel, afstand, melding, natief, onStart, onEinde }
 ) {
   let startGebruikt = false
   if (soort === 'lijst' && !zonderBel) {
@@ -235,6 +236,7 @@ function speelPoiAudio(
     bronnen: audio.bronnen,
     overgeslagen: audio.overgeslagen,
     terugval: voorleesDelen(poi, samenvattingen, null),
+    natief,
     onStart: startGebruikt ? undefined : onStart,
     onEinde,
   })
@@ -875,6 +877,14 @@ export function useOnderweg(
     [meldingInhoudVan]
   )
 
+  // mp3 via Android (0.30.7-beta, M9a): alleen met de achtergrond-GPS en als WikiPoi niet
+  // zichtbaar is (keuze Peter 4 dec); zichtbaar en eco-scherm blijven HTML-audio. Beslist
+  // pas op het moment van afspelen.
+  const natiefVoor = useCallback(
+    () => Boolean(bronRef.current && bronRef.current.bron === 'achtergrond' && !schermZichtbaar()),
+    []
+  )
+
   // Volgende uit de wachtrij; via een ref, omdat speelAuto en volgende
   // elkaar aanroepen.
   const volgendeRef = useRef(() => {})
@@ -896,6 +906,7 @@ export function useOnderweg(
         zonderBel,
         afstand: p.afstandPoi,
         melding: meldingVoor(p),
+        natief: natiefVoor,
         onStart: () => {
           setNuAanHetVoorlezen(p.label)
           setLaatstePoiId(p.id)
@@ -915,7 +926,7 @@ export function useOnderweg(
         volgendeRef.current()
       }
     },
-    [zoekPoi, uitLater, meldingVoor]
+    [zoekPoi, uitLater, meldingVoor, natiefVoor]
   )
 
   // Volgende uit de wachtrij (O6). Niet zolang er op een keuze wordt

@@ -1,4 +1,4 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.30.6-beta, 4 december)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.30.7-beta, 4 december)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
@@ -110,7 +110,17 @@ dit document vult dat aan met de stand van deze chat.
   meer vanzelf open bij Route/Simulatie starten (Peter, webversie: "onverklaarbaar zwart scherm"; knop
   Eco-scherm blijft). S1a (alleen bij simulatie) niet gekozen. Handleiding hoofdstuk 5 aangepast. R1a–R6a
   (startkeuze) blijft gepland; daar wordt "Eco-scherm" een van de keuzes.
-- **Volgende: 0.30.7-beta = M9a + M4** (voorstel, nog geen akkoord op de uitvoering): eigen kleine native
+- **0.30.7-beta (akkoord Peter 4 dec, cloudsessie): M9a + M4a + D1a gebouwd, nog niet vastgelegd** (Peter rijdt
+  eerst in het weekend van 5/6 dec een proefrit met 0.30.6-beta; daarna logboek bekijken, evt. reparatie
+  erbij, dan akkoord voor de commits). Zie CLAUDE.md "Eigen geluid". Nieuw: `WikiPoiAudioPlugin.java`,
+  `MainActivity.java` (registerPlugin), `onderweg/eigenGeluid.js`, `spreek.js` (`speelBronNatief`,
+  `muziekZachter`/`muziekNormaal`), `useOnderweg.js` (`natiefVoor`), `AndroidManifest.xml` (WAKE_LOCK expliciet;
+  zat al in de app via local-notifications), handleiding (FAQ mp3 + "Muziek gaat even zachter"),
+  `docs/release/0.30.7-beta.md` (bevat ook 0.30.1–0.30.6). Java gecontroleerd met `javac` tegen android-all
+  (Robolectric) + stubs; echte Gradle-bouw nog niet gedaan → eerst in de Codespace bouwen. Proefrit 0.30.7:
+  eigen POI met mp3 (Staringkoepel), scherm uit, Spotify aan: logboek `mp3-start … (android)` en `mp3-einde`?
+  Spotify zachter tijdens bel/voorlezen/mp3 en daarna weer normaal? Geen `muziek-fout`?
+- **Oorspronkelijk voorstel 0.30.7-beta = M9a + M4:** eigen kleine native
   Capacitor-plugin (Kotlin, `MediaPlayer`) voor mp3's van eigen POI's (bewaarde kopie, anders link), zodat ze
   ook met het scherm uit spelen, met **audio focus** (`AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`) zodat Spotify
   zachter gaat tijdens voorlezen en mp3 (M4). M9b (plugin van derden) niet aangeraden. **Peter (4 dec): alleen voor Achtergrond-GPS met WikiPoi niet zichtbaar; eco-scherm en WikiPoi zichtbaar blijven ongewijzigd** (dus HTML-audio daar laten, net als bij de meldingen). Daarna R1a–R6a als
@@ -224,7 +234,7 @@ webversie https://wikipoi.europoi.nl .
 | 0.30.4-beta | ✔ gebouwd: M7a (één bel per POI, melding niet bijwerken), M8a (melding echt weg); releasetekst `docs/release/0.30.4-beta.md` (incl. 0.30.1–0.30.3) |
 | 0.30.5-beta | ✔ gebouwd: W2a webversie in één bundel (voorlezen faalde na een update) |
 | 0.30.6-beta | ✔ gebouwd: S1b eco-scherm niet meer vanzelf bij de start |
-| 0.30.7-beta | M9a + M4: eigen native audio (mp3 op de achtergrond, Spotify zachter) — voorstel |
+| 0.30.7-beta | M9a + M4a: eigen native audio (mp3 op de achtergrond, Spotify zachter) — gebouwd, wacht op proefrit 0.30.6 + akkoord |
 | 0.31.0-beta | R1a–R6a: startkeuze "Hoe wil je onderweg kijken?" |
 | later | N2d-b: foto in de melding (eigen Android-code); N3: zwevende popup (alleen als N2 niet volstaat) |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |

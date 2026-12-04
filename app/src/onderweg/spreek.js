@@ -35,6 +35,16 @@
  * wachtrij BEL_MELDING_MS (de bel van de melding), ook bij de dubbele bel
  * (een melding klinkt één keer, N1b).
  *
+ * mp3 via Android (0.30.7-beta, M9a): ook HTML-audio voor mp3's ligt stil
+ * als WikiPoi niet zichtbaar is. speelAudio() kan daarom een functie `natief`
+ * meekrijgen; die beslist bij het afspelen (net als `melding`) of de mp3 via
+ * de eigen Android-module gaat (eigenGeluid.js). Wachttijden lopen dan in
+ * Android zelf.
+ *
+ * Muziek zachter (0.30.7-beta, M4a): zolang de wachtrij iets laat horen,
+ * vraagt WikiPoi Android om andere geluiden (Spotify e.d.) zachter te zetten;
+ * FOCUS_NA_MS na het laatste item weer normaal (alleen in de Android-app).
+ *
  * Diagnose (proef achtergrond-GPS): met zetDiagnose(fn) krijgt fn(soort,
  * tekst) een melding bij begin, einde en mislukken van bel, voorlezen en
  * mp3 (mp3-start, mp3-einde, mp3-fout, mp3-terugval), voor het logboek
@@ -45,6 +55,7 @@ import { appTaal } from '../taal.js'
 import belUrl from './fietsbel.mp3'
 import { maakTijdgrenzen } from './tijdgrens.js'
 import { BEL_MELDING_MS } from './poiMelding.js'
+import { natiefMogelijk, speelNatief, stopNatief, focusAan, focusUit } from './eigenGeluid.js'
 
 // Wachttijden (veiligheidsgrenzen, tussenpoze) via tijdgrens.js: die verlopen ook als de
 // klokjes van de WebView bevroren zijn; useOnderweg roept tikSpreek() aan bij elke positie
@@ -70,6 +81,10 @@ const AUDIO_MARGE_MS = 15000
 
 // Hoelang op het plaatsen van een melding wordt gewacht (N1a).
 const MELDING_ANTWOORD_MS = 2000
+
+// Muziek pas weer normaal als de wachtrij zo lang leeg is (M4a): niet tussen
+// bel, aankondiging en toelichting van één POI op en neer.
+const FOCUS_NA_MS = 1500
 
 // Standaard tijd tussen bel 1 en bel 2 bij dubbeleBel().
 export const DUBBELE_BEL_TUSSENPOZE_MS = 1000
@@ -248,11 +263,42 @@ function speelBron(bron) {
   })
 }
 
+// Speelt één audiobron af via de eigen Android-module (M9a). Zelfde
+// betekenis van de uitkomst als speelBron().
+async function speelBronNatief(bron) {
+  const omschrijving = `${bron.soort} ${bron.naam}`
+  meld('mp3-start', `${omschrijving} (android)`)
+  try {
+    const r = (await speelNatief(bron.src)) || {}
+    if (r.gestart) {
+      if (r.fout) meld('mp3-fout', `${omschrijving}: ${r.fout}`)
+      else meld('mp3-einde', `${bron.soort}, ${r.einde || 'einde'} (android)`)
+      return true
+    }
+    meld('mp3-fout', `${omschrijving}: ${r.fout || 'begon niet'} (android)`)
+    return false
+  } catch (err) {
+    meld('mp3-fout', `${omschrijving}: ${foutBericht(err)} (android)`)
+    return false
+  }
+}
+
+// Moet deze mp3 via Android (M9a)? item.natief beslist op het moment zelf.
+function viaAndroid(item) {
+  if (!item.natief || !natiefMogelijk()) return false
+  try {
+    return item.natief() === true
+  } catch {
+    return false
+  }
+}
+
 // Bronnen na elkaar proberen; lukt geen enkele, dan de terugvaltekst(en).
 async function speelAudioItem(item, gen) {
   if (item.overgeslagen) meld('mp3-fout', item.overgeslagen)
+  const android = viaAndroid(item)
   for (const bron of item.bronnen) {
-    const gelukt = await speelBron(bron)
+    const gelukt = android ? await speelBronNatief(bron) : await speelBron(bron)
     if (gen !== generatie) return
     if (gelukt) return
   }
@@ -301,10 +347,37 @@ async function belViaMelding(fn) {
   return true
 }
 
+// Muziek zachter (M4a). focusUitTimer: geplande "weer normaal" (annuleerfunctie).
+let focusUitTimer = null
+
+function muziekZachter() {
+  if (!natiefMogelijk()) return
+  if (focusUitTimer) focusUitTimer()
+  focusUitTimer = null
+  focusAan()
+    .then((gekregen) => {
+      if (!gekregen) meld('muziek-fout', 'Android staat zachter zetten niet toe')
+    })
+    .catch((err) => meld('muziek-fout', foutBericht(err)))
+}
+
+function muziekNormaal(direct = false) {
+  if (!natiefMogelijk()) return
+  if (focusUitTimer) focusUitTimer()
+  focusUitTimer = null
+  const uit = () => {
+    focusUitTimer = null
+    focusUit().catch(() => {})
+  }
+  if (direct) uit()
+  else focusUitTimer = tijd.na(FOCUS_NA_MS, () => !bezig && uit())
+}
+
 async function verwerk() {
   if (bezig) return
   bezig = true
   const gen = generatie
+  muziekZachter()
   while (gen === generatie && wachtrij.length > 0) {
     const item = wachtrij.shift()
     if (item.onStart) item.onStart()
@@ -325,6 +398,7 @@ async function verwerk() {
     if (item.onEinde) item.onEinde()
   }
   bezig = false
+  muziekNormaal()
 }
 
 /**
@@ -362,15 +436,24 @@ export function dubbeleBel({ tussenpozeMs = DUBBELE_BEL_TUSSENPOZE_MS, onStart, 
  *   (mp3bron.js, audioBronnen);
  * - terugval: [{ tekst, lang }], voorgelezen als geen bron lukt;
  * - overgeslagen: reden waarom een link niet geprobeerd wordt (logboek);
+ * - natief (M9a): functie die bij het afspelen true geeft als de mp3 via
+ *   Android moet (WikiPoi niet zichtbaar);
  * - onStart en onEinde zijn optioneel.
  * Zonder bronnen wordt meteen de terugvaltekst voorgelezen.
  */
-export function speelAudio({ bronnen = [], terugval = [], overgeslagen = '', onStart, onEinde } = {}) {
+export function speelAudio({
+  bronnen = [],
+  terugval = [],
+  overgeslagen = '',
+  natief,
+  onStart,
+  onEinde,
+} = {}) {
   const tekst = terugval
     .map((d) => ({ tekst: String(d.tekst || '').trim(), lang: d.lang || appTaal() }))
     .filter((d) => d.tekst)
   if (bronnen.length === 0 && tekst.length === 0) return
-  wachtrij.push({ soort: 'audio', bronnen, terugval: tekst, overgeslagen, onStart, onEinde })
+  wachtrij.push({ soort: 'audio', bronnen, terugval: tekst, overgeslagen, natief, onStart, onEinde })
   verwerk()
 }
 
@@ -393,6 +476,8 @@ export async function stopSpreken() {
     }
   })
   actieveGeluiden.clear()
+  stopNatief().catch(() => {})
+  muziekNormaal(true)
   try {
     await TextToSpeech.stop()
   } catch {

@@ -34,4 +34,6 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- mp3 van eigen POI's met het scherm uit (0.30.7-beta, M9a); stond al in de app via de meldingen-plugin. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 </manifest>

@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.30.6-beta · december 2026 · Nederlands**
+**Voor versie 0.30.7-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -202,6 +202,9 @@ gelden voor het moment dat de POI aan de beurt kwam; je hoort **één bel per PO
 verdwijnt de melding vanzelf. **Tik** je erop,
 dan opent WikiPoi met het eco-scherm voor die POI, mét foto.
 
+- **Muziek gaat even zachter** (sinds 0.30.7-beta, Android-app): luister je naar muziek (bijv. Spotify),
+  dan gaat die zachter zolang WikiPoi een bel, aankondiging, toelichting of mp3 laat horen, en daarna
+  weer gewoon verder, zoals bij een navigatie-app. Dat geldt ook met WikiPoi in beeld.
 - De bel volgt het **meldingsvolume** van je telefoon, niet het mediavolume. Staat je telefoon op stil,
   trillen of **Niet storen**, dan hoor je geen bel; het voorlezen gaat wel door.
 - In de Android-instellingen (Apps → WikiPoi → Meldingen) heet deze soort melding **"POI in de buurt"**.
@@ -568,10 +571,12 @@ Zet dat volume hoger en zet Niet storen uit. Kijk ook in Android → Apps → Wi
 "POI in de buurt" aan staat en geluid heeft. Zonder Achtergrond-GPS werkt WikiPoi alleen met het scherm aan
 (eco-scherm).
 
-**De mp3 van mijn eigen POI speelt niet met het scherm uit.**
-Dat klopt (nog): met het scherm uit of een andere app vooraan kan WikiPoi een mp3 nog niet afspelen.
-Na 7 seconden wordt dan de tekst voorgelezen (of de naam, als er geen tekst is). Met WikiPoi in beeld
-speelt de mp3 wel; je kunt de POI ook achteraf aantikken. Dit wordt opgelost in een volgende versie.
+**Speelt de mp3 van mijn eigen POI ook met het scherm uit?**
+Ja, sinds 0.30.7-beta, met **Achtergrond-GPS** aan: met het scherm uit of een andere app vooraan speelt
+WikiPoi de mp3 via Android zelf af (eerst de bewaarde kopie, dan de internetlink). Begint de mp3 niet
+binnen 7 seconden (bijv. geen bereik en geen bewaarde kopie), dan wordt de tekst voorgelezen (of de
+naam, als er geen tekst is). Zonder Achtergrond-GPS werkt WikiPoi alleen met het scherm aan; dan speelt
+de mp3 zoals altijd. De mp3 volgt het **mediavolume**.
 
 **Waarom hoor ik een POI niet nog een keer?**
 Elke POI wordt één keer per passage voorgelezen. Opnieuw pas als je zijn cirkel uit bent geweest en de
