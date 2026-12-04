@@ -179,6 +179,12 @@ moet gelijk zijn aan de naam van de route in EuroPoi. Tik op **CSV delen of opsl
 4. Het **eco-scherm** gaat meteen open. Zo is WikiPoi bedoeld voor onderweg: zwart scherm, accu sparen,
    en bij een POI de wijzer op de klok. Met **3× snel tikken** ga je terug naar het gewone scherm.
 
+**Eco-scherm is niet hetzelfde als "op de achtergrond".** Het eco-scherm ziet er zwart uit, maar het scherm
+staat **aan** en WikiPoi draait gewoon op de voorgrond. Zet je het scherm uit of open je een andere app,
+dan werkt WikiPoi alleen verder met **Achtergrond-GPS** (zie hieronder). Bij de simulatie ("Proefrit thuis")
+moet het scherm altijd aan blijven. (Gepland: na **Route starten** een vraag "Hoe wil je onderweg kijken?"
+met de keuzes Scherm uit of andere app, Eco-scherm, Kaart en lijst, of Terug.)
+
 **Scherm uit?** WikiPoi houdt het scherm aan; het zwarte eco-scherm spaart de accu. Onder **Testen**
 (onderaan stap 8) staat de proefoptie **Achtergrond-GPS**: dan zou WikiPoi ook met het scherm uit moeten
 blijven werken, met een vaste melding "WikiPoi volgt uw route" in de meldingenbalk. Deze optie is nog in

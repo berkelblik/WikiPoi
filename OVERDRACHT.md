@@ -59,6 +59,19 @@ dit document vult dat aan met de stand van deze chat.
   minder vaak, bijv. pas na 5 m) en **B1a**. Peter vroeg ook of standby (geen andere app) werkt: zou hetzelfde
   moeten zijn (WikiPoi niet zichtbaar), maar het eco-scherm houdt het scherm aan → zelf de aan/uit-knop drukken;
   nog niet apart beproefd. Peter installeerde 0.30.1-beta over 0.30.0-beta: ging goed, DeepL-sleutel bleef.
+- **Startkeuze R1a–R6a (akkoord Peter 4 dec, bouwen ná de proefrit, 0.30.3-beta of 0.31.0-beta).** Aanleiding: bij
+  de simulatie wordt het scherm na "Route starten" zwart (eco-scherm, `ECO_BIJ_START`); Peter dacht dat WikiPoi
+  dan op de achtergrond draaide.
+
+  | Code | Besluit |
+  |---|---|
+  | **R1a** | Na een tik op Route starten (nog niets gestart) een venster "Hoe wil je onderweg kijken?" met 4 knoppen + korte uitleg: **Scherm uit of andere app** (bel en melding; daarna aan/uit-knop drukken), **Eco-scherm** (zwart, wijzer en foto; 3× tikken = terug), **Kaart en lijst** (scherm blijft aan), **Terug** (niets gestart). |
+  | **R2a** | Simulatie: zelfde vraag zonder de eerste knop (simulatie loopt op timers, stopt met het scherm uit). |
+  | **R3a** | Echte rit: Achtergrond-GPS altijd aan (= B1a); knoppen kiezen alleen de weergave. Alleen als de proefrit goed is (bel, melding, accu); anders **R3b**: alleen de eerste knop zet Achtergrond-GPS aan. |
+  | **R4a** | Vinkje Achtergrond-GPS onder Testen vervalt (R3a) of blijft als terugval (R3b). |
+  | **R5b** | Geen "Onthoud mijn keuze" (eerst kijken of de vraag hindert). |
+  | **R6a** | Handleiding hoofdstuk 5, zes talen, klikproef. Handleiding heeft al een alinea "Eco-scherm is niet hetzelfde als op de achtergrond" (4 dec). |
+
 - **Proefrit 0.30.1/0.30.2-beta (Peter):** ook: accu bij start/einde (staat nu in het logboek), een stuk met alleen
   het scherm uit (aan/uit-knop) en een stuk met een andere app vooraan. Achtergrond-GPS aan, Route starten, dan een andere app vooraan / scherm uit.
   Letten op: klinkt de bel (meldingsvolume aan, geen Niet storen)? Verschijnt de melding bovenin over de andere
@@ -74,7 +87,8 @@ dit document vult dat aan met de stand van deze chat.
    logboek. Beoordelen: triggers met "[scherm verborgen]", bel-einde/bel-tijd, spreek-einde, hartslag-gat.
    Testinstructie staat in de chat van 3 dec (samengevat in deze stap). Poco: batterijbesparing "Geen
    beperkingen"; let ook op muziek + voorlezen (dempt of pauzeert Spotify?).
-3. ✔ **0.30.1-beta: N1a + N2a** en **0.30.2-beta: Z1a** gebouwd (3 dec). **Nu: APK 0.30.2-beta bouwen en proefrit (Peter)**, zie hierboven. Daarna
+3. ✔ **0.30.1-beta: N1a + N2a** en **0.30.2-beta: Z1a** gebouwd (3 dec). **Nu: APK 0.30.2-beta bouwen en proefrit (Peter)**;
+   daarna **R1a–R6a** (startkeuze) bouwen, met R3a of R3b afhankelijk van de proefrit, zie hierboven. Daarna
    beslissen over B1a (Achtergrond-GPS als gewone keuze, standaard aan) en N2d-b (foto in de melding).
 4. ✔ **0.30.0-beta gepubliceerd** (3 dec). 0.30.2-beta (bevat ook 0.30.1) publiceren na een geslaagde proefrit:
    `gh release create v0.30.2-beta app/android/app/build/outputs/apk/release/WikiPoi-0.30.2-beta-release.apk
