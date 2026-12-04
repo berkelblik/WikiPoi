@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.30.5-beta · december 2026 · Nederlands**
+**Voor versie 0.30.6-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -176,8 +176,9 @@ moet gelijk zijn aan de naam van de route in EuroPoi. Tik op **CSV delen of opsl
 3. Tik op **Route starten**. Ontbreken er nog samenvattingen, dan haalt WikiPoi die eerst op (internet
    nodig). Met **Nu starten zonder** start je meteen; de teksten worden dan onderweg nog gebruikt zodra
    ze binnen zijn.
-4. Het **eco-scherm** gaat meteen open. Zo is WikiPoi bedoeld voor onderweg: zwart scherm, accu sparen,
-   en bij een POI de wijzer op de klok. Met **3× snel tikken** ga je terug naar het gewone scherm.
+4. Je ziet de **kaart** met je positie en de lijst met de eerstvolgende POI's. Wil je de accu sparen, tik
+   dan op **Eco-scherm**: zwart scherm, en bij een POI de wijzer op de klok. Met **3× snel tikken** ga je
+   terug naar het gewone scherm. (Tot 0.30.5-beta ging het eco-scherm vanzelf open bij de start.)
 
 **Eco-scherm is niet hetzelfde als "op de achtergrond".** Het eco-scherm ziet er zwart uit, maar het scherm
 staat **aan** en WikiPoi draait gewoon op de voorgrond. Zet je het scherm uit of open je een andere app,
@@ -220,8 +221,8 @@ opnieuw als je eerst zijn cirkel uit bent geweest én de wachttijd voorbij is (i
 
 ### Eco-scherm
 
-Een zwart scherm dat de accu spaart en alleen bij een POI iets toont. Het gaat vanzelf open bij **Route
-starten**; via de knop **Eco-scherm** open je het opnieuw.
+Een zwart scherm dat de accu spaart en alleen bij een POI iets toont. Je opent het met de knop **Eco-scherm**
+in stap 8, tijdens een rit of simulatie.
 
 - **1× tikken** = fietsbel (handig als waarschuwing voor anderen)
 - **3× snel tikken** = terug naar het gewone scherm

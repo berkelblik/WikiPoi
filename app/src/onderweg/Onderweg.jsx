@@ -10,7 +10,7 @@
  * POI toont; openen met de knop "Eco-scherm", sluiten met 3× tikken. Met
  * "Opnieuw beluisteren" (ook na afloop, voor de laatst voorgelezen POI)
  * wordt de toelichting nog een keer voorgelezen, bijv. na lawaai onderweg.
- * ECO_BIJ_START = true opent het meteen bij "Route starten" (productie).
+ * ECO_BIJ_START = false (sinds 0.30.6-beta, S1b): het opent niet vanzelf bij de start.
  *
  * Simulatie (testmodus, TEST_SIMULATIE): rit langs de geladen route zonder
  * GPS, om trigger en eco-scherm thuis te testen. Snelheid volgt de
@@ -89,9 +89,10 @@ function download(inhoud, naam, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-// true = eco-scherm meteen bij "Route starten" (sinds 0.30.0-beta, B4b: het eco-scherm is de
-// bedoeling onderweg). false = de lijst blijft zichtbaar en je opent het eco-scherm met de knop.
-const ECO_BIJ_START = true
+// true = eco-scherm meteen bij "Route starten" (0.30.0-beta, B4b). false = de kaart en de lijst
+// blijven zichtbaar en je opent het eco-scherm met de knop (0.30.6-beta, S1b: een zwart scherm
+// zonder uitleg verraste, ook bij de simulatie). Later kiest de gebruiker bij de start (R1a).
+const ECO_BIJ_START = false
 
 // Testfase: true = keuze "Proefrit thuis (simulatie)" onder Testen zichtbaar (bèta, B2a).
 // Vóór 1.0.0: false.
