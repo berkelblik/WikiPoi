@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 4 december 2026, versie **0.30.4-beta** (één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 4 december 2026, versie **0.30.5-beta** (webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -25,7 +25,10 @@ foutmeldingen in gewone taal + Api-User-Agent).
   `app/package.json` (dus de commit "Versie x.y.z") of met de hand ("Run workflow"): netwerkloze tests →
   `npm run build` → publiceren. DNS: CNAME `wikipoi` → `berkelblik.github.io.` bij Mijndomein (Peter);
   Settings → Pages → Source "GitHub Actions" + Custom domain (Peter). `vite.config.js` `base: './'`
-  (werkt op beide adressen en in de app). `app/src/platform.js` (`isWeb`): geen updatecontrole, logboek
+  (werkt op beide adressen en in de app). **Eén bundel** (0.30.5-beta, W2a: `codeSplitting: false`
+  in `vite.config.js`): de webdelen van de Capacitor-plugins (TextToSpeech, Geolocation, Device, …) werden
+  anders pas bij het eerste gebruik opgehaald; een tabblad van vóór een nieuwe versie vond dat bestand dan
+  niet meer → "Failed to fetch dynamically imported module", wel bel, geen voorlezen. Niet terugzetten. `app/src/platform.js` (`isWeb`): geen updatecontrole, logboek
   als download, scherm aan via Wake Lock tijdens een rit, " · web" achter de versie, regel in Over.
   PWA: `public/manifest.webmanifest` + `icon-*.png` (uit `resources/icoon.svg`); **bewust geen service
   worker** (altijd de nieuwste versie, geen Ctrl+Shift+R zoals bij EuroPoi).
@@ -180,7 +183,7 @@ foutmeldingen in gewone taal + Api-User-Agent).
   haalt een getoonde melding niet weg), `luisterTik`) + `onderweg/poiMelding.js` (puur: klokteken 🕐–🕛, inhoud,
   vaste ids vanaf 7001, `bijPositie` → weg buiten straal + `UIT_MARGE_M`). **Niet bijwerken** (0.30.4-beta, M7a):
   `schedule()` met hetzelfde id haalt de melding weg en bouwt hem opnieuw → belt opnieuw (± 10 bellen bij 2 POI's).
-  mp3 van eigen POI's speelt nog niet op de achtergrond (HTML-audio) → 0.30.5-beta M9a (eigen native audio + M4). Bel: `bel`/`dubbeleBel` in `spreek.js` krijgen `melding` (functie, beslist bij het afspelen);
+  mp3 van eigen POI's speelt nog niet op de achtergrond (HTML-audio) → 0.30.6-beta M9a (eigen native audio + M4). Bel: `bel`/`dubbeleBel` in `spreek.js` krijgen `melding` (functie, beslist bij het afspelen);
   geeft die true, dan geen HTML-bel maar `BEL_MELDING_MS` (2,5 s) wachten (N1b: één bel). M2a: pas
   `noteerGetoond` als `toonMelding` klaar is (anders ten onrechte "weggeveegd"). Weghalen
   in `controleerTriggers` (`werkMeldingenBij`); Stop/start: `meldingenWeg`. Tik → `onMeldingTik` (Onderweg
@@ -257,6 +260,7 @@ onder Testen; B3a: logboek laatste rit altijd zichtbaar, buiten Testen; B4b: `EC
 **0.30.2-beta** (Z1a: accupercentage in het logboek),
 **0.30.3-beta** (M1a/M2a: melding hing op de achtergrond, ten onrechte "weggeveegd"; M5a: melding zonder pop-up).
 **0.30.4-beta** (M7a: één bel per POI, melding niet meer bijwerken; M8a: melding echt weg na de cirkel).
+**0.30.5-beta** (W2a: webversie in één bundel; voorlezen faalde in een tabblad van vóór een update).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
@@ -270,7 +274,7 @@ Open / eerstvolgend:
    **0.30.1-beta: N1a + N2a** + **0.30.2-beta: Z1a** (accu); proefrit 4 dec: GPS, triggers, voorlezen en bel (scherm
    uit) goed, melding hing (→ **0.30.3-beta: M1a/M2a/M5a**), Spotify niet zachter (→ M4, later). Proefrit 0.30.3 (4 dec
    middag): ± 10 bellen, melding bleef staan (→ **0.30.4-beta**), mp3 eigen POI niet op de achtergrond. Volgende:
-   **0.30.5-beta M9a + M4** (eigen native audio), dan **startkeuze R1a–R6a** (0.31.0-beta). Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N2d-b (foto in de
+   **0.30.6-beta M9a + M4** (eigen native audio), dan **startkeuze R1a–R6a** (0.31.0-beta). Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N2d-b (foto in de
    melding, eigen native code) en N3 (zwevende popup), zie OVERDRACHT.md.
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
    Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).

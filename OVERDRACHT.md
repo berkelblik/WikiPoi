@@ -1,4 +1,4 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.30.4-beta, 4 december)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.30.5-beta, 4 december)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
@@ -99,7 +99,14 @@ dit document vult dat aan met de stand van deze chat.
   één bel per POI; `werkMeldingBij` en `bijwerken` in `bijPositie` vervallen); **M8a** `haalWeg` via
   `removeDeliveredNotificationsById({ ids })` (plugin 8.3.0+). M7b (stil bijwerken via eigen native code)
   niet gekozen. Handleiding: FAQ "De mp3 van mijn eigen POI speelt niet met het scherm uit".
-- **Volgende: 0.30.5-beta = M9a + M4** (voorstel, nog geen akkoord op de uitvoering): eigen kleine native
+- **0.30.5-beta (akkoord Peter 4 dec): W2a** webversie in één bundel (`codeSplitting: false`). Peter hoorde in
+  de webversie (Chromebook, simulatie) wel de bel maar geen aankondiging/toelichting; logboek (2 dec, 0.26.0, zelfde
+  beeld): `spreek-fout … Failed to fetch dynamically imported module …/assets/web-….js`. Oorzaak: de webdelen van de
+  Capacitor-plugins (7 losse `web-*.js`: TTS, Geolocation, Device, KeepAwake, Share, Filesystem, LocalNotifications)
+  werden pas bij het eerste gebruik opgehaald; een tabblad van vóór een nieuwe versie vindt ze niet meer. Na opnieuw
+  laden werkte het. **W2b** (melding "herlaad de pagina") vervallen: met één bundel kan deze fout niet meer optreden.
+  W1a (tijdslimiet op voorlezen) niet nodig. De ± 30 "herhaal"-regels in dat logboek: Peter tikte zelf meermaals.
+- **Volgende: 0.30.6-beta = M9a + M4** (voorstel, nog geen akkoord op de uitvoering): eigen kleine native
   Capacitor-plugin (Kotlin, `MediaPlayer`) voor mp3's van eigen POI's (bewaarde kopie, anders link), zodat ze
   ook met het scherm uit spelen, met **audio focus** (`AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`) zodat Spotify
   zachter gaat tijdens voorlezen en mp3 (M4). M9b (plugin van derden) niet aangeraden. **Peter (4 dec): alleen voor Achtergrond-GPS met WikiPoi niet zichtbaar; eco-scherm en WikiPoi zichtbaar blijven ongewijzigd** (dus HTML-audio daar laten, net als bij de meldingen). Daarna R1a–R6a als
@@ -129,11 +136,11 @@ dit document vult dat aan met de stand van deze chat.
 3. ✔ **0.30.1-beta: N1a + N2a** en **0.30.2-beta: Z1a** gebouwd (3 dec). **Nu: APK 0.30.2-beta bouwen en proefrit (Peter)**;
    daarna **R1a–R6a** (startkeuze) bouwen, met R3a of R3b afhankelijk van de proefrit.
    ✔ Proefrit 4 dec gedaan → **0.30.3-beta** (M1a/M2a/M5a) gebouwd; ✔ proefrit 0.30.3 (4 dec middag) →
-   **0.30.4-beta** (M7a/M8a) gebouwd; **nu: APK 0.30.4-beta + korte proefrit**, dan **0.30.5-beta (M9a + M4)**, dan R1a–R6a. Daarna
+   **0.30.4-beta** (M7a/M8a) gebouwd; ✔ **0.30.5-beta** (W2a, web) gebouwd; **nu: APK 0.30.5-beta + korte proefrit** (één bel per POI, melding weg), dan **0.30.6-beta (M9a + M4)**, dan R1a–R6a. Daarna
    beslissen over B1a (Achtergrond-GPS als gewone keuze, standaard aan) en N2d-b (foto in de melding).
-4. ✔ **0.30.0-beta gepubliceerd** (3 dec). 0.30.4-beta (bevat ook 0.30.1–0.30.3) publiceren na een geslaagde proefrit:
-   `gh release create v0.30.4-beta app/android/app/build/outputs/apk/release/WikiPoi-0.30.4-beta-release.apk
-   --prerelease --title "WikiPoi 0.30.4-beta" --notes-file docs/release/0.30.4-beta.md`; daarna op een telefoon
+4. ✔ **0.30.0-beta gepubliceerd** (3 dec). 0.30.5-beta (bevat ook 0.30.1–0.30.4) publiceren na een geslaagde proefrit:
+   `gh release create v0.30.5-beta app/android/app/build/outputs/apk/release/WikiPoi-0.30.5-beta-release.apk
+   --prerelease --title "WikiPoi 0.30.5-beta" --notes-file docs/release/0.30.5-beta.md`; daarna op een telefoon
    met 0.30.0-beta controleren of de updatemelding verschijnt. Derde offline kopie van `wikipoi-release.jks`
    (Peter, nog open?).
 5. Peter wil de APK-grootte doorgeven (`ls -lh`): klopt "minstens 100 MB" in INSTALLEREN.md?
@@ -142,7 +149,7 @@ dit document vult dat aan met de stand van deze chat.
 Links voor Peter (bij elke update volledig geven): commits zoals hierboven; Release
 https://github.com/berkelblik/WikiPoi/releases/tag/v0.30.0-beta en de directe APK
 https://github.com/berkelblik/WikiPoi/releases/download/v0.30.0-beta/WikiPoi-0.30.0-beta-release.apk ;
-na publicatie van 0.30.4-beta: …/releases/tag/v0.30.4-beta en …/releases/download/v0.30.4-beta/WikiPoi-0.30.4-beta-release.apk ;
+na publicatie van 0.30.5-beta: …/releases/tag/v0.30.5-beta en …/releases/download/v0.30.5-beta/WikiPoi-0.30.5-beta-release.apk ;
 webversie https://wikipoi.europoi.nl .
 
 ## 2. Cloudsessie: wat wel en niet kan
@@ -211,7 +218,8 @@ webversie https://wikipoi.europoi.nl .
 | 0.30.2-beta | ✔ gebouwd: Z1a (accupercentage in het logboek); proefrit 4 dec |
 | 0.30.3-beta | ✔ gebouwd: M1a/M2a (melding hing), M5a (geen pop-up); releasetekst `docs/release/0.30.3-beta.md` (incl. 0.30.1/0.30.2) |
 | 0.30.4-beta | ✔ gebouwd: M7a (één bel per POI, melding niet bijwerken), M8a (melding echt weg); releasetekst `docs/release/0.30.4-beta.md` (incl. 0.30.1–0.30.3) |
-| 0.30.5-beta | M9a + M4: eigen native audio (mp3 op de achtergrond, Spotify zachter) — voorstel |
+| 0.30.5-beta | ✔ gebouwd: W2a webversie in één bundel (voorlezen faalde na een update) |
+| 0.30.6-beta | M9a + M4: eigen native audio (mp3 op de achtergrond, Spotify zachter) — voorstel |
 | 0.31.0-beta | R1a–R6a: startkeuze "Hoe wil je onderweg kijken?" |
 | later | N2d-b: foto in de melding (eigen Android-code); N3: zwevende popup (alleen als N2 niet volstaat) |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
