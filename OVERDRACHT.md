@@ -156,6 +156,17 @@ dit document vult dat aan met de stand van deze chat.
   `[android]`, geen `muziek`-regels, geen fouten, geen track in de opslag). **Niet** getest: de echte APK-bouw
   (dl.google.com geblokkeerd in de cloud) en het onderdeel op de telefoon. Als de bouw in de Codespace faalt:
   foutmelding naar de volgende chat.
+- **Proefrit Almen 5 dec middag (0.30.7-beta, Achtergrond-GPS, scherm uit, Spotify aan; regen):** rit 14:27–14:38:
+  kerk, monument en test-POI "POIClaude" (eigen CSV, zonder mp3/tekst) elk één `bel-melding`, melding weg na de
+  cirkel, `muziek zachter` bij de trigger en `muziek weer normaal` na het voorlezen. **Peter: Spotify hoorbaar
+  zachter en daarna weer harder — M4a werkt**; bel en melding goed. 0 fouten. Accu 69 → 68% in 11 min. Rit
+  14:58–15:07: per ongeluk een ander Almen.gpx (kerk/monument ± 900 m van die route, als "zelf gekozen" met grote
+  cirkel meteen bij de start, keuzevenster → Later beluisteren); de "850 m" die Peter in de lijst zag was de
+  afstand tot die route, geen GPS-fout (GPX: grootste stap 7 m). **Nog open:** M9a (mp3 met het scherm uit; tip:
+  POIClaude met de Staringkoepel-link in de kolom mp3) en S3a (simulatie).
+- **0.30.7-beta gepubliceerd** (Peter, 5 dec 15:28): https://github.com/berkelblik/WikiPoi/releases/tag/v0.30.7-beta ,
+  APK https://github.com/berkelblik/WikiPoi/releases/download/v0.30.7-beta/WikiPoi-0.30.7-beta-release.apk .
+  **Updatemelding getest: werkt** (tweede telefoon met 0.30.6 kreeg de melding, ook bovenaan in de app).
 - **Proefrit 0.30.7-beta (Peter):** Achtergrond-GPS aan, Spotify (of andere muziek) aan, Route starten, scherm uit.
   Langs kerk/monument (voorlezen) en de Staringkoepel (mp3). Letten op: gaat de muziek zachter tijdens bel +
   voorlezen en daarna weer normaal? Speelt de Staringkoepel-mp3 met het scherm uit? Logboek: `mp3-start kopie …
