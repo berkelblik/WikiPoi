@@ -405,11 +405,21 @@ export default {
     'onderweg.logboek.verbergen': 'Ocultar registro',
     'onderweg.logboek.klembord': 'No se puede compartir; el registro se ha copiado al portapapeles.',
     'onderweg.logboek.nietBeschikbaar': 'No se puede compartir. Elige «Mostrar registro» y copia el texto.',
+    // ---- Startkeuze (0.31.0-beta, R1b) ----
+    'start.titel': '¿Cómo quieres seguir el trayecto?',
+    'start.uitleg.achtergrond':
+      'También puedes simplemente apagar la pantalla o abrir otra aplicación (p. ej., navegación o música): WikiPoi sigue contándote, con un timbre y una notificación.',
+    'start.uitleg.simulatie': 'Mantén la pantalla encendida: con la pantalla apagada, la simulación se detiene.',
+    'start.uitleg.scherm': 'Mantén la pantalla encendida: con la pantalla apagada, WikiPoi deja de contarte.',
+    'start.kaart': 'Mapa y lista',
+    'start.kaartUitleg': 'La pantalla sigue encendida.',
+    'start.eco': 'Pantalla eco',
+    'start.ecoUitleg': 'Pantalla negra con aguja y foto; 3 toques rápidos = volver.',
+    'start.terug': 'Volver',
+    'gps.achtergrondNiet': 'Ahora WikiPoi no puede funcionar con la pantalla apagada; mantén la pantalla encendida.',
     'onderweg.test.titel': 'Pruebas',
-    'onderweg.test.eerstStoppen': 'Detén primero el trayecto para elegir simulación o GPS en segundo plano.',
+    'onderweg.test.eerstStoppen': 'Detén primero el trayecto para elegir la simulación.',
     'onderweg.test.simulatie': 'Prueba en casa (simulación): recorrer la ruta sin GPS',
-    'onderweg.test.achtergrond':
-      'GPS en segundo plano: sigue funcionando con la pantalla apagada (prueba, con una notificación fija)',
     'onderweg.test.filter':
       'Filtro del último trayecto: {posities} posiciones; mediciones {metingen}, de ellas descartadas ' +
       '{nauwkeurigheid} (precisión) y {sprong} (salto).',
@@ -556,6 +566,7 @@ export default {
       'teselas de OpenStreetMap o Esri para la parte del mapa que estás viendo. Los MP3 de tu propio ' +
       'CSV vienen de los enlaces que has indicado. Estos servicios ven tu dirección IP, no quién eres.',
     'over.privacyApp':
+      'Durante un trayecto, WikiPoi también usa tu ubicación con la pantalla apagada u otra aplicación en primer plano; verás entonces la notificación fija. Tu ubicación se queda en tu teléfono. ' +
       'Para comprobar actualizaciones, WikiPoi pregunta a GitHub qué versiones existen; no se envía ' +
       'ningún dato personal. Puedes desactivar esta comprobación en Ajustes.',
     'over.privacyWeb':

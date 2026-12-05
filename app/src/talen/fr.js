@@ -411,12 +411,21 @@ export default {
     'onderweg.logboek.klembord': 'Partage indisponible ; le journal a été copié dans le presse-papiers.',
     'onderweg.logboek.nietBeschikbaar':
       'Partage indisponible. Choisissez « Afficher le journal » et copiez le texte.',
+    // ---- Startkeuze (0.31.0-beta, R1b) ----
+    'start.titel': 'Comment voulez-vous suivre le trajet ?',
+    'start.uitleg.achtergrond':
+      'Vous pouvez aussi simplement éteindre l’écran ou ouvrir une autre application (p. ex. navigation ou musique) : WikiPoi continue de raconter, avec une sonnette et une notification.',
+    'start.uitleg.simulatie': 'Gardez l’écran allumé : écran éteint, la simulation s’arrête.',
+    'start.uitleg.scherm': 'Gardez l’écran allumé : écran éteint, WikiPoi cesse de raconter.',
+    'start.kaart': 'Carte et liste',
+    'start.kaartUitleg': 'L’écran reste allumé.',
+    'start.eco': 'Écran éco',
+    'start.ecoUitleg': 'Écran noir avec aiguille et photo ; 3 appuis rapides = retour.',
+    'start.terug': 'Retour',
+    'gps.achtergrondNiet': 'WikiPoi ne peut pas fonctionner écran éteint pour le moment ; gardez l’écran allumé.',
     'onderweg.test.titel': 'Tests',
-    'onderweg.test.eerstStoppen':
-      'Terminez d’abord le trajet pour choisir la simulation ou le GPS en arrière-plan.',
+    'onderweg.test.eerstStoppen': 'Terminez d’abord le trajet pour choisir la simulation.',
     'onderweg.test.simulatie': 'Essai à la maison (simulation) : parcourir l’itinéraire sans GPS',
-    'onderweg.test.achtergrond':
-      'GPS en arrière-plan : fonctionne aussi écran éteint (test, avec notification permanente)',
     'onderweg.test.filter':
       'Filtre du dernier trajet : {posities} positions ; mesures {metingen}, dont rejetées {nauwkeurigheid} ' +
       '(précision) et {sprong} (saut).',
@@ -565,6 +574,7 @@ export default {
       'regardez. Les MP3 de votre propre CSV viennent des liens que vous avez indiqués. Ces services ' +
       'voient votre adresse IP, pas qui vous êtes.',
     'over.privacyApp':
+      'Pendant un trajet, WikiPoi utilise aussi votre position écran éteint ou avec une autre application au premier plan ; vous voyez alors la notification permanente. Votre position reste sur votre téléphone. ' +
       'Pour la vérification des mises à jour, WikiPoi demande à GitHub quelles versions existent ; ' +
       'aucune donnée personnelle n’est envoyée. Vous pouvez désactiver cette vérification dans les ' +
       'paramètres.',

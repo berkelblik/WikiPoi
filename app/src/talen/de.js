@@ -395,11 +395,21 @@ export default {
     'onderweg.logboek.verbergen': 'Protokoll ausblenden',
     'onderweg.logboek.klembord': 'Teilen nicht verfügbar; das Protokoll wurde in die Zwischenablage kopiert.',
     'onderweg.logboek.nietBeschikbaar': 'Teilen nicht verfügbar. Wähle „Protokoll zeigen“ und kopiere den Text.',
+    // ---- Startkeuze (0.31.0-beta, R1b) ----
+    'start.titel': 'Wie möchtest du unterwegs schauen?',
+    'start.uitleg.achtergrond':
+      'Du kannst auch einfach den Bildschirm ausschalten oder eine andere App öffnen (z. B. Navigation oder Musik): WikiPoi erzählt weiter, mit Fahrradklingel und Benachrichtigung.',
+    'start.uitleg.simulatie': 'Lass den Bildschirm an: Bei ausgeschaltetem Bildschirm stoppt die Simulation.',
+    'start.uitleg.scherm': 'Lass den Bildschirm an: Bei ausgeschaltetem Bildschirm erzählt WikiPoi nicht weiter.',
+    'start.kaart': 'Karte und Liste',
+    'start.kaartUitleg': 'Der Bildschirm bleibt an.',
+    'start.eco': 'Eco-Bildschirm',
+    'start.ecoUitleg': 'Schwarzer Bildschirm mit Zeiger und Foto; 3 schnelle Tipps = zurück.',
+    'start.terug': 'Zurück',
+    'gps.achtergrondNiet': 'Mit ausgeschaltetem Bildschirm funktioniert WikiPoi gerade nicht; lass den Bildschirm an.',
     'onderweg.test.titel': 'Testen',
-    'onderweg.test.eerstStoppen': 'Beende zuerst die Fahrt, um Simulation oder Hintergrund-GPS zu wählen.',
+    'onderweg.test.eerstStoppen': 'Beende zuerst die Fahrt, um die Simulation zu wählen.',
     'onderweg.test.simulatie': 'Probefahrt zu Hause (Simulation): die Route ohne GPS abfahren',
-    'onderweg.test.achtergrond':
-      'Hintergrund-GPS: funktioniert auch bei ausgeschaltetem Bildschirm (Test, mit fester Benachrichtigung)',
     'onderweg.test.filter':
       'Filter letzte Fahrt: {posities} Positionen; Messungen {metingen}, davon verworfen {nauwkeurigheid} ' +
       '(Genauigkeit) und {sprong} (Sprung).',
@@ -542,6 +552,7 @@ export default {
       'deiner eigenen CSV kommen von den Links, die du angegeben hast. Diese Dienste sehen deine ' +
       'IP-Adresse, nicht wer du bist.',
     'over.privacyApp':
+      'Während einer Fahrt nutzt WikiPoi deinen Standort auch bei ausgeschaltetem Bildschirm oder mit einer anderen App im Vordergrund; du siehst dann die feste Benachrichtigung. Dein Standort bleibt auf deinem Telefon. ' +
       'Für die Update-Prüfung fragt WikiPoi bei GitHub, welche Versionen es gibt; es werden keine ' +
       'persönlichen Daten gesendet. Du kannst diese Prüfung in den Einstellungen ausschalten.',
     'over.privacyWeb':

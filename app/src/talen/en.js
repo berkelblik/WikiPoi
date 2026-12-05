@@ -382,10 +382,21 @@ export default {
     'onderweg.logboek.verbergen': 'Hide log',
     'onderweg.logboek.klembord': 'Sharing not available; the log has been copied to the clipboard.',
     'onderweg.logboek.nietBeschikbaar': 'Sharing not available. Choose "Show log" and copy the text.',
+    // ---- Startkeuze (0.31.0-beta, R1b) ----
+    'start.titel': 'How do you want to follow along?',
+    'start.uitleg.achtergrond':
+      'You can also simply turn off the screen or open another app (e.g. navigation or music): WikiPoi keeps telling you, with a bicycle bell and a notification.',
+    'start.uitleg.simulatie': 'Keep the screen on: the simulation stops when the screen is off.',
+    'start.uitleg.scherm': 'Keep the screen on: with the screen off WikiPoi stops telling you.',
+    'start.kaart': 'Map and list',
+    'start.kaartUitleg': 'The screen stays on.',
+    'start.eco': 'Eco screen',
+    'start.ecoUitleg': 'Black screen with pointer and photo; 3 quick taps = back.',
+    'start.terug': 'Back',
+    'gps.achtergrondNiet': 'WikiPoi cannot work with the screen off right now; keep the screen on.',
     'onderweg.test.titel': 'Testing',
-    'onderweg.test.eerstStoppen': 'First stop the ride to choose simulation or background GPS.',
+    'onderweg.test.eerstStoppen': 'First stop the ride to choose the simulation.',
     'onderweg.test.simulatie': 'Test ride at home (simulation): ride along the route without GPS',
-    'onderweg.test.achtergrond': 'Background GPS: keeps working with the screen off (trial, with a fixed notification)',
     'onderweg.test.filter':
       'Filter last ride: {posities} positions; measurements {metingen}, of which discarded {nauwkeurigheid} ' +
       '(accuracy) and {sprong} (jump).',
@@ -526,6 +537,7 @@ export default {
       'for the part of the map you are viewing. MP3s from your own CSV come from the links you entered. ' +
       'These services see your IP address, not who you are.',
     'over.privacyApp':
+      'During a trip WikiPoi also uses your location with the screen off or another app in front; you then see the permanent notification "WikiPoi is following your route". Your location stays on your phone. ' +
       'For the update check, WikiPoi asks GitHub which versions exist; no personal information is sent. ' +
       'You can turn this check off in Settings.',
     'over.privacyWeb':

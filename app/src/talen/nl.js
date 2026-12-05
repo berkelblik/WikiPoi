@@ -380,10 +380,21 @@ export default {
     'onderweg.logboek.verbergen': 'Logboek verbergen',
     'onderweg.logboek.klembord': 'Delen niet beschikbaar; het logboek staat op het klembord.',
     'onderweg.logboek.nietBeschikbaar': 'Delen niet beschikbaar. Kies "Logboek tonen" en kopieer de tekst.',
+    // ---- Startkeuze (0.31.0-beta, R1b) ----
+    'start.titel': 'Hoe wil je onderweg kijken?',
+    'start.uitleg.achtergrond':
+      'Je mag ook gewoon het scherm uitzetten of een andere app openen (bijv. navigatie of muziek): WikiPoi blijft vertellen, met een fietsbel en een melding.',
+    'start.uitleg.simulatie': 'Houd het scherm aan: met het scherm uit stopt de simulatie.',
+    'start.uitleg.scherm': 'Houd het scherm aan: met het scherm uit stopt WikiPoi met vertellen.',
+    'start.kaart': 'Kaart en lijst',
+    'start.kaartUitleg': 'Het scherm blijft aan.',
+    'start.eco': 'Eco-scherm',
+    'start.ecoUitleg': 'Zwart scherm met wijzer en foto; 3× snel tikken = terug.',
+    'start.terug': 'Terug',
+    'gps.achtergrondNiet': 'Met het scherm uit werkt WikiPoi nu niet; houd het scherm aan.',
     'onderweg.test.titel': 'Testen',
-    'onderweg.test.eerstStoppen': 'Stop eerst de rit om simulatie of achtergrond-GPS te kiezen.',
+    'onderweg.test.eerstStoppen': 'Stop eerst de rit om de simulatie te kiezen.',
     'onderweg.test.simulatie': 'Proefrit thuis (simulatie): rit langs de route zonder GPS',
-    'onderweg.test.achtergrond': 'Achtergrond-GPS: blijft werken met het scherm uit (proef, met vaste melding)',
     'onderweg.test.filter':
       'Filter laatste rit: {posities} posities; metingen {metingen}, waarvan weggegooid {nauwkeurigheid} ' +
       '(nauwkeurigheid) en {sprong} (sprong).',
@@ -530,6 +541,7 @@ export default {
       'op bij OpenStreetMap of Esri voor het stuk kaart dat je bekijkt. Mp3\'s uit je eigen CSV komen ' +
       'van de links die jij hebt opgegeven. Deze diensten zien je IP-adres, niet wie je bent.',
     'over.privacyApp':
+      'Tijdens een rit gebruikt WikiPoi je locatie ook met het scherm uit of een andere app vooraan; je ziet dan de vaste melding "WikiPoi volgt uw route". Je locatie blijft op je telefoon. ' +
       'Bij de updatecontrole vraagt WikiPoi bij GitHub welke versies er zijn; daarbij gaat geen ' +
       'persoonlijke informatie mee. Die controle kun je uitzetten bij Instellingen.',
     'over.privacyWeb':

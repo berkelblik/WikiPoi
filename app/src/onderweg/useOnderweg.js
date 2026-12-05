@@ -387,6 +387,8 @@ export function useOnderweg(
   const [positie, setPositie] = useState(null) // { lat, lng, nauwkeurigheid, tijd }
   const [rijrichting, setRijrichting] = useState(null) // graden, of null = onbekend
   const [fout, setFout] = useState(null) // { sleutel, params } of null
+  // R7a (0.31.0-beta): melding als de achtergrond-GPS niet lukte en de gewone GPS het overnam.
+  const [bronMelding, setBronMelding] = useState(null) // { sleutel } of null
   const [voorgelezen, setVoorgelezen] = useState({}) // { [poi.id]: true } deze rit
   const [nuAanHetVoorlezen, setNuAanHetVoorlezen] = useState(null) // label of null
   // POI voor het eco-scherm: { id, klaar } (klaar = uitgesproken), of null.
@@ -606,6 +608,7 @@ export function useOnderweg(
 
   const start = useCallback(async () => {
     setFout(null)
+    setBronMelding(null)
     setPositie(null)
     setRijrichting(null)
     rijrichtingRef.current = null
@@ -658,25 +661,78 @@ export function useOnderweg(
     logboekStopRef.current = beginLogboek(soort, poisRef.current, samenvattingenRef.current)
     accuRef.current.start()
     if (trackOpnemen) track.begin(soort)
+    const opPositie = (pos) => {
+      setFout(null)
+      verwerkGps(pos)
+    }
+    const opFout = (f) => {
+      logboek.noteer('gps-fout', tIn('nl', f.sleutel, f.params))
+      setFout(f)
+    }
+    const opInfo = (tekst) => logboek.noteer('info', tekst)
+    // R7a (0.31.0-beta): lukt de achtergrond-GPS niet (geen toestemming, fout vóór de eerste positie),
+    // dan neemt de gewone GPS het over: de rit gaat door, met het scherm aan.
+    let ontvangen = false
+    let klaarGezet = false
+    let uitgesteld = null
+    let teruggevallen = false
+    const valTerug = async (f) => {
+      if (teruggevallen) return
+      teruggevallen = true
+      logboek.noteer('gps-fout', 'achtergrond-GPS: ' + tIn('nl', f.sleutel, f.params) + '; terug naar voorgrond')
+      setBronMelding({ sleutel: 'gps.achtergrondNiet' })
+      const oud = bronRef.current
+      bronRef.current = null
+      if (oud) await oud.stop()
+      try {
+        const b = await startPositieBron('voorgrond', { onPositie: opPositie, onFout: opFout, onInfo: opInfo })
+        if (!actiefRef.current) {
+          await b.stop()
+          return
+        }
+        bronRef.current = b
+        logboek.noteer('info', `bron actief: ${b.bron}`)
+      } catch (err) {
+        const g = gpsFout(err)
+        logboek.noteer('gps-fout', tIn('nl', g.sleutel, g.params))
+        stopLogboek()
+        setFout(g)
+        actiefRef.current = false
+        setActief(false)
+      }
+    }
+    const handlers =
+      soort === 'achtergrond'
+        ? {
+            onPositie: (pos) => {
+              ontvangen = true
+              opPositie(pos)
+            },
+            onFout: (f) => {
+              if (ontvangen || teruggevallen) return opFout(f)
+              if (!klaarGezet) uitgesteld = uitgesteld || f
+              else valTerug(f)
+            },
+            onInfo: opInfo,
+          }
+        : { onPositie: opPositie, onFout: opFout, onInfo: opInfo }
     try {
-      const bron = await startPositieBron(soort, {
-        onPositie: (pos) => {
-          setFout(null)
-          verwerkGps(pos)
-        },
-        onFout: (f) => {
-          logboek.noteer('gps-fout', tIn('nl', f.sleutel, f.params))
-          setFout(f)
-        },
-        onInfo: (tekst) => logboek.noteer('info', tekst),
-      })
+      let bron = null
+      try {
+        bron = await startPositieBron(soort, handlers)
+      } catch (err) {
+        if (soort !== 'achtergrond') throw err
+        uitgesteld = uitgesteld || gpsFout(err)
+      }
       bronRef.current = bron
+      klaarGezet = true
       // M9a/M4a (0.30.7-beta): mp3 via Android en muziek zachter, alleen met de achtergrond-GPS en
       // WikiPoi niet zichtbaar; spreek.js vraagt dit bij elk geluid opnieuw.
       zetAchtergrond(() => !!bronRef.current && bronRef.current.bron === 'achtergrond' && !schermZichtbaar())
-      logboek.noteer('info', `bron actief: ${bron.bron}`)
+      if (bron) logboek.noteer('info', `bron actief: ${bron.bron}`)
       actiefRef.current = true
       setActief(true)
+      if (uitgesteld) await valTerug(uitgesteld)
     } catch (err) {
       const f = gpsFout(err)
       logboek.noteer('gps-fout', tIn('nl', f.sleutel, f.params))
@@ -1167,6 +1223,7 @@ export function useOnderweg(
     positie,
     rijrichting,
     fout,
+    bronMelding,
     start,
     stop,
     dichtstbij,

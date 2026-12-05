@@ -1,4 +1,4 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.30.7-beta, 5 december)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.31.0-beta, 5 december)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
@@ -175,6 +175,27 @@ dit document vult dat aan met de stand van deze chat.
   hebben 0.30.6 (geen toestel meer met 0.30.0). Na publicatie van 0.30.7-beta controleren of de updatemelding
   op een telefoon met 0.30.6 verschijnt (de updatecontrole telt pre-releases mee).
 
+- **0.31.0-beta (akkoord Peter 5 dec: R3a, R4a, R1b, R2a, R5b, R6a, R7a, R8a, R9a, R10a), gebouwd 5 dec:**
+
+  | Code | Besluit |
+  |---|---|
+  | **R3a/R4a** | Echte rit in de Android-app: Achtergrond-GPS altijd aan; vinkje onder Testen weg. Peter: "werkt Achtergrond-GPS, dan hindert het het eco-scherm niet" — klopt (zichtbaar: zelfde werking, HTML-audio). |
+  | **R1b** | Venster na Route starten: Kaart en lijst · Eco-scherm · Terug, met één zin "Je mag ook gewoon het scherm uitzetten …" (R1a met 4 knoppen niet gekozen: met R3a deed "Scherm uit" hetzelfde als Kaart en lijst). |
+  | **R2a** | Simulatie/webversie: zelfde venster, zin "Houd het scherm aan …". |
+  | **R5b** | Geen "Onthoud mijn keuze". |
+  | **R6a** | Handleiding hoofdstuk 5 + FAQ, 6 talen, klikproef 360 px (nl, fr): geen fouten, geen afgekapte tekst. |
+  | **R7a** | Achtergrond-GPS mislukt (fout vóór de eerste positie) → gewone GPS neemt over + melding "Met het scherm uit werkt WikiPoi nu niet; houd het scherm aan." |
+  | **R8a** | Privacy NL+EN en Over → Privacy: locatie ook met het scherm uit, blijft op de telefoon. |
+  | **R9a** | Releasetekst `docs/release/0.31.0-beta.md`; README had geen "proefoptie"-tekst. |
+  | **R10a** | Proefrit door Peter, ook één rit op de Motorola G56 (Android 15). |
+
+  Gecontroleerd: 35 tests, oxlint, webbuild, klikproef. Niet in de cloud: APK en de terugval R7a (alleen op een
+  telefoon te zien, bijv. door locatietoestemming op "Alleen deze keer"/weigeren te zetten).
+- **Proefrit 0.31.0-beta (Peter):** Route starten → venster; Kaart en lijst, dan scherm uit: bel, melding, muziek
+  zachter; logboek `bron actief: achtergrond`. Eco-scherm-knop in het venster. Terug: niets gestart. Simulatie:
+  venster met "Houd het scherm aan". Motorola: zelfde rit. Ook nog: mp3 van een eigen POI met het scherm uit
+  (POIClaude met de Staringkoepel-link in de kolom mp3) en "Track laatste rit" na een simulatie.
+
 ### Eerstvolgende stappen (in deze volgorde)
 
 1. ✔ APK 0.30.0-beta gebouwd en geïnstalleerd (Peter, 3 dec).
@@ -272,7 +293,8 @@ webversie https://wikipoi.europoi.nl .
 | 0.30.6-beta | ✔ gebouwd: S1b eco-scherm niet meer vanzelf bij de start |
 | 0.30.6-beta | ✔ proefrit 5 dec goed; publiceren (P1a) |
 | 0.30.7-beta | ✔ gebouwd: M9a/M9-j/M4a/M10a/M11a (eigen Android-onderdeel: mp3 op de achtergrond, muziek zachter), S3a; **proefrit Peter nog te doen** |
-| 0.31.0-beta | R1a–R6a: startkeuze "Hoe wil je onderweg kijken?" |
+| 0.31.0-beta | ✔ gebouwd: R1b/R2a/R3a/R4a/R5b/R6a/R7a/R8a/R9a: startkeuze + Achtergrond-GPS altijd aan; **proefrit nog te doen** (R10a) |
+| daarna | voorstel nodig: Z2 (GPS zuiniger?), N2d-b (foto in de melding), W1/E1, publicatie 0.31.0-beta |
 | later | N2d-b: foto in de melding (eigen Android-code); N3: zwevende popup (alleen als N2 niet volstaat) |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
 
@@ -353,5 +375,6 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.30.7-beta. Lees CLAUDE.md en OVERDRACHT.md.
-> Uitslag proefrit 0.30.7-beta: [hier je bevindingen invullen] (logboek, GPX bijgevoegd). Volgende: R1a–R6a (0.31.0-beta).
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.31.0-beta. Lees CLAUDE.md en OVERDRACHT.md.
+> Uitslag proefrit 0.31.0-beta (Poco + Motorola): [bevindingen per testpunt] (logboek, GPX bijgevoegd).
+> Volgende: publiceren 0.31.0-beta en een voorstel voor de volgende stap.

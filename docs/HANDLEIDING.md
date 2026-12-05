@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.30.7-beta · december 2026 · Nederlands**
+**Voor versie 0.31.0-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -176,23 +176,30 @@ moet gelijk zijn aan de naam van de route in EuroPoi. Tik op **CSV delen of opsl
 3. Tik op **Route starten**. Ontbreken er nog samenvattingen, dan haalt WikiPoi die eerst op (internet
    nodig). Met **Nu starten zonder** start je meteen; de teksten worden dan onderweg nog gebruikt zodra
    ze binnen zijn.
-4. Je ziet de **kaart** met je positie en de lijst met de eerstvolgende POI's. Wil je de accu sparen, tik
-   dan op **Eco-scherm**: zwart scherm, en bij een POI de wijzer op de klok. Met **3× snel tikken** ga je
-   terug naar het gewone scherm. (Tot 0.30.5-beta ging het eco-scherm vanzelf open bij de start.)
+4. Sinds 0.31.0-beta vraagt WikiPoi eerst **"Hoe wil je onderweg kijken?"**:
+   - **Kaart en lijst** — je ziet de kaart met je positie en de eerstvolgende POI's; het scherm blijft aan.
+   - **Eco-scherm** — zwart scherm, en bij een POI de wijzer op de klok en de foto; spaart de accu. Met
+     **3× snel tikken** ga je terug naar het gewone scherm.
+   - **Terug** — er wordt niets gestart.
+
+   Je mag in beide gevallen ook gewoon het **scherm uitzetten** of een **andere app** openen (bijv.
+   navigatie of muziek): WikiPoi blijft vertellen, met een fietsbel en een melding (zie hieronder). Tijdens
+   de rit kun je het eco-scherm ook nog openen met de knop **Eco-scherm**.
 
 **Eco-scherm is niet hetzelfde als "op de achtergrond".** Het eco-scherm ziet er zwart uit, maar het scherm
 staat **aan** en WikiPoi draait gewoon op de voorgrond. Zet je het scherm uit of open je een andere app,
-dan werkt WikiPoi alleen verder met **Achtergrond-GPS** (zie hieronder). Bij de simulatie ("Proefrit thuis")
-moet het scherm altijd aan blijven. (Gepland: na **Route starten** een vraag "Hoe wil je onderweg kijken?"
-met de keuzes Scherm uit of andere app, Eco-scherm, Kaart en lijst, of Terug.)
+dan werkt WikiPoi op de achtergrond verder (**Achtergrond-GPS**, zie hieronder). Bij de simulatie ("Proefrit
+thuis") en in de webversie moet het scherm altijd aan blijven; het venster bij de start zegt dat ook.
 
-**Scherm uit?** WikiPoi houdt het scherm aan; het zwarte eco-scherm spaart de accu. Onder **Testen**
-(onderaan stap 8) staat de proefoptie **Achtergrond-GPS**: dan zou WikiPoi ook met het scherm uit moeten
-blijven werken, met een vaste melding "WikiPoi volgt uw route" in de meldingenbalk. Deze optie is nog in
-de proeffase; op sommige telefoons (o.a. Xiaomi/Poco) moet je dan bij de app-instellingen de
-batterijbesparing voor WikiPoi uitzetten.
+**Scherm uit?** Sinds 0.31.0-beta gebruikt de app bij een echte rit altijd **Achtergrond-GPS**: WikiPoi blijft
+werken met het scherm uit of een andere app vooraan, met een vaste melding "WikiPoi volgt uw route" in de
+meldingenbalk zolang de rit loopt. Bij de eerste start kan Android om toestemming voor meldingen vragen.
+Op sommige telefoons (o.a. Xiaomi/Poco) moet je bij de app-instellingen de batterijbesparing voor WikiPoi
+uitzetten, anders stopt Android WikiPoi met het scherm uit. Lukt Achtergrond-GPS niet (bijv. geen
+toestemming), dan neemt de gewone GPS het over en zie je "Met het scherm uit werkt WikiPoi nu niet; houd
+het scherm aan." (Tot 0.30.7-beta was Achtergrond-GPS een proefoptie onder Testen.)
 
-**Melding bij een POI** (sinds 0.30.1-beta, alleen met Achtergrond-GPS): staat het scherm uit of heb je
+**Melding bij een POI** (sinds 0.30.1-beta): staat het scherm uit of heb je
 een andere app vooraan (bijv. een navigatie- of muziekapp), dan klinkt de fietsbel als **meldingsgeluid**
 en komt er een melding bij, bijv. "🕑 Hervormde kerk — op 2 uur · 100 m". Sinds 0.30.3-beta springt die
 melding **niet** over je navigatie- of muziekapp heen: onderweg hoort je aandacht bij de weg, WikiPoi
@@ -208,8 +215,7 @@ dan opent WikiPoi met het eco-scherm voor die POI, mét foto.
   Daar kun je hem ook uitzetten of het geluid veranderen.
 - Een foto in de melding zelf kan nog niet; die zie je na het tikken.
 
-**Muziek en mp3 met het scherm uit** (sinds 0.30.7-beta, alleen met Achtergrond-GPS en WikiPoi niet in
-beeld):
+**Muziek en mp3 met het scherm uit** (sinds 0.30.7-beta, alleen als WikiPoi niet in beeld is):
 - Luister je naar muziek (bijv. Spotify), dan gaat die **zachter** zolang WikiPoi een POI voorleest of een
   mp3 afspeelt, en daarna weer op het oude volume. (Sommige muziekapps pauzeren in plaats van zachter te
   gaan.) Met WikiPoi in beeld of met het eco-scherm verandert er niets.
@@ -259,7 +265,6 @@ Onderaan stap 8 staat het inklapbare kopje **Testen**:
 - **Proefrit thuis (simulatie)** — WikiPoi rijdt de route na zonder GPS, zodat je thuis kunt horen hoe
   het werkt. Met ×1/×5/×10 versnel je de rit; met **Naar volgende POI** spring je verder. Sinds
   0.30.7-beta bewaart de simulatie geen track: "Track laatste rit …" blijft de laatste echte rit.
-- **Achtergrond-GPS** — proefoptie (zie hierboven bij "Scherm uit?").
 - Na een rit de regels "Track laatste rit …" en "Filter laatste rit …" (voor de maker).
 
 ---
@@ -524,7 +529,8 @@ Het logboek wordt in de webversie als bestand gedownload. Gebruik voor echte rit
   OpenStreetMap of Esri. Mp3's uit je eigen CSV komen van de links die jij opgeeft. Deze diensten zien je
   IP-adres, niet wie je bent.
 - Met een DeepL-sleutel gaan de te vertalen teksten naar DeepL (zonder je locatie; alleen in de app).
-- Meldingen bij een POI (alleen met Achtergrond-GPS) maakt je telefoon zelf; er gaat niets naar buiten.
+- Meldingen bij een POI maakt je telefoon zelf; er gaat niets naar buiten. Tijdens een rit gebruikt WikiPoi je
+  locatie ook met het scherm uit (vaste melding "WikiPoi volgt uw route"); je locatie blijft op je telefoon.
   Ze kunnen op het vergrendelscherm te zien zijn.
 - De updatecontrole vraagt bij GitHub welke versies er zijn (zonder persoonlijke gegevens; alleen in de
   app); uit te zetten in Instellingen.
@@ -572,20 +578,18 @@ werken ook offline. Voor GPS is geen internet nodig. De kaart heeft wel internet
 internet kunnen ontbrekende samenvattingen niet meer worden opgehaald.
 
 **Ik hoor geen fietsbel als het scherm uit is.**
-Met Achtergrond-GPS komt de bel dan van de melding "POI in de buurt" en volgt hij het **meldingsvolume**.
+Met het scherm uit komt de bel van de melding "POI in de buurt" en volgt hij het **meldingsvolume**.
 Zet dat volume hoger en zet Niet storen uit. Kijk ook in Android → Apps → WikiPoi → Meldingen of
-"POI in de buurt" aan staat en geluid heeft. Zonder Achtergrond-GPS werkt WikiPoi alleen met het scherm aan
-(eco-scherm).
+"POI in de buurt" aan staat en geluid heeft. Op Xiaomi/Poco: zet de batterijbesparing voor WikiPoi uit.
 
 **De mp3 van mijn eigen POI speelt niet met het scherm uit.**
-Sinds 0.30.7-beta speelt een mp3 ook met het scherm uit of een andere app vooraan, als **Achtergrond-GPS**
-aan staat. Zonder Achtergrond-GPS werkt WikiPoi alleen met het scherm aan. Hoor je toch de tekst in plaats
+Sinds 0.30.7-beta speelt een mp3 ook met het scherm uit of een andere app vooraan. Hoor je toch de tekst in plaats
 van de mp3, dan begon de mp3 niet binnen 7 seconden: de link werkt niet (meer), er is geen internet en geen
 bewaarde kopie, of het bestand is net gekozen en nog niet bewaard. Het logboek ("Logboek delen") noemt de
 reden bij `mp3-fout`. De mp3 volgt het **mediavolume**, net als het voorlezen.
 
 **Mijn muziek gaat zachter als WikiPoi iets vertelt.**
-Dat is de bedoeling (sinds 0.30.7-beta, alleen met Achtergrond-GPS en WikiPoi niet in beeld): zo hoor je de
+Dat is de bedoeling (sinds 0.30.7-beta, alleen als WikiPoi niet in beeld is): zo hoor je de
 POI goed. Daarna gaat de muziek weer op het oude volume. Sommige muziekapps pauzeren in plaats van zachter te
 gaan; dat bepaalt die app zelf.
 
@@ -614,8 +618,8 @@ Namen worden bewust nooit vertaald: "Burg Altena" staat zo op de borden ter plaa
 De aankondiging volgt de taal van je telefoon, zodat je de richting altijd begrijpt (hoofdstuk 6.7).
 
 **Werkt WikiPoi met het scherm uit?**
-In de Android-app met de proefoptie **Achtergrond-GPS** (onder Testen in stap 8). Zonder die optie
-gebruik je het eco-scherm. In de webversie kan het niet:
+In de Android-app wel: sinds 0.31.0-beta altijd (Achtergrond-GPS, met een vaste melding). In de webversie kan
+het niet:
 houd daar het scherm aan (het zwarte eco-scherm spaart dan de accu).
 
 **Kan ik WikiPoi op een iPhone gebruiken?**

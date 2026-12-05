@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 5 december 2026, versie **0.30.7-beta** (mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 5 december 2026, versie **0.31.0-beta** (startkeuze "Hoe wil je onderweg kijken?" + Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -204,6 +204,15 @@ foutmeldingen in gewone taal + Api-User-Agent).
   `mp3-start kopie … [android]`, `muziek zachter` / `zachter geweigerd` / `weer normaal`. In de cloud niet te bouwen
   (dl.google.com geblokkeerd); compileercontrole met `javac` tegen `org.robolectric:android-all` (Maven Central) +
   kleine stubs van de Capacitor-klassen. blob:-adressen (net gekozen, nog niet bewaard) blijven HTML-audio.
+- **Startkeuze en Achtergrond-GPS altijd aan** (0.31.0-beta, R1b/R2a/R3a/R4a/R5b/R7a/R8a): `onderweg/StartKeuze.jsx`
+  (opmaak `KeuzeVenster.css` + `.keuze-sub`): na een tik op Route/Simulatie starten "Hoe wil je onderweg kijken?" →
+  Kaart en lijst · Eco-scherm · Terug; uitleg `start.uitleg.achtergrond` (echte rit in de app) / `.simulatie` /
+  `.scherm` (webversie). `routeStarten({ eco })`; `ECO_BIJ_START` vervallen; geen "onthoud" (R5b). Onderweg.jsx:
+  `achtergrondGekozen = achtergrondMogelijk() && !simulatieGekozen`; vinkje onder Testen weg (Testen: simulatie +
+  filterregel). R7a in `useOnderweg.start`: fout van de achtergrond-GPS vóór de eerste positie (of addWatcher
+  gooit) → `valTerug`: logboek `gps-fout achtergrond-GPS: …; terug naar voorgrond`, voorgrond starten,
+  `bronMelding` = `gps.achtergrondNiet` (in stap 8 onder de fout). Privacy NL/EN + `over.privacyApp` (6 talen):
+  locatie ook met het scherm uit, blijft op de telefoon.
 - **Simulatie en track** (0.30.7-beta, S3a): `track.begin(bron, { bewaren: false })` bij de simulatie: alleen in het
   geheugen, de bewaarde track van de laatste echte rit blijft.
 - **Accu** (0.30.2-beta, Z1a): `onderweg/accu.js` (puur: `maakAccuMeter({ meet, noteer, nu })` met `start`/`tik`/
@@ -278,7 +287,8 @@ onder Testen; B3a: logboek laatste rit altijd zichtbaar, buiten Testen; B4b: `EC
 **0.30.4-beta** (M7a: één bel per POI, melding niet meer bijwerken; M8a: melding echt weg na de cirkel).
 **0.30.5-beta** (W2a: webversie in één bundel; voorlezen faalde in een tabblad van vóór een update).
 **0.30.6-beta** (S1b: `ECO_BIJ_START = false`, eco-scherm alleen via de knop; tot R1a de startkeuze brengt).
-**0.30.7-beta** (M9a/M9-j/M4a/M10a/M11a: eigen Android-onderdeel voor mp3 en muziek zachter op de achtergrond; S3a).
+**0.30.7-beta** (M9a/M9-j/M4a/M10a/M11a: eigen Android-onderdeel voor mp3 en muziek zachter op de achtergrond; S3a; gepubliceerd 5 dec).
+**0.31.0-beta** (R1b startkeuze, R2a, R3a/R4a Achtergrond-GPS altijd aan, R5b, R6a, R7a terugval, R8a privacy, R9a).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
@@ -293,7 +303,8 @@ Open / eerstvolgend:
    uit) goed, melding hing (→ **0.30.3-beta: M1a/M2a/M5a**), Spotify niet zachter (→ M4, later). Proefrit 0.30.3 (4 dec
    middag): ± 10 bellen, melding bleef staan (→ **0.30.4-beta**), mp3 eigen POI niet op de achtergrond. Proefrit
    0.30.6 (5 dec): één bel per POI, melding weg, kaart na de start: goed; mp3 Staringkoepel op de achtergrond nog
-   niet (→ **0.30.7-beta**, gebouwd 5 dec, **proefrit nog te doen**). Volgende: **startkeuze R1a–R6a** (0.31.0-beta). Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N2d-b (foto in de
+   niet (→ **0.30.7-beta**; proefrit 5 dec middag: muziek zachter werkt, bel/melding goed; mp3 op de achtergrond nog
+   niet getest; gepubliceerd, updatemelding werkt). **0.31.0-beta** gebouwd 5 dec: proefrit nog te doen (ook Motorola, R10a). Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N2d-b (foto in de
    melding, eigen native code) en N3 (zwevende popup), zie OVERDRACHT.md.
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
    Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).

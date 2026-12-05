@@ -404,11 +404,21 @@ export default {
     'onderweg.logboek.klembord': 'Condivisione non disponibile; il registro è stato copiato negli appunti.',
     'onderweg.logboek.nietBeschikbaar':
       'Condivisione non disponibile. Scegli «Mostra registro» e copia il testo.',
+    // ---- Startkeuze (0.31.0-beta, R1b) ----
+    'start.titel': 'Come vuoi seguire il percorso?',
+    'start.uitleg.achtergrond':
+      'Puoi anche semplicemente spegnere lo schermo o aprire un’altra app (ad es. navigazione o musica): WikiPoi continua a raccontare, con un campanello e una notifica.',
+    'start.uitleg.simulatie': 'Tieni lo schermo acceso: a schermo spento la simulazione si ferma.',
+    'start.uitleg.scherm': 'Tieni lo schermo acceso: a schermo spento WikiPoi smette di raccontare.',
+    'start.kaart': 'Mappa ed elenco',
+    'start.kaartUitleg': 'Lo schermo resta acceso.',
+    'start.eco': 'Schermo eco',
+    'start.ecoUitleg': 'Schermo nero con lancetta e foto; 3 tocchi rapidi = indietro.',
+    'start.terug': 'Indietro',
+    'gps.achtergrondNiet': 'Ora WikiPoi non può funzionare a schermo spento; tieni lo schermo acceso.',
     'onderweg.test.titel': 'Test',
-    'onderweg.test.eerstStoppen': 'Ferma prima il giro per scegliere la simulazione o il GPS in background.',
+    'onderweg.test.eerstStoppen': 'Ferma prima il giro per scegliere la simulazione.',
     'onderweg.test.simulatie': 'Prova a casa (simulazione): percorri il percorso senza GPS',
-    'onderweg.test.achtergrond':
-      'GPS in background: continua a funzionare a schermo spento (prova, con una notifica fissa)',
     'onderweg.test.filter':
       'Filtro dell’ultimo giro: {posities} posizioni; misurazioni {metingen}, di cui scartate ' +
       '{nauwkeurigheid} (precisione) e {sprong} (salto).',
@@ -557,6 +567,7 @@ export default {
       'o Esri per la parte di mappa che stai guardando. Gli MP3 del tuo CSV vengono dai link che hai ' +
       'indicato. Questi servizi vedono il tuo indirizzo IP, non chi sei.',
     'over.privacyApp':
+      'Durante un giro WikiPoi usa la tua posizione anche a schermo spento o con un’altra app in primo piano; vedrai allora la notifica fissa. La tua posizione resta sul telefono. ' +
       'Per il controllo degli aggiornamenti WikiPoi chiede a GitHub quali versioni esistono; non viene ' +
       'inviato alcun dato personale. Puoi disattivare questo controllo nelle Impostazioni.',
     'over.privacyWeb':

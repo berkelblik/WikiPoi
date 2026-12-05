@@ -1,6 +1,6 @@
 # WikiPoi privacy statement
 
-**For version 0.30.2-beta · 3 December 2026 · English** · [Nederlandse versie](PRIVACY.md)
+**For version 0.31.0-beta · 5 December 2026 · English** · [Nederlandse versie](PRIVACY.md)
 
 ## In short
 
@@ -40,12 +40,13 @@ WikiPoi stores on your device (in the app, or in the browser for the web version
 - your **own POIs and mp3 files** (stored offline);
 - the **track** and the **log** of your last trip.
 
-Your location is only used **while a route is running**. With the trial option **Background GPS** this
-continues with the screen off or another app in front; you then always see the permanent notification
-"WikiPoi is following your route" until you stop the route. WikiPoi does not ask for permission to use
-your location in the background.
+Your location is only used **while a route is running**. Since 0.31.0-beta this always continues in the app
+with the screen off or another app in front (**Background GPS**); you then always see the permanent
+notification "WikiPoi is following your route" until you stop the route. Your location stays on your phone.
+WikiPoi does not ask for permission to use your location in the background (it works with a visible
+notification).
 
-**Notifications** (since 0.30.1-beta, only with Background GPS): when WikiPoi is not visible, the POI being
+**Notifications** (since 0.30.1-beta): when WikiPoi is not visible, the POI being
 read aloud gets a notification with the bicycle bell, its name, the clock direction and the distance. The
 notification is created by your phone itself; nothing is sent anywhere. It may also be visible on the
 **lock screen** (adjustable in Android: Settings → Notifications).
@@ -54,9 +55,9 @@ notification is created by your phone itself; nothing is sent anywhere. It may a
 
 | Permission | Used for |
 |---|---|
-| Location (precise) | knowing where you are, so WikiPoi reads aloud at the right moment (only while the app is open) |
+| Location (precise) | knowing where you are, so WikiPoi reads aloud at the right moment (only while a route is running, also with the screen off) |
 | Internet | requesting data from the services above |
-| Notifications | the permanent notification of Background GPS and the notification per POI (only with Background GPS) |
+| Notifications | the permanent notification during a trip and the notification per POI |
 
 ## Sharing
 

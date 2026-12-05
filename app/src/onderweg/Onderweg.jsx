@@ -10,7 +10,9 @@
  * POI toont; openen met de knop "Eco-scherm", sluiten met 3× tikken. Met
  * "Opnieuw beluisteren" (ook na afloop, voor de laatst voorgelezen POI)
  * wordt de toelichting nog een keer voorgelezen, bijv. na lawaai onderweg.
- * ECO_BIJ_START = false (sinds 0.30.6-beta, S1b): het opent niet vanzelf bij de start.
+ * Startkeuze (0.31.0-beta, R1b/R2a): na "Route starten" eerst het venster "Hoe wil je onderweg
+ * kijken?" (StartKeuze.jsx): Kaart en lijst · Eco-scherm · Terug. Het eco-scherm opent alleen als je
+ * dat kiest (of met de knop). Geen "onthoud mijn keuze" (R5b).
  *
  * Simulatie (testmodus, TEST_SIMULATIE): rit langs de geladen route zonder
  * GPS, om trigger en eco-scherm thuis te testen. Snelheid volgt de
@@ -21,11 +23,11 @@
  * De kaart volgt de positie; na zelf schuiven zet "Volg mij" het volgen
  * weer aan. Bij de simulatie is dat de gesimuleerde positie.
  *
- * Proef achtergrond-GPS (TEST_ACHTERGROND): vinkje "Achtergrond-GPS"
- * (alleen in de Android-app); de positie komt dan van een voorgrondservice
- * met vaste melding, zodat de app ook met het scherm uit blijft werken. Na
- * afloop toont stap 8 het logboek van de laatste rit (logboek.js), met
- * knoppen om het te bekijken en te delen.
+ * Achtergrond-GPS (sinds 0.31.0-beta altijd bij een echte rit in de Android-app, R3a/R4a; daarvoor een
+ * proefoptie onder Testen): de positie komt van een voorgrondservice met vaste melding, zodat de app
+ * ook met het scherm uit of een andere app vooraan blijft werken. Lukt dat niet, dan neemt de gewone
+ * GPS het over (R7a, melding bronMelding). Na afloop toont stap 8 het logboek van de laatste rit
+ * (logboek.js), met knoppen om het te bekijken en te delen.
  *
  * 0.18.0: de triggerstraal staat als cirkel op de kaart, de afgelegde
  * track als groene lijn (track.js).
@@ -69,6 +71,7 @@ import { achtergrondMogelijk } from './positieBron.js'
 import { logboek, analyseer, alsTekst, duurTekst, tijdTekst } from './logboek.js'
 import EcoScherm from './EcoScherm.jsx'
 import KeuzeVenster from './KeuzeVenster.jsx'
+import StartKeuze from './StartKeuze.jsx'
 import { ophalenVoorStart, ophaalMelding, ophaalLogregel } from './samenvattingVoorStart.js'
 import { SIM_SNELHEID_KMU, SIM_VERSNELLINGEN } from './simulatie.js'
 import { formatAfstand, afstand } from './geo.js'
@@ -89,17 +92,11 @@ function download(inhoud, naam, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-// true = eco-scherm meteen bij "Route starten" (0.30.0-beta, B4b). false = de kaart en de lijst
-// blijven zichtbaar en je opent het eco-scherm met de knop (0.30.6-beta, S1b: een zwart scherm
-// zonder uitleg verraste, ook bij de simulatie). Later kiest de gebruiker bij de start (R1a).
-const ECO_BIJ_START = false
-
 // Testfase: true = keuze "Proefrit thuis (simulatie)" onder Testen zichtbaar (bèta, B2a).
 // Vóór 1.0.0: false.
 const TEST_SIMULATIE = true
 
-// Proef achtergrond-GPS: true = keuze "Achtergrond-GPS" zichtbaar (alleen in
-// de Android-app) en het logboek van de laatste rit onder de knoppen.
+// Testfase: true = regel "Filter laatste rit …" onder Testen (voor de maker).
 const TEST_ACHTERGROND = true
 
 // Hoogte van de kaart in stap 8 (kleiner dan bij stap 5, zodat de lijst
@@ -200,7 +197,8 @@ function Onderweg({
   const openEcoVoorMelding = useCallback(() => setEcoOpen(true), [])
   const [simAan, setSimAan] = useState(false)
   const [simMelding, setSimMelding] = useState('')
-  const [achtergrondAan, setAchtergrondAan] = useState(false)
+  // Venster "Hoe wil je onderweg kijken?" open (R1b).
+  const [startVraag, setStartVraag] = useState(false)
   const [logboekTonen, setLogboekTonen] = useState(false)
   const [logboekMelding, setLogboekMelding] = useState('')
   const [trackOpnemen, setTrackOpnemen] = useState(laadTrackOpnemen)
@@ -210,14 +208,15 @@ function Onderweg({
   const [weggegooid, setWeggegooid] = useState(false)
   const simulatieMogelijk =
     TEST_SIMULATIE && Array.isArray(routePunten) && routePunten.length >= 2
-  const achtergrondKeuze = TEST_ACHTERGROND && achtergrondMogelijk()
   const simulatieGekozen = simulatieMogelijk && simAan
-  const achtergrondGekozen = achtergrondKeuze && achtergrondAan && !simulatieGekozen
+  // R3a (0.31.0-beta): een echte rit in de Android-app gebruikt altijd de achtergrond-GPS.
+  const achtergrondGekozen = achtergrondMogelijk() && !simulatieGekozen
   const {
     actief,
     positie,
     rijrichting,
     fout,
+    bronMelding,
     start,
     stop,
     dichtstbij,
@@ -390,8 +389,9 @@ function Onderweg({
 
   // "Route starten" (0.20.0, R1a): eerst de ontbrekende samenvattingen
   // ophalen (hoogstens 30 s, knop "Nu starten zonder"), dan pas starten.
-  // Bij simulatie niet wachten.
-  const routeStarten = async () => {
+  // Bij simulatie niet wachten. eco (0.31.0-beta, R1b): eco-scherm openen.
+  const routeStarten = async ({ eco = false } = {}) => {
+    setStartVraag(false)
     if (ophalen) return
     setSimMelding('')
     setTrackMelding('')
@@ -417,7 +417,7 @@ function Onderweg({
     start()
     const regel = ophaalLogregel(uitkomst)
     if (regel) logboek.noteer('info', regel)
-    if (ECO_BIJ_START) setEcoOpen(true)
+    if (eco) setEcoOpen(true)
   }
 
   const nuStartenZonder = () => {
@@ -438,7 +438,7 @@ function Onderweg({
   // Eigen POI's (CSV) hebben geen samenvatting nodig.
   const zonderSamenvatting = pois.filter((p) => !p.eigen && !(p.id in (summariesById || {}))).length
 
-  const testenZichtbaar = simulatieMogelijk || achtergrondKeuze || (TEST_ACHTERGROND && vorigeTrack)
+  const testenZichtbaar = simulatieMogelijk || (TEST_ACHTERGROND && vorigeTrack)
 
   return (
     <>
@@ -475,7 +475,7 @@ function Onderweg({
       <button
         type="button"
         className={actief ? 'btn btn-pink btn-wide' : 'btn btn-green btn-wide'}
-        onClick={actief ? routeStoppen : routeStarten}
+        onClick={actief ? routeStoppen : () => setStartVraag(true)}
         disabled={!!ophalen}
       >
         {actief
@@ -561,6 +561,7 @@ function Onderweg({
         </>
       )}
       {fout && <p className="error">{t(fout.sleutel, fout.params)}</p>}
+      {actief && bronMelding && <p className="muted">{t(bronMelding.sleutel)}</p>}
       {actief && !positie && !fout && <p className="muted">{t('onderweg.wachtGps')}</p>}
       {actief && positie && (
         <p className="muted">
@@ -712,7 +713,7 @@ function Onderweg({
             {t('onderweg.test.titel')}
           </summary>
           <div style={{ marginTop: '8px' }}>
-            {actief && (simulatieMogelijk || achtergrondKeuze) && (
+            {actief && simulatieMogelijk && (
               <p className="muted">{t('onderweg.test.eerstStoppen')}</p>
             )}
             {simulatieMogelijk && !actief && (
@@ -722,19 +723,6 @@ function Onderweg({
               >
                 <input type="checkbox" checked={simAan} onChange={(e) => setSimAan(e.target.checked)} />
                 {t('onderweg.test.simulatie')}
-              </label>
-            )}
-            {achtergrondKeuze && !actief && !simulatieGekozen && (
-              <label
-                className="muted"
-                style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}
-              >
-                <input
-                  type="checkbox"
-                  checked={achtergrondAan}
-                  onChange={(e) => setAchtergrondAan(e.target.checked)}
-                />
-                {t('onderweg.test.achtergrond')}
               </label>
             )}
             {TEST_ACHTERGROND && vorigeTrack && vorigeTrack.ruw && vorigeTrack.ruw.length > 0 && (
@@ -764,6 +752,14 @@ function Onderweg({
         />
       )}
       {actief && keuze && <KeuzeVenster keuze={keuze} onKies={kies} onLater={keuzeLater} />}
+      {!actief && startVraag && (
+        <StartKeuze
+          uitleg={achtergrondGekozen ? 'achtergrond' : simulatieGekozen ? 'simulatie' : 'scherm'}
+          onKaart={() => routeStarten()}
+          onEco={() => routeStarten({ eco: true })}
+          onTerug={() => setStartVraag(false)}
+        />
+      )}
     </>
   )
 }
