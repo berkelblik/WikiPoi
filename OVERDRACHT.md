@@ -1,4 +1,4 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.30.6-beta, 4 december)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.30.7-beta, 5 december)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
@@ -129,6 +129,41 @@ dit document vult dat aan met de stand van deze chat.
   met foto? Na afloop het logboek delen (regels `melding`, `bel-melding`, `melding-fout`). Bij de eerste start:
   Android kan om toestemming voor meldingen vragen.
 
+- **Proefrit Almen 5 dec (0.30.6-beta, Achtergrond-GPS, 09:45–10:37, 12,9 km, scherm verborgen):** één bel per POI
+  (kerk, monument, Staringkoepel) ✔; melding weg na de cirkel (monument) of na tikken ✔; meldingen zonder
+  `melding-fout` ✔; kaart zichtbaar na de start (S1b) ✔; GPS 3213 posities, gat max. 1,6 s ✔; accu 89 → 82% in 52 min
+  (±8%/uur, zelfde als 4 dec). ✘ Staringkoepel-mp3 op de achtergrond: kopie en link "begon niet binnen 7 s" →
+  voorgelezen. Na tikken (WikiPoi zichtbaar) speelde de kopie volledig, óók nadat het scherm weer uitging: een
+  lopende HTML-mp3 gaat door, alleen *starten* op de achtergrond lukt niet. Klein: een simulatie (4 dec 21:50)
+  had de track van de laatste echte rit overschreven (→ S3a). Peters bevindingen per testpunt ontbraken in het
+  bericht ("…"); beoordeeld op logboek, GPX en twee schermafdrukken.
+- **0.30.7-beta (akkoord Peter 5 dec: P1a, M9a, M9-j, M4a, M10a, M11a, S3a), gebouwd 5 dec:**
+
+  | Code | Besluit |
+  |---|---|
+  | **P1a** | 0.30.6-beta publiceren als Release (Peter, Codespace), vóór 0.30.7. |
+  | **M9a** | Eigen Android-onderdeel WikiPoiAudio (MediaPlayer): mp3 eigen POI op de achtergrond (kopie, anders link), alleen Achtergrond-GPS + WikiPoi niet zichtbaar; 7 s en terugval blijven. |
+  | **M9-j** | In Java (geen Kotlin-instellingen in Gradle). |
+  | **M4a** | Muziek zachter (audio focus MAY_DUCK) van de bel tot het einde van de wachtrij; alleen op de achtergrond. M4b (pauzeren) en M4c (ook zichtbaar) niet gekozen. |
+  | **M10a** | Logboek `… [android]`, `muziek zachter` / `zachter geweigerd` / `weer normaal`. |
+  | **M11a** | Handleiding (hoofdstuk 5 + 2 vragen), releasetekst `docs/release/0.30.7-beta.md`; privacy ongewijzigd. |
+  | **S3a** | Simulatie bewaart geen track (`track.begin(bron, { bewaren: false })`). |
+
+  Techniek: zie CLAUDE.md "Eigen Android-onderdeel WikiPoiAudio". Gecontroleerd in de cloud: 35 tests, oxlint
+  (geen nieuwe meldingen), webbuild (één bundel), `javac` van de Java-code tegen android-all 16 (Maven Central)
+  met stubs van de Capacitor-klassen (alleen de verouderde-API-melding voor Android 7), klikproef web
+  (simulatie, eigen POI met mp3-link via `context.route`: bel, aankondiging, mp3-start/einde link zonder
+  `[android]`, geen `muziek`-regels, geen fouten, geen track in de opslag). **Niet** getest: de echte APK-bouw
+  (dl.google.com geblokkeerd in de cloud) en het onderdeel op de telefoon. Als de bouw in de Codespace faalt:
+  foutmelding naar de volgende chat.
+- **Proefrit 0.30.7-beta (Peter):** Achtergrond-GPS aan, Spotify (of andere muziek) aan, Route starten, scherm uit.
+  Langs kerk/monument (voorlezen) en de Staringkoepel (mp3). Letten op: gaat de muziek zachter tijdens bel +
+  voorlezen en daarna weer normaal? Speelt de Staringkoepel-mp3 met het scherm uit? Logboek: `mp3-start kopie …
+  [android]`, `mp3-einde kopie`, `muziek zachter`, `muziek weer normaal`. Daarna Proefrit thuis: "Track laatste rit"
+  moet de echte rit blijven. **Updatemelding:** 0.30.6-beta is gepubliceerd (5 dec, APK 4,6 MB); beide telefoons
+  hebben 0.30.6 (geen toestel meer met 0.30.0). Na publicatie van 0.30.7-beta controleren of de updatemelding
+  op een telefoon met 0.30.6 verschijnt (de updatecontrole telt pre-releases mee).
+
 ### Eerstvolgende stappen (in deze volgorde)
 
 1. ✔ APK 0.30.0-beta gebouwd en geïnstalleerd (Peter, 3 dec).
@@ -140,7 +175,7 @@ dit document vult dat aan met de stand van deze chat.
 3. ✔ **0.30.1-beta: N1a + N2a** en **0.30.2-beta: Z1a** gebouwd (3 dec). **Nu: APK 0.30.2-beta bouwen en proefrit (Peter)**;
    daarna **R1a–R6a** (startkeuze) bouwen, met R3a of R3b afhankelijk van de proefrit.
    ✔ Proefrit 4 dec gedaan → **0.30.3-beta** (M1a/M2a/M5a) gebouwd; ✔ proefrit 0.30.3 (4 dec middag) →
-   **0.30.4-beta** (M7a/M8a) gebouwd; ✔ **0.30.5-beta** (W2a, web) en **0.30.6-beta** (S1b, geen eco bij de start) gebouwd; **nu: APK 0.30.6-beta + korte proefrit** (één bel per POI, melding weg; kaart zichtbaar na de start), dan **0.30.7-beta (M9a + M4)**, dan R1a–R6a. Daarna
+   **0.30.4-beta** (M7a/M8a) gebouwd; ✔ **0.30.5-beta** (W2a, web) en **0.30.6-beta** (S1b, geen eco bij de start) gebouwd; ✔ proefrit 0.30.6 (5 dec, goed); ✔ **0.30.7-beta** (M9a/M4a/S3a) gebouwd; **nu: 0.30.6-beta publiceren (P1a), APK 0.30.7-beta bouwen + proefrit**, dan R1a–R6a. Daarna
    beslissen over B1a (Achtergrond-GPS als gewone keuze, standaard aan) en N2d-b (foto in de melding).
 4. ✔ **0.30.0-beta gepubliceerd** (3 dec). 0.30.6-beta (bevat ook 0.30.1–0.30.5) publiceren na een geslaagde proefrit:
    `gh release create v0.30.6-beta app/android/app/build/outputs/apk/release/WikiPoi-0.30.6-beta-release.apk
@@ -224,7 +259,8 @@ webversie https://wikipoi.europoi.nl .
 | 0.30.4-beta | ✔ gebouwd: M7a (één bel per POI, melding niet bijwerken), M8a (melding echt weg); releasetekst `docs/release/0.30.4-beta.md` (incl. 0.30.1–0.30.3) |
 | 0.30.5-beta | ✔ gebouwd: W2a webversie in één bundel (voorlezen faalde na een update) |
 | 0.30.6-beta | ✔ gebouwd: S1b eco-scherm niet meer vanzelf bij de start |
-| 0.30.7-beta | M9a + M4: eigen native audio (mp3 op de achtergrond, Spotify zachter) — voorstel |
+| 0.30.6-beta | ✔ proefrit 5 dec goed; publiceren (P1a) |
+| 0.30.7-beta | ✔ gebouwd: M9a/M9-j/M4a/M10a/M11a (eigen Android-onderdeel: mp3 op de achtergrond, muziek zachter), S3a; **proefrit Peter nog te doen** |
 | 0.31.0-beta | R1a–R6a: startkeuze "Hoe wil je onderweg kijken?" |
 | later | N2d-b: foto in de melding (eigen Android-code); N3: zwevende popup (alleen als N2 niet volstaat) |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
@@ -302,9 +338,9 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
   Header `Authorization: DeepL-Auth-Key …`. In de klikproef nabootsen. Peter levert de sleutel **zelf
   in de app** in; nooit in de chat.
 - Elke nieuwe zichtbare tekst in **alle zes** talen (`test-vertaling.js` controleert dat).
-- Tests: 34 bestanden (12 in `src/`, 22 in `app/src/`), alle "geslaagd".
+- Tests: 35 bestanden (12 in `src/`, 23 in `app/src/`), alle "geslaagd".
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.30.3-beta. Lees CLAUDE.md en OVERDRACHT.md.
-> Uitslag proefrit 0.30.3-beta: … (logboek bijgevoegd). Volgende: …
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.30.7-beta. Lees CLAUDE.md en OVERDRACHT.md.
+> Uitslag proefrit 0.30.7-beta: [hier je bevindingen invullen] (logboek, GPX bijgevoegd). Volgende: R1a–R6a (0.31.0-beta).

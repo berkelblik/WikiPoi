@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.30.6-beta · december 2026 · Nederlands**
+**Voor versie 0.30.7-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -208,6 +208,14 @@ dan opent WikiPoi met het eco-scherm voor die POI, mét foto.
   Daar kun je hem ook uitzetten of het geluid veranderen.
 - Een foto in de melding zelf kan nog niet; die zie je na het tikken.
 
+**Muziek en mp3 met het scherm uit** (sinds 0.30.7-beta, alleen met Achtergrond-GPS en WikiPoi niet in
+beeld):
+- Luister je naar muziek (bijv. Spotify), dan gaat die **zachter** zolang WikiPoi een POI voorleest of een
+  mp3 afspeelt, en daarna weer op het oude volume. (Sommige muziekapps pauzeren in plaats van zachter te
+  gaan.) Met WikiPoi in beeld of met het eco-scherm verandert er niets.
+- Een **mp3 van een eigen POI** speelt nu ook met het scherm uit of een andere app vooraan: eerst de
+  bewaarde kopie, anders de link. Lukt dat niet binnen 7 seconden, dan wordt de tekst voorgelezen.
+
 ### Wat hoor je bij een POI?
 
 1. Een **fietsbel**.
@@ -249,7 +257,8 @@ Daaronder staat het **logboek van de laatste rit** met **Logboek delen**: handig
 Onderaan stap 8 staat het inklapbare kopje **Testen**:
 
 - **Proefrit thuis (simulatie)** — WikiPoi rijdt de route na zonder GPS, zodat je thuis kunt horen hoe
-  het werkt. Met ×1/×5/×10 versnel je de rit; met **Naar volgende POI** spring je verder.
+  het werkt. Met ×1/×5/×10 versnel je de rit; met **Naar volgende POI** spring je verder. Sinds
+  0.30.7-beta bewaart de simulatie geen track: "Track laatste rit …" blijft de laatste echte rit.
 - **Achtergrond-GPS** — proefoptie (zie hierboven bij "Scherm uit?").
 - Na een rit de regels "Track laatste rit …" en "Filter laatste rit …" (voor de maker).
 
@@ -569,9 +578,16 @@ Zet dat volume hoger en zet Niet storen uit. Kijk ook in Android → Apps → Wi
 (eco-scherm).
 
 **De mp3 van mijn eigen POI speelt niet met het scherm uit.**
-Dat klopt (nog): met het scherm uit of een andere app vooraan kan WikiPoi een mp3 nog niet afspelen.
-Na 7 seconden wordt dan de tekst voorgelezen (of de naam, als er geen tekst is). Met WikiPoi in beeld
-speelt de mp3 wel; je kunt de POI ook achteraf aantikken. Dit wordt opgelost in een volgende versie.
+Sinds 0.30.7-beta speelt een mp3 ook met het scherm uit of een andere app vooraan, als **Achtergrond-GPS**
+aan staat. Zonder Achtergrond-GPS werkt WikiPoi alleen met het scherm aan. Hoor je toch de tekst in plaats
+van de mp3, dan begon de mp3 niet binnen 7 seconden: de link werkt niet (meer), er is geen internet en geen
+bewaarde kopie, of het bestand is net gekozen en nog niet bewaard. Het logboek ("Logboek delen") noemt de
+reden bij `mp3-fout`. De mp3 volgt het **mediavolume**, net als het voorlezen.
+
+**Mijn muziek gaat zachter als WikiPoi iets vertelt.**
+Dat is de bedoeling (sinds 0.30.7-beta, alleen met Achtergrond-GPS en WikiPoi niet in beeld): zo hoor je de
+POI goed. Daarna gaat de muziek weer op het oude volume. Sommige muziekapps pauzeren in plaats van zachter te
+gaan; dat bepaalt die app zelf.
 
 **Waarom hoor ik een POI niet nog een keer?**
 Elke POI wordt één keer per passage voorgelezen. Opnieuw pas als je zijn cirkel uit bent geweest en de

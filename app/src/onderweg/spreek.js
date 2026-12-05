@@ -35,6 +35,15 @@
  * wachtrij BEL_MELDING_MS (de bel van de melding), ook bij de dubbele bel
  * (een melding klinkt één keer, N1b).
  *
+ * mp3 en muziek op de achtergrond (0.30.7-beta, M9a + M4a): met de
+ * achtergrond-GPS en WikiPoi niet zichtbaar (zetAchtergrond(fn), fn geeft
+ * true) speelt een mp3 via het eigen Android-onderdeel WikiPoiAudio
+ * (nativeAudio.js; HTML-audio begint dan niet), en gaat muziek van andere
+ * apps zachter zolang de wachtrij iets afspeelt (audio focus, maakFocus in
+ * achtergrondAudio.js). Zichtbaar en eco-scherm: ongewijzigd (HTML-audio,
+ * geen focus). Logboek: "mp3-start kopie … [android]", "muziek zachter",
+ * "muziek weer normaal".
+ *
  * Diagnose (proef achtergrond-GPS): met zetDiagnose(fn) krijgt fn(soort,
  * tekst) een melding bij begin, einde en mislukken van bel, voorlezen en
  * mp3 (mp3-start, mp3-einde, mp3-fout, mp3-terugval), voor het logboek
@@ -45,6 +54,8 @@ import { appTaal } from '../taal.js'
 import belUrl from './fietsbel.mp3'
 import { maakTijdgrenzen } from './tijdgrens.js'
 import { BEL_MELDING_MS } from './poiMelding.js'
+import { kiesAfspelen, maakFocus } from './achtergrondAudio.js'
+import { androidAudioMogelijk, speelAndroid, focusAan, focusUit } from './nativeAudio.js'
 
 // Wachttijden (veiligheidsgrenzen, tussenpoze) via tijdgrens.js: die verlopen ook als de
 // klokjes van de WebView bevroren zijn; useOnderweg roept tikSpreek() aan bij elke positie
@@ -80,6 +91,26 @@ let diagnose = null
 export function zetDiagnose(fn) {
   diagnose = typeof fn === 'function' ? fn : null
 }
+
+// M9a/M4a: functie die zegt of WikiPoi nu op de achtergrond speelt (achtergrond-GPS
+// en niet zichtbaar); gezet door useOnderweg.
+let achtergrondFn = null
+
+export function zetAchtergrond(fn) {
+  achtergrondFn = typeof fn === 'function' ? fn : null
+}
+
+function opAchtergrond() {
+  if (!achtergrondFn) return false
+  try {
+    return achtergrondFn() === true
+  } catch {
+    return false
+  }
+}
+
+// Muziek van andere apps zachter (M4a); alleen op de achtergrond met het Android-onderdeel.
+const focus = maakFocus({ aan: focusAan, uit: focusUit, noteer: (soort, tekst) => meld(soort, tekst), wacht })
 
 function meld(soort, tekst = '') {
   if (!diagnose) return
@@ -169,8 +200,77 @@ function startBel() {
 
 // Speelt één audiobron af. Geeft een belofte met true als de bron heeft
 // geklonken (tot het einde, of tot een fout of stop ná de start) en false
-// als hij niet binnen AUDIO_START_MS begon te klinken.
+// als hij niet binnen AUDIO_START_MS begon te klinken. Op de achtergrond via
+// Android (M9a), anders via HTML-audio; de keuze valt bij het afspelen.
 function speelBron(bron) {
+  const manier = kiesAfspelen({
+    src: bron.src,
+    achtergrond: opAchtergrond(),
+    androidMogelijk: androidAudioMogelijk(),
+  })
+  return manier === 'android' ? speelBronAndroid(bron) : speelBronHtml(bron)
+}
+
+// M9a: zelfde afspraken als speelBronHtml, maar via het Android-onderdeel
+// (MediaPlayer), dat ook speelt als WikiPoi niet zichtbaar is.
+function speelBronAndroid(bron) {
+  return new Promise((klaar) => {
+    let timer = null
+    let gestart = false
+    let afgerond = false
+    let stop = null
+    let stopNodig = false
+    const omschrijving = `${bron.soort} ${bron.naam} [android]`
+    const geluid = {}
+    const einde = (gelukt, soort, tekst, stoppen = false) => {
+      if (afgerond) return
+      afgerond = true
+      if (timer !== null) timer()
+      timer = null
+      actieveGeluiden.delete(geluid)
+      if (stoppen) {
+        if (stop) stop()
+        else stopNodig = true
+      }
+      meld(soort, tekst)
+      klaar(gelukt)
+    }
+    geluid.wikipoiStop = () => einde(true, 'mp3-einde', `${bron.soort}, gestopt`, true)
+    geluid.pause = () => {}
+    actieveGeluiden.add(geluid)
+    meld('mp3-start', omschrijving)
+    timer = tijd.na(AUDIO_START_MS, () => {
+      if (!gestart)
+        einde(false, 'mp3-fout', `${omschrijving}: begon niet binnen ${AUDIO_START_MS / 1000} s`, true)
+    })
+    speelAndroid(bron.src, {
+      gestart: (duurMs) => {
+        if (afgerond) return
+        gestart = true
+        if (timer !== null) timer()
+        timer = null
+        // Veiligheidsgrens, zoals bij HTML-audio.
+        if (duurMs > 0) {
+          timer = tijd.na(duurMs + AUDIO_MARGE_MS, () =>
+            einde(true, 'mp3-einde', `${bron.soort}, tijdgrens`, true)
+          )
+        }
+      },
+      einde: () => einde(true, 'mp3-einde', bron.soort),
+      // Fout na de start: wat al klonk, is gehoord; geen terugval.
+      fout: (code) =>
+        einde(gestart, 'mp3-fout', `${omschrijving}: ${gestart ? 'onderbroken' : 'laadfout'} (code ${code})`),
+    })
+      .then((s) => {
+        stop = s
+        if (stopNodig) s()
+      })
+      .catch((err) => einde(false, 'mp3-fout', `${omschrijving}: ${foutBericht(err)}`))
+  })
+}
+
+// Afspelen via HTML-audio in de WebView (zichtbaar, eco-scherm, webversie).
+function speelBronHtml(bron) {
   return new Promise((klaar) => {
     let audio = null
     let timer = null
@@ -307,6 +407,9 @@ async function verwerk() {
   const gen = generatie
   while (gen === generatie && wachtrij.length > 0) {
     const item = wachtrij.shift()
+    // M4a: muziek van andere apps zachter, tot de wachtrij leeg is.
+    if (!focus.actief() && opAchtergrond() && androidAudioMogelijk()) await focus.begin()
+    if (gen !== generatie) return
     if (item.onStart) item.onStart()
     const isBel = item.soort === 'bel' || item.soort === 'dubbeleBel'
     if (isBel && item.melding && (await belViaMelding(item.melding))) {
@@ -324,7 +427,10 @@ async function verwerk() {
     if (gen !== generatie) return
     if (item.onEinde) item.onEinde()
   }
+  if (gen !== generatie) return
   bezig = false
+  // M4a: alles gezegd en gespeeld → muziek weer normaal.
+  focus.klaar()
 }
 
 /**
@@ -393,6 +499,7 @@ export async function stopSpreken() {
     }
   })
   actieveGeluiden.clear()
+  focus.klaar()
   try {
     await TextToSpeech.stop()
   } catch {

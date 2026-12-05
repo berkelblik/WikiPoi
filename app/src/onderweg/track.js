@@ -80,6 +80,8 @@ function meters(a, b) {
 export function maakTrack({ nu = () => Date.now(), opslag = standaardOpslag() } = {}) {
   let data = null
   let laatstOpgeslagen = 0
+  // S3a: false = track alleen in het geheugen (simulatie).
+  let bewaren = true
   // Laatste bewegingspunt { lat, lng, ontvangen } en de lopende pauze.
   let anker = null
   let pauze = null
@@ -123,7 +125,7 @@ export function maakTrack({ nu = () => Date.now(), opslag = standaardOpslag() } 
   }
 
   function opslaan(dwingend) {
-    if (!opslag || !data) return
+    if (!opslag || !data || !bewaren) return
     if (!dwingend && nu() - laatstOpgeslagen < OPSLAAN_MS) return
     laatstOpgeslagen = nu()
     try {
@@ -134,7 +136,12 @@ export function maakTrack({ nu = () => Date.now(), opslag = standaardOpslag() } 
   }
 
   return {
-    begin(bron) {
+    /**
+     * Nieuwe track. bewaren = false (S3a, 0.30.7-beta): alleen in het geheugen, bijv. bij de
+     * simulatie, zodat die de bewaarde track van de laatste echte rit niet overschrijft.
+     */
+    begin(bron, { bewaren: opslaanAan = true } = {}) {
+      bewaren = opslaanAan !== false
       data = { start: nu(), eind: null, bron: bron || '', ruw: [], gefilterd: [], pauzes: [] }
       laatstOpgeslagen = 0
       anker = null

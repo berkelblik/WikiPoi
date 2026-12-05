@@ -95,7 +95,16 @@
  */
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { afstand, peiling, klokRichting } from './geo.js'
-import { spreek, bel, dubbeleBel, speelAudio, stopSpreken, tikSpreek, zetDiagnose } from './spreek.js'
+import {
+  spreek,
+  bel,
+  dubbeleBel,
+  speelAudio,
+  stopSpreken,
+  tikSpreek,
+  zetDiagnose,
+  zetAchtergrond,
+} from './spreek.js'
 import { audioBronnen } from './mp3bron.js'
 import { startPositieBron } from './positieBron.js'
 import { logboek, koppelBrowser } from './logboek.js'
@@ -545,6 +554,7 @@ export function useOnderweg(
   )
 
   const stopBron = useCallback(() => {
+    zetAchtergrond(null)
     if (bronRef.current) {
       bronRef.current.stop()
       bronRef.current = null
@@ -630,7 +640,8 @@ export function useOnderweg(
     if (Array.isArray(simulatie) && simulatie.length >= 2) {
       logboekStopRef.current = beginLogboek('simulatie', poisRef.current, samenvattingenRef.current)
       accuRef.current.start()
-      if (trackOpnemen) track.begin('simulatie')
+      // S3a (0.30.7-beta): de simulatie overschrijft de bewaarde track van de laatste echte rit niet.
+      if (trackOpnemen) track.begin('simulatie', { bewaren: false })
       const sim = maakSimulatie(simulatie, {
         snelheidKmu:
           SIM_SNELHEID_KMU[vervoerRef.current] || SIM_SNELHEID_KMU[STANDAARD_VERVOER],
@@ -660,6 +671,9 @@ export function useOnderweg(
         onInfo: (tekst) => logboek.noteer('info', tekst),
       })
       bronRef.current = bron
+      // M9a/M4a (0.30.7-beta): mp3 via Android en muziek zachter, alleen met de achtergrond-GPS en
+      // WikiPoi niet zichtbaar; spreek.js vraagt dit bij elk geluid opnieuw.
+      zetAchtergrond(() => !!bronRef.current && bronRef.current.bron === 'achtergrond' && !schermZichtbaar())
       logboek.noteer('info', `bron actief: ${bron.bron}`)
       actiefRef.current = true
       setActief(true)

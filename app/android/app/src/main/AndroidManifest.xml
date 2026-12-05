@@ -34,4 +34,6 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 0.30.7-beta (M9a): CPU wakker houden zolang een mp3 speelt met het scherm uit -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 </manifest>

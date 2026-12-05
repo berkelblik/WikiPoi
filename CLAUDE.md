@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 4 december 2026, versie **0.30.6-beta** (eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 5 december 2026, versie **0.30.7-beta** (mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -183,13 +183,29 @@ foutmeldingen in gewone taal + Api-User-Agent).
   haalt een getoonde melding niet weg), `luisterTik`) + `onderweg/poiMelding.js` (puur: klokteken 🕐–🕛, inhoud,
   vaste ids vanaf 7001, `bijPositie` → weg buiten straal + `UIT_MARGE_M`). **Niet bijwerken** (0.30.4-beta, M7a):
   `schedule()` met hetzelfde id haalt de melding weg en bouwt hem opnieuw → belt opnieuw (± 10 bellen bij 2 POI's).
-  mp3 van eigen POI's speelt nog niet op de achtergrond (HTML-audio) → 0.30.7-beta M9a (eigen native audio + M4). Bel: `bel`/`dubbeleBel` in `spreek.js` krijgen `melding` (functie, beslist bij het afspelen);
+  mp3 van eigen POI's op de achtergrond: zie "Eigen Android-onderdeel" (0.30.7-beta). Bel: `bel`/`dubbeleBel` in `spreek.js` krijgen `melding` (functie, beslist bij het afspelen);
   geeft die true, dan geen HTML-bel maar `BEL_MELDING_MS` (2,5 s) wachten (N1b: één bel). M2a: pas
   `noteerGetoond` als `toonMelding` klaar is (anders ten onrechte "weggeveegd"). Weghalen
   in `controleerTriggers` (`werkMeldingenBij`); Stop/start: `meldingenWeg`. Tik → `onMeldingTik` (Onderweg
   opent eco-scherm, `ecoTrigger` voor die POI). Logboek: `melding`, `bel-melding`, `melding-fout`. Kanaal-
   instellingen liggen vast zodra het kanaal bestaat: wijzigen = nieuw kanaal-id. Foto in de melding kan de
   plugin niet (largeIcon alleen drawable, attachments alleen iOS) → later eigen native code (N2d-b).
+- **Eigen Android-onderdeel WikiPoiAudio** (0.30.7-beta, M9a + M4a + M9-j + M10a): Java,
+  `android/app/src/main/java/nl/berkelblik/wikipoi/WikiPoiAudioPlugin.java`, geregistreerd in `MainActivity.java`
+  (`registerPlugin` vóór `super.onCreate`); manifest `WAKE_LOCK`. Methoden `speel({src})` → `{nr}` + gebeurtenis
+  `audio` `{nr, soort: gestart|einde|fout, duurMs, code}` (MediaPlayer, `USAGE_MEDIA`/`CONTENT_TYPE_SPEECH`,
+  `http://localhost/_capacitor_file_/…` → pad op de telefoon), `stop()`, `focusAan()` → `{gekregen}`
+  (`AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`; API < 26 de oude aanroep), `focusUit()`. JS: `onderweg/nativeAudio.js`
+  (brug, `androidAudioMogelijk()`), `onderweg/achtergrondAudio.js` (puur, getest: `androidBron`, `kiesAfspelen`,
+  `maakFocus`). In `spreek.js`: `zetAchtergrond(fn)` (useOnderweg zet hem bij de start van een echte bron: bron
+  `achtergrond` en `!schermZichtbaar()`), `speelBron` kiest per mp3 `speelBronAndroid` of `speelBronHtml`; focus
+  bij het eerste item van de wachtrij, terug als de wachtrij leeg is of bij `stopSpreken`. **Alleen op de
+  achtergrond** (Peter 4 dec): zichtbaar/eco-scherm/web ongewijzigd (HTML-audio, geen focus). Logboek:
+  `mp3-start kopie … [android]`, `muziek zachter` / `zachter geweigerd` / `weer normaal`. In de cloud niet te bouwen
+  (dl.google.com geblokkeerd); compileercontrole met `javac` tegen `org.robolectric:android-all` (Maven Central) +
+  kleine stubs van de Capacitor-klassen. blob:-adressen (net gekozen, nog niet bewaard) blijven HTML-audio.
+- **Simulatie en track** (0.30.7-beta, S3a): `track.begin(bron, { bewaren: false })` bij de simulatie: alleen in het
+  geheugen, de bewaarde track van de laatste echte rit blijft.
 - **Accu** (0.30.2-beta, Z1a): `onderweg/accu.js` (puur: `maakAccuMeter({ meet, noteer, nu })` met `start`/`tik`/
   `stop`, `leesAccu`, `accuRegel`, `accuSamenvatting`), `meet` = `Device.getBatteryInfo()` (`@capacitor/device`;
   web: navigator.getBattery via de plugin). Start na `beginLogboek`, `tik()` bij elke positie (hoogstens eens per
@@ -213,7 +229,7 @@ Alles in één keer, vanuit de hoofdmap:
 cd src && for t in test-*.js; do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ../app && for t in $(find src -name 'test-*.js' | sort); do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ..
 ```
 
-Verwacht: 34 regels, alle "geslaagd" (12 in `src/`, 22 in `app/src/`). `| tail -1` verbergt de foutcode:
+Verwacht: 35 regels, alle "geslaagd" (12 in `src/`, 23 in `app/src/`). `| tail -1` verbergt de foutcode:
 bij twijfel de volledige uitvoer van die test bekijken. Nieuwe pure logica krijgt een `test-*.js`.
 
 ## Bouwen en controleren (release-APK)
@@ -262,6 +278,7 @@ onder Testen; B3a: logboek laatste rit altijd zichtbaar, buiten Testen; B4b: `EC
 **0.30.4-beta** (M7a: één bel per POI, melding niet meer bijwerken; M8a: melding echt weg na de cirkel).
 **0.30.5-beta** (W2a: webversie in één bundel; voorlezen faalde in een tabblad van vóór een update).
 **0.30.6-beta** (S1b: `ECO_BIJ_START = false`, eco-scherm alleen via de knop; tot R1a de startkeuze brengt).
+**0.30.7-beta** (M9a/M9-j/M4a/M10a/M11a: eigen Android-onderdeel voor mp3 en muziek zachter op de achtergrond; S3a).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
@@ -274,8 +291,9 @@ Open / eerstvolgend:
    Proefrit 2 (3 dec): triggers + voorlezen op de achtergrond werken; fietsbel niet (HTML-audio) →
    **0.30.1-beta: N1a + N2a** + **0.30.2-beta: Z1a** (accu); proefrit 4 dec: GPS, triggers, voorlezen en bel (scherm
    uit) goed, melding hing (→ **0.30.3-beta: M1a/M2a/M5a**), Spotify niet zachter (→ M4, later). Proefrit 0.30.3 (4 dec
-   middag): ± 10 bellen, melding bleef staan (→ **0.30.4-beta**), mp3 eigen POI niet op de achtergrond. Volgende:
-   **0.30.7-beta M9a + M4** (eigen native audio), dan **startkeuze R1a–R6a** (0.31.0-beta). Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N2d-b (foto in de
+   middag): ± 10 bellen, melding bleef staan (→ **0.30.4-beta**), mp3 eigen POI niet op de achtergrond. Proefrit
+   0.30.6 (5 dec): één bel per POI, melding weg, kaart na de start: goed; mp3 Staringkoepel op de achtergrond nog
+   niet (→ **0.30.7-beta**, gebouwd 5 dec, **proefrit nog te doen**). Volgende: **startkeuze R1a–R6a** (0.31.0-beta). Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N2d-b (foto in de
    melding, eigen native code) en N3 (zwevende popup), zie OVERDRACHT.md.
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
    Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).

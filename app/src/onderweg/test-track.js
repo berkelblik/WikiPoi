@@ -318,4 +318,22 @@ test('P7: metingen tijdens de pauze samengevat, niet als losse punten', () => {
   )
 })
 
+test('S3a: simulatie (bewaren: false) overschrijft de bewaarde track niet', () => {
+  const { o, tr } = rit()
+  tr.stop()
+  const echt = tr.laad()
+  assert.strictEqual(echt.bron, 'voorgrond')
+  tr.begin('simulatie', { bewaren: false })
+  tr.positie({ lat: 52.1, lng: 6.6, tijd: START + 60000 })
+  assert.strictEqual(tr.huidig().bron, 'simulatie')
+  assert.strictEqual(tr.huidig().gefilterd.length, 1)
+  tr.stop()
+  const daarna = JSON.parse(o.ruw.get(OPSLAG_SLEUTEL))
+  assert.strictEqual(daarna.bron, 'voorgrond')
+  assert.strictEqual(tr.laad().gefilterd.length, 2)
+  // Een volgende echte rit bewaart weer.
+  tr.begin('achtergrond')
+  assert.strictEqual(JSON.parse(o.ruw.get(OPSLAG_SLEUTEL)).bron, 'achtergrond')
+})
+
 console.log(`\n${geslaagd} tests geslaagd.`)
