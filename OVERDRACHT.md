@@ -195,6 +195,28 @@ dit document vult dat aan met de stand van deze chat.
   zachter; logboek `bron actief: achtergrond`. Eco-scherm-knop in het venster. Terug: niets gestart. Simulatie:
   venster met "Houd het scherm aan". Motorola: zelfde rit. Ook nog: mp3 van een eigen POI met het scherm uit
   (POIClaude met de Staringkoepel-link in de kolom mp3) en "Track laatste rit" na een simulatie.
+- **Proefrit Almen 6 dec (0.31.0-beta, Poco, 12:47–13:01, logboek + GPX):** venster "Hoe wil je onderweg kijken?"
+  goed (tekst achtergrond-uitleg, knoppen passen). **Met het scherm uit kwamen geen posities binnen** (per minuut 0
+  bij "verborgen"; alleen posities met het scherm aan); kerk en monument pas getriggerd toen Peter het scherm aanzette;
+  bij de 3e POI niets. **Oorzaak (analyse):** `scherm verborgen` 12:47:58 vóór `bron actief: achtergrond` 12:47:59:
+  Peter zette het scherm direct na "Kaart en lijst" uit. De plugin (`BackgroundGeolocationService.addWatcher`) roept
+  dan `startForeground` aan terwijl de app op de achtergrond is → Android 12+ weigert (exceptie wordt door de plugin
+  stil afgevangen, "Failed to foreground service") → geen voorgrondservice → geen posities met het scherm uit. Scherm
+  weer aan zet de service niet alsnog in de voorgrond. Bij eerdere ritten bleef het scherm langer aan.
+  Nog te bevestigen door Peter: direct uitgezet? vaste melding "WikiPoi volgt je route" zichtbaar?
+  Tijdelijk: scherm pas uit als de positie op de kaart staat. Kleine tekstopmerking: "Kaart en lijst — Het scherm
+  blijft aan" botst met "je mag het scherm uitzetten".
+- **Voorstel 0.31.1-beta (akkoord Peter 6 dec, nog te bouwen in een nieuwe chat):**
+
+  | Code | Wijziging |
+  |---|---|
+  | **G1a** | Startte de achtergrond-GPS met het scherm uit (`document.visibilityState === 'hidden'` bij addWatcher), dan bij de eerstvolgende `visibilitychange` → zichtbaar de watcher opnieuw starten (removeWatcher + addWatcher, nu met de app zichtbaar → `startForeground` lukt). Via de gebeurtenis, niet via een timer. |
+  | **G2a** | Logboek: `info achtergrond-GPS gestart met het scherm aan/uit` en `info achtergrond-GPS opnieuw gestart (scherm aan)`. |
+  | **G3a** | In stap 8 tijdens het starten "GPS wordt gestart — even het scherm aan laten"; na de eerste positie "Klaar: je kunt het scherm nu uitzetten." (6 talen; alleen bij bron achtergrond). |
+  | **T1a** | `start.kaartUitleg`: "Het scherm gaat niet vanzelf uit." (6 talen). |
+
+  Daarna proefrit 0.31.1 (scherm direct uit na de start → bij scherm aan herstart, daarna werkt het; en scherm pas uit na
+  "Klaar") en de overige testpunten van 0.31.0 (Eco, Terug, simulatie, Motorola, mp3, track na simulatie).
 
 ### Eerstvolgende stappen (in deze volgorde)
 
@@ -376,5 +398,6 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
 > We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.31.0-beta. Lees CLAUDE.md en OVERDRACHT.md.
-> Uitslag proefrit 0.31.0-beta (Poco + Motorola): [bevindingen per testpunt] (logboek, GPX bijgevoegd).
-> Volgende: publiceren 0.31.0-beta en een voorstel voor de volgende stap.
+> Proefrit 0.31.0 (6 dec): geen posities met het scherm uit (achtergrond-GPS gestart met het scherm al uit).
+> Antwoord op de 2 vragen: [direct uitgezet? vaste melding zichtbaar?]
+> Bouw 0.31.1-beta: G1a, G2a, G3a, T1a (akkoord).
