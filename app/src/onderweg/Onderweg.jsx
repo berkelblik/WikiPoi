@@ -26,7 +26,9 @@
  * Achtergrond-GPS (sinds 0.31.0-beta altijd bij een echte rit in de Android-app, R3a/R4a; daarvoor een
  * proefoptie onder Testen): de positie komt van een voorgrondservice met vaste melding, zodat de app
  * ook met het scherm uit of een andere app vooraan blijft werken. Lukt dat niet, dan neemt de gewone
- * GPS het over (R7a, melding bronMelding). Na afloop toont stap 8 het logboek van de laatste rit
+ * GPS het over (R7a, melding bronMelding). G3a (0.31.1-beta): tijdens het starten "GPS wordt gestart — even
+ * het scherm aan laten", na de eerste positie "Klaar: je kunt het scherm nu uitzetten." (gpsStart), als
+ * opvallende balk bovenaan (K1a, GpsStartBalk.jsx; ook boven het eco-scherm). Na afloop toont stap 8 het logboek van de laatste rit
  * (logboek.js), met knoppen om het te bekijken en te delen.
  *
  * 0.18.0: de triggerstraal staat als cirkel op de kaart, de afgelegde
@@ -77,6 +79,7 @@ import { SIM_SNELHEID_KMU, SIM_VERSNELLINGEN } from './simulatie.js'
 import { formatAfstand, afstand } from './geo.js'
 import CategoryDot from '../components/CategoryDot.jsx'
 import RouteMap from '../components/RouteMap.jsx'
+import GpsStartBalk from './GpsStartBalk.jsx'
 import { t, getal } from '../vertaal.js'
 import { isWeb } from '../platform.js'
 
@@ -217,6 +220,8 @@ function Onderweg({
     rijrichting,
     fout,
     bronMelding,
+    gpsStart,
+    gpsStartWeg,
     start,
     stop,
     dichtstbij,
@@ -562,7 +567,7 @@ function Onderweg({
       )}
       {fout && <p className="error">{t(fout.sleutel, fout.params)}</p>}
       {actief && bronMelding && <p className="muted">{t(bronMelding.sleutel)}</p>}
-      {actief && !positie && !fout && <p className="muted">{t('onderweg.wachtGps')}</p>}
+      {actief && !positie && !fout && gpsStart !== 'starten' && <p className="muted">{t('onderweg.wachtGps')}</p>}
       {actief && positie && (
         <p className="muted">
           {t('onderweg.gpsStatus', {
@@ -752,6 +757,7 @@ function Onderweg({
         />
       )}
       {actief && keuze && <KeuzeVenster keuze={keuze} onKies={kies} onLater={keuzeLater} />}
+      {actief && gpsStart && !bronMelding && <GpsStartBalk stand={gpsStart} onSluiten={gpsStartWeg} />}
       {!actief && startVraag && (
         <StartKeuze
           uitleg={achtergrondGekozen ? 'achtergrond' : simulatieGekozen ? 'simulatie' : 'scherm'}

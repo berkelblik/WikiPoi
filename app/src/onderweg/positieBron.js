@@ -21,6 +21,10 @@
  * accuracy }, timestamp }, zodat useOnderweg niet weet welke bron actief is.
  * onInfo krijgt korte meldingen voor het logboek.
  *
+ * Herstart (0.31.1-beta, G1a/G2a): startte de achtergrond-GPS met het scherm uit, dan krijgt
+ * hij geen voorgrondservice (Android 12+); bij de eerstvolgende keer scherm aan start hij
+ * opnieuw (gpsHerstart.js). De bron heeft dan herstartNodig() → true tot dat gebeurd is.
+ *
  * Extra opvraging (0.18.0, keuze A4, zoals EuroPoi-AndroidLite v1.6.0): in
  * de voorgrondmodus naast watchPosition elke OPVRAAG_MS een losse
  * getCurrentPosition, omdat watchPosition op sommige toestellen met
@@ -31,6 +35,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core'
 import { Geolocation } from '@capacitor/geolocation'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { t } from '../vertaal.js'
+import { startMetHerstart, paginaZichtbaar, luisterZichtbaarheid } from './gpsHerstart.js'
 
 const BackgroundGeolocation = registerPlugin('BackgroundGeolocation')
 
@@ -117,43 +122,54 @@ async function vraagMeldingRecht(onInfo) {
 
 async function startAchtergrond({ onPositie, onFout, onInfo }) {
   await vraagMeldingRecht(onInfo)
-  const id = await BackgroundGeolocation.addWatcher(
-    {
-      backgroundTitle: MELDING_TITEL,
-      backgroundMessage: t('gps.melding'),
-      requestPermissions: true,
-      stale: false,
-      distanceFilter: 0,
-    },
-    (locatie, err) => {
-      if (err) {
-        if (err.code === 'NOT_AUTHORIZED') {
-          onFout({ sleutel: 'gps.geenToestemming' })
-        } else {
-          onFout(gpsFout(err))
-        }
-        return
+  const opties = {
+    backgroundTitle: MELDING_TITEL,
+    backgroundMessage: t('gps.melding'),
+    requestPermissions: true,
+    stale: false,
+    distanceFilter: 0,
+  }
+  const opLocatie = (locatie, err) => {
+    if (err) {
+      if (err.code === 'NOT_AUTHORIZED') {
+        onFout({ sleutel: 'gps.geenToestemming' })
+      } else {
+        onFout(gpsFout(err))
       }
-      if (!locatie) return
-      onPositie({
-        coords: {
-          latitude: locatie.latitude,
-          longitude: locatie.longitude,
-          accuracy: locatie.accuracy,
-        },
-        timestamp: locatie.time,
-      })
+      return
     }
-  )
-  return {
-    bron: 'achtergrond',
-    stop: async () => {
+    if (!locatie) return
+    onPositie({
+      coords: {
+        latitude: locatie.latitude,
+        longitude: locatie.longitude,
+        accuracy: locatie.accuracy,
+      },
+      timestamp: locatie.time,
+    })
+  }
+  // G1a/G2a (0.31.1-beta): begon de watcher met het scherm uit, dan weigert Android de
+  // voorgrondservice; bij de eerstvolgende keer scherm aan opnieuw starten (gpsHerstart.js).
+  const watcher = await startMetHerstart({
+    voegToe: () => BackgroundGeolocation.addWatcher(opties, opLocatie),
+    haalWeg: async (id) => {
       try {
         await BackgroundGeolocation.removeWatcher({ id })
       } catch {
         // Niets aan de hand.
       }
     },
+    zichtbaar: paginaZichtbaar,
+    luister: luisterZichtbaarheid,
+    onInfo,
+    onFout: (err) =>
+      onInfo('achtergrond-GPS opnieuw starten mislukt: ' + (err && err.message ? err.message : String(err))),
+  })
+  return {
+    bron: 'achtergrond',
+    herstartNodig: watcher.herstartNodig,
+    herstartGedaan: watcher.herstartGedaan,
+    stop: watcher.stop,
   }
 }
 

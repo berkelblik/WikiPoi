@@ -1,4 +1,4 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.31.0-beta, 5 december)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.31.1-beta, 6 december)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
@@ -203,10 +203,23 @@ dit document vult dat aan met de stand van deze chat.
   dan `startForeground` aan terwijl de app op de achtergrond is → Android 12+ weigert (exceptie wordt door de plugin
   stil afgevangen, "Failed to foreground service") → geen voorgrondservice → geen posities met het scherm uit. Scherm
   weer aan zet de service niet alsnog in de voorgrond. Bij eerdere ritten bleef het scherm langer aan.
-  Nog te bevestigen door Peter: direct uitgezet? vaste melding "WikiPoi volgt je route" zichtbaar?
+  Bevestigd door Peter (6 dec): ja, direct na "Kaart en lijst" op de aan/uit-knop gedrukt. Vaste melding: antwoord
+  nog niet ingevuld (sjabloon meegestuurd) — bij de proefrit 0.31.1 nog even navragen.
   Tijdelijk: scherm pas uit als de positie op de kaart staat. Kleine tekstopmerking: "Kaart en lijst — Het scherm
   blijft aan" botst met "je mag het scherm uitzetten".
-- **Voorstel 0.31.1-beta (akkoord Peter 6 dec, nog te bouwen in een nieuwe chat):**
+- **0.31.1-beta gebouwd (chat 6 dec, akkoord Peter):** zie CLAUDE.md "Herstart achtergrond-GPS". Gecontroleerd: 36
+  tests (nieuw `test-gpsHerstart.js`), oxlint, webbuild; handleiding hoofdstuk 5 (stap 5 "Klaar") + FAQ; releasetekst
+  `docs/release/0.31.1-beta.md`. Niet in de cloud: APK en de herstart zelf (alleen op een telefoon te zien).
+  Beslissing in de code: bij de herstart eerst de nieuwe watcher, dan de oude weg (geen gat, de voorgrondservice blijft).
+  In het logboek na te kijken: `info achtergrond-GPS gestart met het scherm uit` en daarna bij scherm aan
+  `info achtergrond-GPS opnieuw gestart (scherm aan)`; posities met "verborgen" moeten daarna binnenkomen.
+- **K1a–K4a erbij in 0.31.1-beta (Peter 6 dec: "gelijk meenemen"; zorg: andere gebruikers niet op het
+  verkeerde been zetten):** K1a gele/groene balk bovenaan (ook boven het eco-scherm), K2a korte trilling bij
+  "Klaar" (`@capacitor/haptics`; **Codespace: na `git pull` eerst `npm ci`**), K3a startvenster "Zodra er "Klaar"
+  staat …", K4a "GPS opnieuw gestart — je kunt het scherm nu uitzetten." K2b (belletje) niet gekozen: verwarrend
+  met de fietsbel. Klikproef balk 360 px in 6 talen: past. Uitgelegd aan Peter: G1a is een reparatie achteraf;
+  G3a/K1a–K3a voorkomen het probleem.
+- **Voorstel 0.31.1-beta (akkoord Peter 6 dec):**
 
   | Code | Wijziging |
   |---|---|
@@ -397,7 +410,6 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.31.0-beta. Lees CLAUDE.md en OVERDRACHT.md.
-> Proefrit 0.31.0 (6 dec): geen posities met het scherm uit (achtergrond-GPS gestart met het scherm al uit).
-> Antwoord op de 2 vragen: [direct uitgezet? vaste melding zichtbaar?]
-> Bouw 0.31.1-beta: G1a, G2a, G3a, T1a (akkoord).
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.31.1-beta. Lees CLAUDE.md en OVERDRACHT.md.
+> Proefrit 0.31.1 ([datum]): [resultaat scherm direct uit → aan → uit; "Klaar"-tekst; vaste melding zichtbaar?]
+> Bijlagen: GPX, "Track laatste rit …", "Filter laatste rit …", logboek.

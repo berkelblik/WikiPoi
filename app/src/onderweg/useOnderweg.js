@@ -118,6 +118,7 @@ import { groteCirkel, triggerAfstand, triggerStraalVan, triggerTekst } from './t
 import { t, tIn, bedieningsTaal } from '../vertaal.js'
 import { toelichtingVan } from './voorleestekst.js'
 import { Device } from '@capacitor/device'
+import { Haptics } from '@capacitor/haptics'
 import { maakAccuMeter } from './accu.js'
 import { meldingenMogelijk, toonMelding, haalWeg, luisterTik } from './meldingen.js'
 import {
@@ -389,6 +390,10 @@ export function useOnderweg(
   const [fout, setFout] = useState(null) // { sleutel, params } of null
   // R7a (0.31.0-beta): melding als de achtergrond-GPS niet lukte en de gewone GPS het overnam.
   const [bronMelding, setBronMelding] = useState(null) // { sleutel } of null
+  // G3a (0.31.1-beta): achtergrond-GPS 'starten' (scherm nog even aan laten) → 'klaar' (eerste positie
+  // met het scherm aan) of 'opnieuw' (K4a: idem na een herstart, G1a); null bij voorgrond/simulatie of na
+  // de terugval, en zodra het scherm na "klaar" uitgaat (de tekst heeft dan zijn werk gedaan).
+  const [gpsStart, setGpsStart] = useState(null)
   const [voorgelezen, setVoorgelezen] = useState({}) // { [poi.id]: true } deze rit
   const [nuAanHetVoorlezen, setNuAanHetVoorlezen] = useState(null) // label of null
   // POI voor het eco-scherm: { id, klaar } (klaar = uitgesproken), of null.
@@ -609,6 +614,7 @@ export function useOnderweg(
   const start = useCallback(async () => {
     setFout(null)
     setBronMelding(null)
+    setGpsStart(null)
     setPositie(null)
     setRijrichting(null)
     rijrichtingRef.current = null
@@ -676,9 +682,12 @@ export function useOnderweg(
     let klaarGezet = false
     let uitgesteld = null
     let teruggevallen = false
+    let klaarGemeld = false
+    if (soort === 'achtergrond') setGpsStart('starten')
     const valTerug = async (f) => {
       if (teruggevallen) return
       teruggevallen = true
+      setGpsStart(null)
       logboek.noteer('gps-fout', 'achtergrond-GPS: ' + tIn('nl', f.sleutel, f.params) + '; terug naar voorgrond')
       setBronMelding({ sleutel: 'gps.achtergrondNiet' })
       const oud = bronRef.current
@@ -707,6 +716,23 @@ export function useOnderweg(
             onPositie: (pos) => {
               ontvangen = true
               opPositie(pos)
+              // G3a: "Klaar" pas als de positie met het scherm aan binnenkomt en een herstart (G1a) gedaan is.
+              const b = bronRef.current
+              if (
+                !klaarGemeld &&
+                !teruggevallen &&
+                b &&
+                b.bron === 'achtergrond' &&
+                !(b.herstartNodig && b.herstartNodig()) &&
+                schermZichtbaar()
+              ) {
+                klaarGemeld = true
+                const opnieuw = !!(b.herstartGedaan && b.herstartGedaan())
+                setGpsStart(opnieuw ? 'opnieuw' : 'klaar')
+                logboek.noteer('info', `scherm mag uit${opnieuw ? ' (na herstart)' : ''}`)
+                // K2a: korte trilling, zodat je "Klaar" voelt zonder te kijken.
+                Haptics.vibrate({ duration: 300 }).catch(() => {})
+              }
             },
             onFout: (f) => {
               if (ontvangen || teruggevallen) return opFout(f)
@@ -752,6 +778,20 @@ export function useOnderweg(
     verwerkGps,
     meldingenWeg,
   ])
+
+  // K1a: "Klaar" wegtikken (×); "GPS wordt gestart" blijft staan.
+  const gpsStartWeg = useCallback(() => setGpsStart((g) => (g === 'starten' ? g : null)), [])
+
+  // G3a/K1a: "Klaar" verdwijnt zodra het scherm uitgaat; "GPS wordt gestart" blijft staan (G1a: bij scherm
+  // aan volgt dan de herstart). Alleen de weergave hangt hiervan af.
+  useEffect(() => {
+    if (!actief || typeof document === 'undefined') return undefined
+    const opWissel = () => {
+      if (document.visibilityState === 'hidden') setGpsStart((g) => (g === 'starten' ? g : null))
+    }
+    document.addEventListener('visibilitychange', opWissel)
+    return () => document.removeEventListener('visibilitychange', opWissel)
+  }, [actief])
 
   // Elke seconde: pauzestatus bijwerken (de duur van een pauze loopt door
   // zonder nieuwe posities). Bij de simulatie ook pauzeren zonder nieuwe
@@ -1224,6 +1264,8 @@ export function useOnderweg(
     rijrichting,
     fout,
     bronMelding,
+    gpsStart,
+    gpsStartWeg,
     start,
     stop,
     dichtstbij,
