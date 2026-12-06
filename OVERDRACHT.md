@@ -1,4 +1,4 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.31.1-beta, 6 december)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.31.2-beta, 6 december)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
@@ -219,6 +219,13 @@ dit document vult dat aan met de stand van deze chat.
   staat …", K4a "GPS opnieuw gestart — je kunt het scherm nu uitzetten." K2b (belletje) niet gekozen: verwarrend
   met de fietsbel. Klikproef balk 360 px in 6 talen: past. Uitgelegd aan Peter: G1a is een reparatie achteraf;
   G3a/K1a–K3a voorkomen het probleem.
+- **0.31.1-beta vastgelegd en gepusht** (6fdaafb, 49c73bc); Peter bouwde de APK (versionCode 3101) en testte droog:
+  groene balk goed; trilling maar één keer licht gevoeld; het startvenster (gele rand) + de balk was dubbel.
+- **0.31.2-beta gebouwd (V1a–V5a, T2a, akkoord Peter 6 dec):** Route starten start meteen (venster weg, geen Terug);
+  groene balk "Klaar: je kunt het scherm nu uitzetten of een andere app openen." + knop Eco-scherm + ×; gele balk
+  "GPS wordt gestart" blijft; simulatie/web: gele balk "Houd het scherm aan …" + Eco-knop; twee trillingen van 0,4 s.
+  Klikproef (simulatie, 360 px): geen venster, balk met Eco-knop, knop opent eco-scherm, balk weg. Groene balk
+  in 6 talen nagebouwd op 360 px: past. Releasetekst `docs/release/0.31.2-beta.md` (bevat ook 0.31.1).
 - **Voorstel 0.31.1-beta (akkoord Peter 6 dec):**
 
   | Code | Wijziging |
@@ -410,6 +417,7 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.31.1-beta. Lees CLAUDE.md en OVERDRACHT.md.
-> Proefrit 0.31.1 ([datum]): [resultaat scherm direct uit → aan → uit; "Klaar"-tekst; vaste melding zichtbaar?]
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.31.2-beta. Lees CLAUDE.md en OVERDRACHT.md.
+> Proefrit 0.31.2 ([datum]): [scherm direct uit → aan → uit; groene balk + 2× trillen; Eco-knop in de balk;
+> vaste melding zichtbaar?]
 > Bijlagen: GPX, "Track laatste rit …", "Filter laatste rit …", logboek.

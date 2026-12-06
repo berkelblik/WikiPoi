@@ -393,6 +393,7 @@ export function useOnderweg(
   // G3a (0.31.1-beta): achtergrond-GPS 'starten' (scherm nog even aan laten) → 'klaar' (eerste positie
   // met het scherm aan) of 'opnieuw' (K4a: idem na een herstart, G1a); null bij voorgrond/simulatie of na
   // de terugval, en zodra het scherm na "klaar" uitgaat (de tekst heeft dan zijn werk gedaan).
+  // V4a (0.31.2-beta): 'simulatie' / 'web' = "Houd het scherm aan …" (geen achtergrond-GPS).
   const [gpsStart, setGpsStart] = useState(null)
   const [voorgelezen, setVoorgelezen] = useState({}) // { [poi.id]: true } deze rit
   const [nuAanHetVoorlezen, setNuAanHetVoorlezen] = useState(null) // label of null
@@ -661,6 +662,7 @@ export function useOnderweg(
       actiefRef.current = true
       sim.start()
       setActief(true)
+      setGpsStart('simulatie')
       return
     }
     const soort = achtergrond ? 'achtergrond' : 'voorgrond'
@@ -683,7 +685,7 @@ export function useOnderweg(
     let uitgesteld = null
     let teruggevallen = false
     let klaarGemeld = false
-    if (soort === 'achtergrond') setGpsStart('starten')
+    setGpsStart(soort === 'achtergrond' ? 'starten' : 'web')
     const valTerug = async (f) => {
       if (teruggevallen) return
       teruggevallen = true
@@ -730,8 +732,10 @@ export function useOnderweg(
                 const opnieuw = !!(b.herstartGedaan && b.herstartGedaan())
                 setGpsStart(opnieuw ? 'opnieuw' : 'klaar')
                 logboek.noteer('info', `scherm mag uit${opnieuw ? ' (na herstart)' : ''}`)
-                // K2a: korte trilling, zodat je "Klaar" voelt zonder te kijken.
-                Haptics.vibrate({ duration: 300 }).catch(() => {})
+                // K2a/T2a: twee korte trillingen, zodat je "Klaar" voelt zonder te kijken (scherm is aan,
+                // dus de tweede via een timer mag).
+                Haptics.vibrate({ duration: 400 }).catch(() => {})
+                setTimeout(() => Haptics.vibrate({ duration: 400 }).catch(() => {}), 650)
               }
             },
             onFout: (f) => {
@@ -787,7 +791,7 @@ export function useOnderweg(
   useEffect(() => {
     if (!actief || typeof document === 'undefined') return undefined
     const opWissel = () => {
-      if (document.visibilityState === 'hidden') setGpsStart((g) => (g === 'starten' ? g : null))
+      if (document.visibilityState === 'hidden') setGpsStart((g) => (g === 'klaar' || g === 'opnieuw' ? null : g))
     }
     document.addEventListener('visibilitychange', opWissel)
     return () => document.removeEventListener('visibilitychange', opWissel)

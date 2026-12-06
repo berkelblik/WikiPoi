@@ -10,9 +10,9 @@
  * POI toont; openen met de knop "Eco-scherm", sluiten met 3× tikken. Met
  * "Opnieuw beluisteren" (ook na afloop, voor de laatst voorgelezen POI)
  * wordt de toelichting nog een keer voorgelezen, bijv. na lawaai onderweg.
- * Startkeuze (0.31.0-beta, R1b/R2a): na "Route starten" eerst het venster "Hoe wil je onderweg
- * kijken?" (StartKeuze.jsx): Kaart en lijst · Eco-scherm · Terug. Het eco-scherm opent alleen als je
- * dat kiest (of met de knop). Geen "onthoud mijn keuze" (R5b).
+ * Start (0.31.2-beta, V1a–V5a): "Route starten" start meteen met kaart en lijst (het venster "Hoe wil je
+ * onderweg kijken?" uit 0.31.0-beta is vervallen). De balk bovenaan (GpsStartBalk.jsx) zegt wanneer het
+ * scherm uit mag, of bij simulatie/webversie dat het aan moet blijven, met een knop Eco-scherm.
  *
  * Simulatie (testmodus, TEST_SIMULATIE): rit langs de geladen route zonder
  * GPS, om trigger en eco-scherm thuis te testen. Snelheid volgt de
@@ -73,7 +73,6 @@ import { achtergrondMogelijk } from './positieBron.js'
 import { logboek, analyseer, alsTekst, duurTekst, tijdTekst } from './logboek.js'
 import EcoScherm from './EcoScherm.jsx'
 import KeuzeVenster from './KeuzeVenster.jsx'
-import StartKeuze from './StartKeuze.jsx'
 import { ophalenVoorStart, ophaalMelding, ophaalLogregel } from './samenvattingVoorStart.js'
 import { SIM_SNELHEID_KMU, SIM_VERSNELLINGEN } from './simulatie.js'
 import { formatAfstand, afstand } from './geo.js'
@@ -200,8 +199,6 @@ function Onderweg({
   const openEcoVoorMelding = useCallback(() => setEcoOpen(true), [])
   const [simAan, setSimAan] = useState(false)
   const [simMelding, setSimMelding] = useState('')
-  // Venster "Hoe wil je onderweg kijken?" open (R1b).
-  const [startVraag, setStartVraag] = useState(false)
   const [logboekTonen, setLogboekTonen] = useState(false)
   const [logboekMelding, setLogboekMelding] = useState('')
   const [trackOpnemen, setTrackOpnemen] = useState(laadTrackOpnemen)
@@ -394,9 +391,8 @@ function Onderweg({
 
   // "Route starten" (0.20.0, R1a): eerst de ontbrekende samenvattingen
   // ophalen (hoogstens 30 s, knop "Nu starten zonder"), dan pas starten.
-  // Bij simulatie niet wachten. eco (0.31.0-beta, R1b): eco-scherm openen.
-  const routeStarten = async ({ eco = false } = {}) => {
-    setStartVraag(false)
+  // Bij simulatie niet wachten.
+  const routeStarten = async () => {
     if (ophalen) return
     setSimMelding('')
     setTrackMelding('')
@@ -422,7 +418,6 @@ function Onderweg({
     start()
     const regel = ophaalLogregel(uitkomst)
     if (regel) logboek.noteer('info', regel)
-    if (eco) setEcoOpen(true)
   }
 
   const nuStartenZonder = () => {
@@ -480,7 +475,7 @@ function Onderweg({
       <button
         type="button"
         className={actief ? 'btn btn-pink btn-wide' : 'btn btn-green btn-wide'}
-        onClick={actief ? routeStoppen : () => setStartVraag(true)}
+        onClick={actief ? routeStoppen : routeStarten}
         disabled={!!ophalen}
       >
         {actief
@@ -757,13 +752,18 @@ function Onderweg({
         />
       )}
       {actief && keuze && <KeuzeVenster keuze={keuze} onKies={kies} onLater={keuzeLater} />}
-      {actief && gpsStart && !bronMelding && <GpsStartBalk stand={gpsStart} onSluiten={gpsStartWeg} />}
-      {!actief && startVraag && (
-        <StartKeuze
-          uitleg={achtergrondGekozen ? 'achtergrond' : simulatieGekozen ? 'simulatie' : 'scherm'}
-          onKaart={() => routeStarten()}
-          onEco={() => routeStarten({ eco: true })}
-          onTerug={() => setStartVraag(false)}
+      {actief && gpsStart && !bronMelding && (
+        <GpsStartBalk
+          stand={gpsStart}
+          onSluiten={gpsStartWeg}
+          onEco={
+            ecoOpen
+              ? null
+              : () => {
+                  gpsStartWeg()
+                  setEcoOpen(true)
+                }
+          }
         />
       )}
     </>
