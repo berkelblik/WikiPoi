@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 7 december 2026, versie **0.31.2-beta** (testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 7 december 2026, versie **0.32.0-beta** (foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -190,7 +190,8 @@ foutmeldingen in gewone taal + Api-User-Agent).
   in `controleerTriggers` (`werkMeldingenBij`); Stop/start: `meldingenWeg`. Tik → `onMeldingTik` (Onderweg
   opent eco-scherm, `ecoTrigger` voor die POI). Logboek: `melding`, `bel-melding`, `melding-fout`. Kanaal-
   instellingen liggen vast zodra het kanaal bestaat: wijzigen = nieuw kanaal-id. Foto in de melding kan de
-  plugin niet (largeIcon alleen drawable, attachments alleen iOS) → later eigen native code (N2d-b).
+  plugin niet (largeIcon alleen drawable, attachments alleen iOS) → sinds 0.32.0-beta eigen onderdeel
+  WikiPoiMelding (N2d-b, zie hieronder); de plugin blijft voor kanaal, weghalen en de terugval zonder foto.
 - **Eigen Android-onderdeel WikiPoiAudio** (0.30.7-beta, M9a + M4a + M9-j + M10a): Java,
   `android/app/src/main/java/nl/berkelblik/wikipoi/WikiPoiAudioPlugin.java`, geregistreerd in `MainActivity.java`
   (`registerPlugin` vóór `super.onCreate`); manifest `WAKE_LOCK`. Methoden `speel({src})` → `{nr}` + gebeurtenis
@@ -230,6 +231,22 @@ foutmeldingen in gewone taal + Api-User-Agent).
   standen 'simulatie' (`gps.simulatie`) en 'web' (`gps.web`, voorgrond-GPS = webversie): gele balk "Houd het scherm
   aan …" met Eco-knop + ×; blijven staan bij scherm uit. T2a: twee trillingen van 400 ms (tweede via setTimeout
   650 ms; scherm is dan aan).
+- **Eigen Android-onderdeel WikiPoiMelding** (0.32.0-beta, N2d-b: F1a–F6a): Java,
+  `android/app/src/main/java/nl/berkelblik/wikipoi/WikiPoiMeldingPlugin.java`, geregistreerd in `MainActivity.java`.
+  Alleen gewone Android-klassen (`android.app.Notification`, geen androidx), zodat `javac` tegen android-all in de
+  cloud kan controleren. Methoden: `fotosVooraf({fotos:[{id,url}], userAgent})` (F4a: wist `cacheDir/meldingfotos`,
+  F3a: haalt alles op in een eigen thread, verkleind tot ± 640 px, JPEG; klaar → gebeurtenis `fotos` {ronde, totaal,
+  bewaard, mislukt, fout}) en `toon({id, kanaal, titel, tekst, lang, poiId, fotoUrl, icoon, userAgent})` → {foto,
+  reden}: foto uit de map, anders hoogstens ± 2 s ophalen; F2a: `setLargeIcon` + `BigPictureStyle` (samenvatting =
+  klok · afstand), zonder foto `BigTextStyle` zoals vroeger; zelfde kanaal `wikipoi-poi-2`, zelfde id's, Android 7:
+  prioriteit standaard + geluid fietsbel. Tik: eigen intent-actie `nl.berkelblik.wikipoi.MELDING_TIK` (extra
+  `wikipoiPoiId`) → `handleOnNewIntent`/`load` → gebeurtenis `tik` {poiId} (bewaard tot er een luisteraar is).
+  Weghalen blijft `removeDeliveredNotificationsById` van de plugin (= `cancel(id)`). JS: `onderweg/nativeMelding.js`
+  (brug), `onderweg/meldingFoto.js` (puur, getest: `fotoUrlVan`, `fotoLijst`, `fotosRegel`, `fotoAchtervoegsel`);
+  `meldingen.js` `toonMelding(id, inhoud, poiId, fotoUrl)` probeert eerst WikiPoiMelding, anders de plugin zonder
+  foto, en geeft {foto, reden}; `luisterTik` luistert naar beide. useOnderweg: `fotosVooraf` bij de start van een
+  rit met de achtergrond-GPS (`fotoRondeRef`/`fotoVroegRef`). Logboek: `info foto's vooraf ophalen: N`,
+  `info foto's vooraf: 42 van 45[; 3 mislukt (…)]`, `melding … [foto]` / `[zonder foto: reden]`.
 - **Simulatie en track** (0.30.7-beta, S3a): `track.begin(bron, { bewaren: false })` bij de simulatie: alleen in het
   geheugen, de bewaarde track van de laatste echte rit blijft.
 - **Accu** (0.30.2-beta, Z1a): `onderweg/accu.js` (puur: `maakAccuMeter({ meet, noteer, nu })` met `start`/`tik`/
@@ -255,7 +272,7 @@ Alles in één keer, vanuit de hoofdmap:
 cd src && for t in test-*.js; do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ../app && for t in $(find src -name 'test-*.js' | sort); do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ..
 ```
 
-Verwacht: 36 regels, alle "geslaagd" (12 in `src/`, 24 in `app/src/`). `| tail -1` verbergt de foutcode:
+Verwacht: 37 regels, alle "geslaagd" (12 in `src/`, 25 in `app/src/`). `| tail -1` verbergt de foutcode:
 bij twijfel de volledige uitvoer van die test bekijken. Nieuwe pure logica krijgt een `test-*.js`.
 
 ## Bouwen en controleren (release-APK)
@@ -311,6 +328,8 @@ bovenaan, K2a trilling, K3a startuitleg, K4a "GPS opnieuw gestart"; gebouwd, nie
 **0.31.2-beta** (V1a geen startvenster, V2a groene balk met Eco-knop, V3a gele balk blijft, V4a simulatie/web-balk,
 V5a geen Terug, T2a twee trillingen; testrit geslaagd, gepubliceerd 7 dec:
 https://github.com/berkelblik/WikiPoi/releases/tag/v0.31.2-beta).
+**0.32.0-beta** (N2d-b, F1a–F6a: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding, foto's vooraf
+bij de start, gewist bij de volgende rit, logboek, handleiding/privacy/releasetekst).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
@@ -328,8 +347,8 @@ Open / eerstvolgend:
    niet (→ **0.30.7-beta**; proefrit 5 dec middag: muziek zachter werkt, bel/melding goed; mp3 op de achtergrond nog
    niet getest; gepubliceerd, updatemelding werkt). **0.31.0-beta** gebouwd 5 dec; proefrit 6 dec: geen posities met het scherm uit (scherm direct na de start uit) →
    **0.31.1-beta** (G1a–G3a, T1a, K1a–K4a; droog getest 6 dec: balk goed, trilling te zwak, startvenster + balk dubbel) →
-   **0.31.2-beta** (V1a–V5a, T2a): testrit geslaagd op Poco én Motorola (R10a), **gepubliceerd 7 dec**. Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N2d-b (foto in de
-   melding, eigen native code) en N3 (zwevende popup), zie OVERDRACHT.md.
+   **0.31.2-beta** (V1a–V5a, T2a): testrit geslaagd op Poco én Motorola (R10a), **gepubliceerd 7 dec**. **0.32.0-beta** (N2d-b, foto in de melding): APK bouwen + proefrit op de Poco nog te doen.
+   Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N3 (zwevende popup), zie OVERDRACHT.md.
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
    Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).
    Idee: Burg Bentheim e.d. ("Schloss" i.p.v. "Burg" in Wikidata) worden door Kastelen gemist.

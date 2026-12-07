@@ -21,11 +21,18 @@
  * - Een tik op de melding opent WikiPoi; luisterTik() geeft het poiId door
  *   (N2c: eco-scherm voor die POI).
  *
+ * - Foto (0.32.0-beta, N2d-b): de plugin kan geen foto van internet tonen.
+ *   Daarom zet het eigen Android-onderdeel WikiPoiMelding (nativeMelding.js)
+ *   de melding neer, met dezelfde id's, hetzelfde kanaal en dezelfde tik. Lukt
+ *   dat niet (oude app-versie, fout), dan de melding zonder foto via de plugin.
+ *   Weghalen blijft via de plugin (removeDeliveredNotificationsById = cancel(id)).
+ *
  * Welke POI wanneer een melding krijgt, staat in poiMelding.js (puur).
  */
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { t } from '../vertaal.js'
+import { fotoMeldingMogelijk, toonNative, luisterTikNative } from './nativeMelding.js'
 
 export const KANAAL = 'wikipoi-poi-2'
 const OUD_KANAAL = 'wikipoi-poi-1'
@@ -65,10 +72,30 @@ export function maakKanaal() {
  * - id: vast nummer per POI (poiMelding.meldingId)
  * - inhoud: { titel, tekst, lang } (poiMelding.meldingInhoud)
  * - poiId: komt terug bij een tik
+ * - fotoUrl: foto van de POI (N2d-b), of null
+ * Geeft { foto, reden } terug (voor het logboek, F5a).
  */
-export async function toonMelding(id, inhoud, poiId) {
-  if (!meldingenMogelijk()) return
+export async function toonMelding(id, inhoud, poiId, fotoUrl = null) {
+  if (!meldingenMogelijk()) return { foto: false, reden: 'geen Android' }
   await maakKanaal()
+  let reden = 'onderdeel ontbreekt'
+  if (fotoMeldingMogelijk()) {
+    try {
+      const r = await toonNative({
+        id,
+        kanaal: KANAAL,
+        titel: inhoud.titel,
+        tekst: inhoud.tekst || '',
+        lang: inhoud.lang || '',
+        poiId: String(poiId),
+        fotoUrl: fotoUrl || '',
+        icoon: ICOON,
+      })
+      return { foto: !!(r && r.foto), reden: r && r.reden }
+    } catch (err) {
+      reden = 'eigen melding mislukt: ' + ((err && err.message) || err)
+    }
+  }
   await LocalNotifications.schedule({
     notifications: [
       {
@@ -90,6 +117,7 @@ export async function toonMelding(id, inhoud, poiId) {
       },
     ],
   })
+  return { foto: false, reden }
 }
 
 /** Meldingen uit de balk weghalen (ids: nummers), M8a. */
@@ -104,6 +132,7 @@ export async function haalWeg(ids) {
  */
 export function luisterTik(fn) {
   if (!meldingenMogelijk()) return () => {}
+  const stopNative = luisterTikNative(fn)
   let handvat = null
   let gestopt = false
   LocalNotifications.addListener('localNotificationActionPerformed', (actie) => {
@@ -118,5 +147,6 @@ export function luisterTik(fn) {
   return () => {
     gestopt = true
     if (handvat) handvat.remove()
+    stopNative()
   }
 }

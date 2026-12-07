@@ -1,6 +1,6 @@
 # WikiPoi privacy statement
 
-**For version 0.31.0-beta · 5 December 2026 · English** · [Nederlandse versie](PRIVACY.md)
+**For version 0.32.0-beta · 7 December 2026 · English** · [Nederlandse versie](PRIVACY.md)
 
 ## In short
 
@@ -38,7 +38,9 @@ WikiPoi stores on your device (in the app, or in the browser for the web version
 - your **DeepL key** (stored separately; never included in the log or an export) and the **saved
   translations**;
 - your **own POIs and mp3 files** (stored offline);
-- the **track** and the **log** of your last trip.
+- the **track** and the **log** of your last trip;
+- in the app, since 0.32.0-beta: **reduced photos** of the POIs of your current trip (for the notification
+  per POI; deleted when the next trip starts). They come from Wikimedia, like the photos on the screen.
 
 Your location is only used **while a route is running**. Since 0.31.0-beta this always continues in the app
 with the screen off or another app in front (**Background GPS**); you then always see the permanent

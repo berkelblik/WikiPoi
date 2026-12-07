@@ -1,6 +1,6 @@
 # Privacyverklaring WikiPoi
 
-**Voor versie 0.31.0-beta · 5 december 2026 · Nederlands** · [English version](PRIVACY.en.md)
+**Voor versie 0.32.0-beta · 7 december 2026 · Nederlands** · [English version](PRIVACY.en.md)
 
 ## In het kort
 
@@ -38,7 +38,9 @@ WikiPoi bewaart op je toestel (in de app, of in de browser bij de webversie):
 - je **DeepL-sleutel** (los bewaard; komt nooit in het logboek of in een export) en de **opgeslagen
   vertalingen**;
 - je **eigen POI's en mp3's** (offline bewaard);
-- de **track** en het **logboek** van je laatste rit.
+- de **track** en het **logboek** van je laatste rit;
+- in de app, sinds 0.32.0-beta: **verkleinde foto's** van de POI's van je huidige rit (voor de melding per
+  POI; bij de start van de volgende rit gewist). Ze komen van Wikimedia, net als de foto's op het scherm.
 
 Je locatie wordt alleen gebruikt **terwijl een route loopt**. Sinds 0.31.0-beta gaat dat in de app altijd
 ook door met het scherm uit of een andere app vooraan (**Achtergrond-GPS**); je ziet dan steeds de vaste

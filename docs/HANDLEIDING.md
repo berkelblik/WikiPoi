@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.31.2-beta · december 2026 · Nederlands**
+**Voor versie 0.32.0-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -212,7 +212,10 @@ een andere app vooraan (bijv. een navigatie- of muziekapp), dan klinkt de fietsb
 en komt er een melding bij, bijv. "🕑 Hervormde kerk — op 2 uur · 100 m". Sinds 0.30.3-beta springt die
 melding **niet** over je navigatie- of muziekapp heen: onderweg hoort je aandacht bij de weg, WikiPoi
 vertelt het je. Je ziet alleen een speldje in de statusbalk en de melding op het vergrendelscherm. Sta je
-stil, trek dan de meldingenlijst omlaag: daar staat de melding met het begin van de toelichting. Richting en afstand in de melding
+stil, trek dan de meldingenlijst omlaag: daar staat de melding. Sinds 0.32.0-beta zit er een **foto** van
+de POI in (de foto die je ook op het eco-scherm ziet): dichtgeklapt een klein fotootje rechts, **uitgeklapt**
+(omlaag vegen op de melding) een grote foto. Heeft de POI geen foto, dan staat er het begin van de
+toelichting. Richting en afstand in de melding
 gelden voor het moment dat de POI aan de beurt kwam; je hoort **één bel per POI**. Buiten de cirkel
 verdwijnt de melding vanzelf. **Tik** je erop,
 dan opent WikiPoi met het eco-scherm voor die POI, mét foto.
@@ -221,7 +224,10 @@ dan opent WikiPoi met het eco-scherm voor die POI, mét foto.
   trillen of **Niet storen**, dan hoor je geen bel; het voorlezen gaat wel door.
 - In de Android-instellingen (Apps → WikiPoi → Meldingen) heet deze soort melding **"POI in de buurt"**.
   Daar kun je hem ook uitzetten of het geluid veranderen.
-- Een foto in de melding zelf kan nog niet; die zie je na het tikken.
+- De foto's haalt WikiPoi **bij de start van de rit** al op (zolang het scherm nog aan is) en bewaart ze
+  tijdelijk in de app; zo komt de melding met foto meteen, ook waar je onderweg geen bereik hebt. Bij de
+  volgende rit worden ze gewist. Ontbreekt een foto toch, dan probeert WikiPoi hem bij de melding nog even
+  op te halen (hoogstens 2 seconden); lukt dat niet, dan komt de melding zonder foto.
 
 **Muziek en mp3 met het scherm uit** (sinds 0.30.7-beta, alleen als WikiPoi niet in beeld is):
 - Luister je naar muziek (bijv. Spotify), dan gaat die **zachter** zolang WikiPoi een POI voorleest of een

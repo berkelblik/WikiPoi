@@ -85,7 +85,9 @@
  * de fietsbel (meldingsgeluid) en toont klokteken, naam, klokrichting en
  * afstand. controleerTriggers werkt de melding bij elke positie bij en haalt
  * hem weg buiten de cirkel; Stop haalt alles weg. Een tik op de melding opent
- * het eco-scherm voor die POI (onMeldingTik).
+ * het eco-scherm voor die POI (onMeldingTik). Sinds 0.32.0-beta (N2d-b) met
+ * foto via het eigen Android-onderdeel WikiPoiMelding (nativeMelding.js); de
+ * foto's worden bij de start van de rit vooraf opgehaald.
  *
  * Accu (0.30.2-beta, Z1a; accu.js): accupercentage bij de start, elke
  * 10 min en een samenvatting bij Stop in het logboek; gemeten bij de
@@ -121,6 +123,8 @@ import { Device } from '@capacitor/device'
 import { Haptics } from '@capacitor/haptics'
 import { maakAccuMeter } from './accu.js'
 import { meldingenMogelijk, toonMelding, haalWeg, luisterTik } from './meldingen.js'
+import { fotoMeldingMogelijk, fotosVooraf, luisterFotos } from './nativeMelding.js'
+import { fotoUrlVan, fotoLijst, fotosRegel, fotoAchtervoegsel } from './meldingFoto.js'
 import {
   maakStaat as maakMeldingStaat,
   meldingId,
@@ -255,9 +259,7 @@ function speelPoiAudio(
 function laadFotosVooraf(pois, samenvattingen) {
   if (typeof Image === 'undefined') return
   pois.forEach((poi) => {
-    const entry = samenvattingen ? samenvattingen[poi.id] : null
-    const url =
-      (entry && entry.foto && entry.foto.url) || (entry && entry.summary ? entry.summary.thumbnailUrl : null)
+    const url = fotoUrlVan(samenvattingen ? samenvattingen[poi.id] : null)
     if (url) {
       const img = new Image()
       img.src = url
@@ -604,6 +606,20 @@ export function useOnderweg(
     []
   )
 
+  // Foto's vooraf klaar (N2d-b, F3a/F5a): één regel in het logboek. Alleen de
+  // laatste ronde telt (een oudere rit kan nog nagekomen zijn).
+  // Komt "klaar" binnen vóór het rondenummer bekend is, dan bewaren (fotoVroegRef).
+  const fotoRondeRef = useRef(0)
+  const fotoVroegRef = useRef(null)
+  useEffect(
+    () =>
+      luisterFotos((e) => {
+        if (fotoRondeRef.current === -1) fotoVroegRef.current = e
+        else if (Number(e.ronde) === fotoRondeRef.current) logboek.noteer('info', fotosRegel(e))
+      }),
+    []
+  )
+
   const stopSim = useCallback(() => {
     if (simRef.current) {
       simRef.current.stop()
@@ -667,6 +683,22 @@ export function useOnderweg(
     }
     const soort = achtergrond ? 'achtergrond' : 'voorgrond'
     logboekStopRef.current = beginLogboek(soort, poisRef.current, samenvattingenRef.current)
+    // N2d-b (F3a/F4a): foto's voor de meldingen vooraf ophalen (scherm is nu nog aan); wist eerst die van
+    // de vorige rit. Alleen met de achtergrond-GPS: alleen dan komen er meldingen.
+    if (soort === 'achtergrond' && fotoMeldingMogelijk()) {
+      const fotos = fotoLijst(poisRef.current, samenvattingenRef.current)
+      fotoRondeRef.current = -1
+      fotoVroegRef.current = null
+      fotosVooraf(fotos)
+        .then((r) => {
+          fotoRondeRef.current = Number(r && r.ronde)
+          logboek.noteer('info', `foto's vooraf ophalen: ${fotos.length}`)
+          const vroeg = fotoVroegRef.current
+          fotoVroegRef.current = null
+          if (vroeg && Number(vroeg.ronde) === fotoRondeRef.current) logboek.noteer('info', fotosRegel(vroeg))
+        })
+        .catch((err) => logboek.noteer('melding-fout', "foto's vooraf: " + foutTekst(err)))
+    }
     accuRef.current.start()
     if (trackOpnemen) track.begin(soort)
     const opPositie = (pos) => {
@@ -980,9 +1012,14 @@ export function useOnderweg(
       const inhoud = meldingInhoudVan(p)
       // M2a (0.30.3-beta): pas als "getoond" noteren als de melding echt geplaatst is; anders ziet
       // werkMeldingenBij hem nog niet in de balk en concludeert ten onrechte "weggeveegd" (proefrit 4 dec).
-      return toonMelding(meldingId(staat, p.id), inhoud, p.id).then(() => {
+      // N2d-b (0.32.0-beta): met foto via WikiPoiMelding; de uitslag komt in het logboek (F5a).
+      const fotoUrl = fotoUrlVan(samenvattingenRef.current ? samenvattingenRef.current[p.id] : null)
+      return toonMelding(meldingId(staat, p.id), inhoud, p.id, fotoUrl).then((uitslag) => {
         if (meldingStaatRef.current === staat) noteerGetoond(staat, p.id, inhoud.titel + '|' + inhoud.tekst)
-        logboek.noteer('melding', `${p.label} (${inhoud.tekst || 'zonder klok/afstand'})`)
+        logboek.noteer(
+          'melding',
+          `${p.label} (${inhoud.tekst || 'zonder klok/afstand'})${fotoAchtervoegsel(uitslag)}`
+        )
         return true
       })
     },

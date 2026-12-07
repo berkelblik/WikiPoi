@@ -1,0 +1,62 @@
+/**
+ * nativeMelding.js (0.32.0-beta, N2d-b)
+ *
+ * Brug naar het eigen Android-onderdeel WikiPoiMelding
+ * (android/app/src/main/java/nl/berkelblik/wikipoi/WikiPoiMeldingPlugin.java):
+ * - fotosVooraf(lijst): foto's van de vorige rit wissen (F4a) en alle foto's
+ *   van deze rit in de achtergrond ophalen (F3a); klaar → luisterFotos(fn).
+ * - toonNative(opties): melding met foto (F2a) → { foto, reden }.
+ * - luisterTikNative(fn): tik op zo'n melding → fn(poiId).
+ * In de webversie en zonder het onderdeel: fotoMeldingMogelijk() = false;
+ * meldingen.js valt dan terug op de melding zonder foto.
+ */
+import { Capacitor, registerPlugin } from '@capacitor/core'
+
+const WikiPoiMelding = registerPlugin('WikiPoiMelding')
+
+export function fotoMeldingMogelijk() {
+  try {
+    return Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('WikiPoiMelding')
+  } catch {
+    return false
+  }
+}
+
+function userAgent() {
+  return (typeof globalThis !== 'undefined' && globalThis.WIKIPOI_API_USER_AGENT) || ''
+}
+
+export function fotosVooraf(fotos) {
+  return WikiPoiMelding.fotosVooraf({ fotos, userAgent: userAgent() })
+}
+
+export function toonNative(opties) {
+  return WikiPoiMelding.toon({ ...opties, userAgent: userAgent() })
+}
+
+function luister(naam, fn) {
+  let handvat = null
+  let gestopt = false
+  WikiPoiMelding.addListener(naam, fn)
+    .then((h) => {
+      handvat = h
+      if (gestopt) h.remove()
+    })
+    .catch(() => {})
+  return () => {
+    gestopt = true
+    if (handvat) handvat.remove()
+  }
+}
+
+export function luisterFotos(fn) {
+  if (!fotoMeldingMogelijk()) return () => {}
+  return luister('fotos', (e) => fn(e || {}))
+}
+
+export function luisterTikNative(fn) {
+  if (!fotoMeldingMogelijk()) return () => {}
+  return luister('tik', (e) => {
+    if (e && e.poiId !== undefined && e.poiId !== null) fn(String(e.poiId))
+  })
+}

@@ -1,4 +1,4 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na publicatie 0.31.2-beta, 7 december)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.32.0-beta, 7 december)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
@@ -7,6 +7,22 @@ dit document vult dat aan met de stand van deze chat.
 
 - **0.31.2-beta: testrit geslaagd (Poco én Motorola, R10a) en gepubliceerd als Release (Peter, 7 dec, vanuit de Codespace met `gh release create`).**
   Daarna test Peter alleen op de Poco; de Motorola doet weer mee als dat nodig is.
+- **0.32.0-beta gebouwd (N2d-b, akkoord Peter 7 dec: F1a, F2a, F3a, F4a, F5a, F6a):** foto in de melding per POI.
+
+  | Code | Besluit |
+  |---|---|
+  | **F1a** | Eigen Android-onderdeel WikiPoiMelding zet de melding neer, met foto; bel, geen pop-up, weg na de cirkel en tik → eco-scherm blijven; bij een fout de oude melding zonder foto. |
+  | **F2a** | Dichtgeklapt klein fotootje rechts, uitgeklapt grote foto (toelichting dan niet in de melding; wordt voorgelezen). |
+  | **F3a** | Foto's vooraf bij de start van de rit (scherm aan), verkleind bewaard in de app; ontbreekt er een: hoogstens ± 2 s ophalen bij de melding. |
+  | **F4a** | Bewaarde foto's gewist bij de start van de volgende rit. |
+  | **F5a** | Logboek: "foto's vooraf: 42 van 45", bij de melding "[foto]" / "[zonder foto: reden]". |
+  | **F6a** | Handleiding hoofdstuk 5, privacy NL/EN (tijdelijk bewaarde foto's), releasetekst `docs/release/0.32.0-beta.md`. |
+
+  Gecontroleerd in de cloud: 37 tests, oxlint (geen nieuwe meldingen), webbuild, webversie laadt zonder fouten,
+  `javac` van alle Java-code tegen android-all 14 met stubs van de Capacitor-klassen (alleen meldingen over oude
+  API's voor Android 7). **Niet** getest: APK-bouw (in de Codespace) en de melding met foto op de telefoon.
+  Proefrit (Poco): scherm uit en andere app vooraan; foto dicht- en uitgeklapt; tik → eco-scherm; melding weg na de
+  cirkel; logboekregels "foto's vooraf" en "[foto]". Faalt de bouw: foutmelding naar de chat.
   Releasepagina: https://github.com/berkelblik/WikiPoi/releases/tag/v0.31.2-beta
   Directe APK-download: https://github.com/berkelblik/WikiPoi/releases/download/v0.31.2-beta/WikiPoi-0.31.2-beta-release.apk
   (4,35 MB; SHA-256 van het certificaat op de releasepagina klopt met CLAUDE.md). Webversie: https://wikipoi.europoi.nl
@@ -342,8 +358,9 @@ webversie https://wikipoi.europoi.nl .
 | 0.30.7-beta | ✔ gebouwd: M9a/M9-j/M4a/M10a/M11a (eigen Android-onderdeel: mp3 op de achtergrond, muziek zachter), S3a; **proefrit Peter nog te doen** |
 | 0.31.0-beta | ✔ gebouwd: R1b/R2a/R3a/R4a/R5b/R6a/R7a/R8a/R9a: startkeuze + Achtergrond-GPS altijd aan; **proefrit nog te doen** (R10a) |
 | 0.31.2-beta | ✔ testrit geslaagd, **gepubliceerd 7 dec** (bevat 0.31.0 en 0.31.1) |
-| daarna | voorstel nodig: Z2 (GPS zuiniger?), N2d-b (foto in de melding), W1/E1 |
-| later | N2d-b: foto in de melding (eigen Android-code); N3: zwevende popup (alleen als N2 niet volstaat) |
+| 0.32.0-beta | ✔ gebouwd: N2d-b F1a–F6a (foto in de melding); **APK + proefrit Peter nog te doen** |
+| daarna | voorstel nodig: Z2 (GPS zuiniger?), W1/E1 |
+| later | N3: zwevende popup (alleen als N2 niet volstaat) |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
 
 Voor de **installatie-instructie (0.27.0)**, op verzoek van Peter (2 dec): een nieuwe APK **over de oude
@@ -423,5 +440,5 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.31.2-beta (gepubliceerd 7 dec). Lees CLAUDE.md en
-> OVERDRACHT.md. Volgende stap: [bijv. voorstel Z2 / N2d-b / W1/E1].
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.32.0-beta (foto in de melding). Lees CLAUDE.md en
+> OVERDRACHT.md. Proefrit 0.32.0 ([datum]): [foto in de melding dicht/uitgeklapt? tik → eco-scherm? logboek].
