@@ -1,10 +1,14 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.31.2-beta, 6 december)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na publicatie 0.31.2-beta, 7 december)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
+- **0.31.2-beta: testrit geslaagd en gepubliceerd als Release (Peter, 7 dec, vanuit de Codespace met `gh release create`).**
+  Releasepagina: https://github.com/berkelblik/WikiPoi/releases/tag/v0.31.2-beta
+  Directe APK-download: https://github.com/berkelblik/WikiPoi/releases/download/v0.31.2-beta/WikiPoi-0.31.2-beta-release.apk
+  (4,35 MB; SHA-256 van het certificaat op de releasepagina klopt met CLAUDE.md). Webversie: https://wikipoi.europoi.nl
 - **0.30.0-beta** is gepubliceerd als Release (Peter, 3 dec): https://github.com/berkelblik/WikiPoi/releases/tag/v0.30.0-beta
 - **0.30.1-beta** gebouwd (chat 3 dec, N1a/N1b/N2a–N2e/N4a, zie hieronder en CLAUDE.md "Meldingen per POI"):
   fietsbel als meldingsgeluid + melding per POI op de achtergrond. Peter bouwt de APK in de Codespace:
@@ -336,7 +340,8 @@ webversie https://wikipoi.europoi.nl .
 | 0.30.6-beta | ✔ proefrit 5 dec goed; publiceren (P1a) |
 | 0.30.7-beta | ✔ gebouwd: M9a/M9-j/M4a/M10a/M11a (eigen Android-onderdeel: mp3 op de achtergrond, muziek zachter), S3a; **proefrit Peter nog te doen** |
 | 0.31.0-beta | ✔ gebouwd: R1b/R2a/R3a/R4a/R5b/R6a/R7a/R8a/R9a: startkeuze + Achtergrond-GPS altijd aan; **proefrit nog te doen** (R10a) |
-| daarna | voorstel nodig: Z2 (GPS zuiniger?), N2d-b (foto in de melding), W1/E1, publicatie 0.31.0-beta |
+| 0.31.2-beta | ✔ testrit geslaagd, **gepubliceerd 7 dec** (bevat 0.31.0 en 0.31.1) |
+| daarna | voorstel nodig: Z2 (GPS zuiniger?), N2d-b (foto in de melding), W1/E1 |
 | later | N2d-b: foto in de melding (eigen Android-code); N3: zwevende popup (alleen als N2 niet volstaat) |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
 
@@ -417,7 +422,5 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.31.2-beta. Lees CLAUDE.md en OVERDRACHT.md.
-> Proefrit 0.31.2 ([datum]): [scherm direct uit → aan → uit; groene balk + 2× trillen; Eco-knop in de balk;
-> vaste melding zichtbaar?]
-> Bijlagen: GPX, "Track laatste rit …", "Filter laatste rit …", logboek.
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.31.2-beta (gepubliceerd 7 dec). Lees CLAUDE.md en
+> OVERDRACHT.md. Volgende stap: [bijv. voorstel Z2 / N2d-b / W1/E1].

@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 6 december 2026, versie **0.31.2-beta** (Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 7 december 2026, versie **0.31.2-beta** (testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -308,7 +308,8 @@ onder Testen; B3a: logboek laatste rit altijd zichtbaar, buiten Testen; B4b: `EC
 **0.31.1-beta** (G1a herstart achtergrond-GPS bij scherm aan, G2a logboek, G3a "GPS wordt gestart"/"Klaar", T1a; K1a balk
 bovenaan, K2a trilling, K3a startuitleg, K4a "GPS opnieuw gestart"; gebouwd, niet gepubliceerd).
 **0.31.2-beta** (V1a geen startvenster, V2a groene balk met Eco-knop, V3a gele balk blijft, V4a simulatie/web-balk,
-V5a geen Terug, T2a twee trillingen).
+V5a geen Terug, T2a twee trillingen; testrit geslaagd, gepubliceerd 7 dec:
+https://github.com/berkelblik/WikiPoi/releases/tag/v0.31.2-beta).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
@@ -326,7 +327,7 @@ Open / eerstvolgend:
    niet (→ **0.30.7-beta**; proefrit 5 dec middag: muziek zachter werkt, bel/melding goed; mp3 op de achtergrond nog
    niet getest; gepubliceerd, updatemelding werkt). **0.31.0-beta** gebouwd 5 dec; proefrit 6 dec: geen posities met het scherm uit (scherm direct na de start uit) →
    **0.31.1-beta** (G1a–G3a, T1a, K1a–K4a; droog getest 6 dec: balk goed, trilling te zwak, startvenster + balk dubbel) →
-   **0.31.2-beta** (V1a–V5a, T2a): proefrit nog te doen (ook Motorola, R10a). Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N2d-b (foto in de
+   **0.31.2-beta** (V1a–V5a, T2a): testrit geslaagd, **gepubliceerd 7 dec** (Motorola, R10a: nog navragen). Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N2d-b (foto in de
    melding, eigen native code) en N3 (zwevende popup), zie OVERDRACHT.md.
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
    Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).
