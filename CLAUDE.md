@@ -32,7 +32,8 @@ foutmeldingen in gewone taal + Api-User-Agent).
   als download, scherm aan via Wake Lock tijdens een rit, " · web" achter de versie, regel in Over.
   PWA: `public/manifest.webmanifest` + `icon-*.png` (uit `resources/icoon.svg`); **bewust geen service
   worker** (altijd de nieuwste versie, geen Ctrl+Shift+R zoals bij EuroPoi).
-- applicationId `nl.berkelblik.wikipoi`. Testtoestellen: Poco M7 Pro (Android 16), Motorola G56 (Android 15).
+- applicationId `nl.berkelblik.wikipoi`. Testtoestellen: Poco M7 Pro (Android 16), Motorola G56 (Android 15). Sinds 7 dec test Peter
+  alleen op de Poco; de Motorola doet weer mee als dat nodig is (Peter beslist; zo nodig voorstellen).
 
 ## Werkwijze (vaste afspraken)
 
@@ -327,7 +328,7 @@ Open / eerstvolgend:
    niet (→ **0.30.7-beta**; proefrit 5 dec middag: muziek zachter werkt, bel/melding goed; mp3 op de achtergrond nog
    niet getest; gepubliceerd, updatemelding werkt). **0.31.0-beta** gebouwd 5 dec; proefrit 6 dec: geen posities met het scherm uit (scherm direct na de start uit) →
    **0.31.1-beta** (G1a–G3a, T1a, K1a–K4a; droog getest 6 dec: balk goed, trilling te zwak, startvenster + balk dubbel) →
-   **0.31.2-beta** (V1a–V5a, T2a): testrit geslaagd, **gepubliceerd 7 dec** (Motorola, R10a: nog navragen). Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N2d-b (foto in de
+   **0.31.2-beta** (V1a–V5a, T2a): testrit geslaagd op Poco én Motorola (R10a), **gepubliceerd 7 dec**. Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N2d-b (foto in de
    melding, eigen native code) en N3 (zwevende popup), zie OVERDRACHT.md.
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
    Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).

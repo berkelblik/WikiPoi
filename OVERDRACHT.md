@@ -5,7 +5,8 @@ dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
-- **0.31.2-beta: testrit geslaagd en gepubliceerd als Release (Peter, 7 dec, vanuit de Codespace met `gh release create`).**
+- **0.31.2-beta: testrit geslaagd (Poco én Motorola, R10a) en gepubliceerd als Release (Peter, 7 dec, vanuit de Codespace met `gh release create`).**
+  Daarna test Peter alleen op de Poco; de Motorola doet weer mee als dat nodig is.
   Releasepagina: https://github.com/berkelblik/WikiPoi/releases/tag/v0.31.2-beta
   Directe APK-download: https://github.com/berkelblik/WikiPoi/releases/download/v0.31.2-beta/WikiPoi-0.31.2-beta-release.apk
   (4,35 MB; SHA-256 van het certificaat op de releasepagina klopt met CLAUDE.md). Webversie: https://wikipoi.europoi.nl
