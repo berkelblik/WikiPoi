@@ -611,6 +611,11 @@ export function useOnderweg(
   // Komt "klaar" binnen vóór het rondenummer bekend is, dan bewaren (fotoVroegRef).
   const fotoRondeRef = useRef(0)
   const fotoVroegRef = useRef(null)
+  // 0.32.1-beta: niet bij start() zelf ophalen. "Route starten" haalt vlak daarvoor de ontbrekende
+  // samenvattingen op; samenvattingenRef is dan nog de oude (proefrit 7 dec: "foto's vooraf: 0 van 0").
+  // Daarom dit effect: bij het begin van de rit (wissen) en daarna bij elke nieuwe stand van de
+  // samenvattingen (aanvullen). Het scherm is dan nog aan.
+  const fotoRitRef = useRef(null) // { wissen, sleutel } tijdens een rit met de achtergrond-GPS, anders null
   useEffect(
     () =>
       luisterFotos((e) => {
@@ -619,6 +624,44 @@ export function useOnderweg(
       }),
     []
   )
+
+  // H1a (0.32.1-beta): foto's voor het eco-scherm in de cache van de WebView laden. Ook niet in start()
+  // (zelfde reden als hieronder), maar zodra de rit loopt en bij elke nieuwe stand van de samenvattingen.
+  const ecoFotoSleutelRef = useRef(null)
+  useEffect(() => {
+    if (!actief) {
+      ecoFotoSleutelRef.current = null
+      return
+    }
+    const sleutel = fotoLijst(pois, samenvattingen)
+      .map((f) => f.url)
+      .join('|')
+    if (sleutel === ecoFotoSleutelRef.current) return
+    ecoFotoSleutelRef.current = sleutel
+    laadFotosVooraf(pois, samenvattingen)
+  }, [actief, pois, samenvattingen])
+
+  useEffect(() => {
+    const rit = fotoRitRef.current
+    if (!actief || !rit) return
+    const fotos = fotoLijst(pois, samenvattingen)
+    const sleutel = fotos.map((f) => f.id + ' ' + f.url).join('|')
+    if (!rit.wissen && sleutel === rit.sleutel) return
+    const wissen = rit.wissen
+    rit.wissen = false
+    rit.sleutel = sleutel
+    fotoRondeRef.current = -1
+    fotoVroegRef.current = null
+    fotosVooraf(fotos, { wissen })
+      .then((r) => {
+        fotoRondeRef.current = Number(r && r.ronde)
+        logboek.noteer('info', `foto's vooraf ophalen: ${fotos.length}${wissen ? '' : ' (aangevuld)'}`)
+        const vroeg = fotoVroegRef.current
+        fotoVroegRef.current = null
+        if (vroeg && Number(vroeg.ronde) === fotoRondeRef.current) logboek.noteer('info', fotosRegel(vroeg))
+      })
+      .catch((err) => logboek.noteer('melding-fout', "foto's vooraf: " + foutTekst(err)))
+  }, [actief, pois, samenvattingen])
 
   const stopSim = useCallback(() => {
     if (simRef.current) {
@@ -629,6 +672,7 @@ export function useOnderweg(
   }, [])
 
   const start = useCallback(async () => {
+    fotoRitRef.current = null
     setFout(null)
     setBronMelding(null)
     setGpsStart(null)
@@ -658,7 +702,6 @@ export function useOnderweg(
     filterRef.current.zetMaxSnelheid(
       MAX_SNELHEID_KMU[vervoerRef.current] || MAX_SNELHEID_KMU[STANDAARD_VERVOER]
     )
-    laadFotosVooraf(poisRef.current, samenvattingenRef.current)
     meldingenWeg()
     stopSim()
     stopBron()
@@ -683,22 +726,9 @@ export function useOnderweg(
     }
     const soort = achtergrond ? 'achtergrond' : 'voorgrond'
     logboekStopRef.current = beginLogboek(soort, poisRef.current, samenvattingenRef.current)
-    // N2d-b (F3a/F4a): foto's voor de meldingen vooraf ophalen (scherm is nu nog aan); wist eerst die van
-    // de vorige rit. Alleen met de achtergrond-GPS: alleen dan komen er meldingen.
-    if (soort === 'achtergrond' && fotoMeldingMogelijk()) {
-      const fotos = fotoLijst(poisRef.current, samenvattingenRef.current)
-      fotoRondeRef.current = -1
-      fotoVroegRef.current = null
-      fotosVooraf(fotos)
-        .then((r) => {
-          fotoRondeRef.current = Number(r && r.ronde)
-          logboek.noteer('info', `foto's vooraf ophalen: ${fotos.length}`)
-          const vroeg = fotoVroegRef.current
-          fotoVroegRef.current = null
-          if (vroeg && Number(vroeg.ronde) === fotoRondeRef.current) logboek.noteer('info', fotosRegel(vroeg))
-        })
-        .catch((err) => logboek.noteer('melding-fout', "foto's vooraf: " + foutTekst(err)))
-    }
+    // N2d-b (F3a/F4a): foto's voor de meldingen vooraf ophalen, zie het effect bij fotoRitRef. Alleen met
+    // de achtergrond-GPS: alleen dan komen er meldingen.
+    fotoRitRef.current = soort === 'achtergrond' && fotoMeldingMogelijk() ? { wissen: true, sleutel: null } : null
     accuRef.current.start()
     if (trackOpnemen) track.begin(soort)
     const opPositie = (pos) => {
@@ -896,6 +926,7 @@ export function useOnderweg(
     langePauzeRef.current = false
     setLangePauze(false)
     zetKeuze(null)
+    fotoRitRef.current = null
     actiefRef.current = false
     setActief(false)
   }, [stopBron, stopSim, stopVoorlezen, stopLogboek, zetKeuze, meldingenWeg])

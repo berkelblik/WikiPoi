@@ -39,9 +39,11 @@ import java.util.concurrent.Executors;
  * meldingsnummers blijven die van meldingen.js; weghalen gaat nog steeds via
  * de plugin (removeDeliveredNotificationsById = cancel(id), werkt ook hiervoor).
  *
- * 1. fotosVooraf({ fotos: [{ id, url }], userAgent }): F4a wist eerst de map met
- *    foto's van de vorige rit, F3a haalt daarna in de achtergrond alle foto's op
- *    (verkleind bewaard). Klaar → gebeurtenis "fotos" { ronde, totaal, bewaard, mislukt }.
+ * 1. fotosVooraf({ fotos: [{ id, url }], wissen, userAgent }): met wissen (begin van
+ *    de rit) wist F4a eerst de map met foto's van de vorige rit; F3a haalt daarna in
+ *    de achtergrond alle foto's op (verkleind bewaard; wat er al staat, wordt
+ *    overgeslagen). Zonder wissen: aanvullen (0.32.1-beta, samenvattingen die net
+ *    vóór de start binnenkwamen). Klaar → gebeurtenis "fotos" { ronde, totaal, bewaard, mislukt }.
  * 2. toon({ id, kanaal, titel, tekst, lang, poiId, fotoUrl, icoon, userAgent }):
  *    foto uit de map; ontbreekt die, dan hoogstens ± 2 s ophalen (F3a-terugval).
  *    F2a: dichtgeklapt klein fotootje (largeIcon), uitgeklapt grote foto
@@ -181,11 +183,12 @@ public class WikiPoiMeldingPlugin extends Plugin {
     public void fotosVooraf(PluginCall call) {
         final JSArray fotos = call.getArray("fotos", new JSArray());
         final String userAgent = call.getString("userAgent", "");
+        final boolean wissen = Boolean.TRUE.equals(call.getBoolean("wissen", true));
         final int mijnRonde = ++ronde;
         final int totaal = fotos.length();
         vooraf.execute(() -> {
             File m = map();
-            wisMap(m);
+            if (wissen) wisMap(m);
             int bewaard = 0;
             int mislukt = 0;
             String eersteFout = null;

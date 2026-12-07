@@ -1,4 +1,4 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.32.0-beta, 7 december)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.32.1-beta, 7 december)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
@@ -23,6 +23,16 @@ dit document vult dat aan met de stand van deze chat.
   API's voor Android 7). **Niet** getest: APK-bouw (in de Codespace) en de melding met foto op de telefoon.
   Proefrit (Poco): scherm uit en andere app vooraan; foto dicht- en uitgeklapt; tik → eco-scherm; melding weg na de
   cirkel; logboekregels "foto's vooraf" en "[foto]". Faalt de bouw: foutmelding naar de chat.
+- **Proefrit 0.32.0-beta (Poco, 7 dec 16:07–16:17, versionCode 3200):** GPS, trigger Hervormde kerk, bel, voorlezen,
+  muziek zachter, tik → eco-scherm: goed. **Geen foto**: (1) "foto's vooraf: 0 van 0" — Route starten haalde vlak
+  vóór de start de 3 samenvattingen op ("samenvattingen: 3 opgehaald") en `start()` zag nog de oude (lege) stand;
+  (2) bij de melding (scherm uit) "[zonder foto: ophalen mislukt (Unable to resolve host "thumb.wikimedia.org" …)]":
+  Na de tik stond de foto wél op het eco-scherm (Peter). Met het scherm uit kon de telefoon de naam niet opzoeken (waarschijnlijk geen netwerk voor WikiPoi op de
+  achtergrond, HyperOS) — juist daarom vooraf ophalen. Ook nagaan: komt de foto-URL echt van thumb.wikimedia.org?
+- **0.32.1-beta gebouwd (akkoord Peter 7 dec, ook H1a):** foto's vooraf in een effect na de samenvattingen (bij
+  het begin wissen, daarna aanvullen); H1a: de foto's voor het eco-scherm (WebView-cache) ook pas na de
+  samenvattingen, bij elke rit (ook simulatie/web). Releasetekst `docs/release/0.32.1-beta.md` (bevat 0.32.0). Proefrit nog te doen: verwacht
+  "foto's vooraf ophalen: 3" en "foto's vooraf: 3 van 3", bij de melding "[foto]".
   Releasepagina: https://github.com/berkelblik/WikiPoi/releases/tag/v0.31.2-beta
   Directe APK-download: https://github.com/berkelblik/WikiPoi/releases/download/v0.31.2-beta/WikiPoi-0.31.2-beta-release.apk
   (4,35 MB; SHA-256 van het certificaat op de releasepagina klopt met CLAUDE.md). Webversie: https://wikipoi.europoi.nl
@@ -358,7 +368,8 @@ webversie https://wikipoi.europoi.nl .
 | 0.30.7-beta | ✔ gebouwd: M9a/M9-j/M4a/M10a/M11a (eigen Android-onderdeel: mp3 op de achtergrond, muziek zachter), S3a; **proefrit Peter nog te doen** |
 | 0.31.0-beta | ✔ gebouwd: R1b/R2a/R3a/R4a/R5b/R6a/R7a/R8a/R9a: startkeuze + Achtergrond-GPS altijd aan; **proefrit nog te doen** (R10a) |
 | 0.31.2-beta | ✔ testrit geslaagd, **gepubliceerd 7 dec** (bevat 0.31.0 en 0.31.1) |
-| 0.32.0-beta | ✔ gebouwd: N2d-b F1a–F6a (foto in de melding); **APK + proefrit Peter nog te doen** |
+| 0.32.0-beta | ✔ gebouwd: N2d-b F1a–F6a (foto in de melding); proefrit 7 dec: nog geen foto |
+| 0.32.1-beta | ✔ gebouwd: foto's vooraf na de samenvattingen; **proefrit Peter nog te doen** |
 | daarna | voorstel nodig: Z2 (GPS zuiniger?), W1/E1 |
 | later | N3: zwevende popup (alleen als N2 niet volstaat) |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
@@ -440,5 +451,5 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.32.0-beta (foto in de melding). Lees CLAUDE.md en
-> OVERDRACHT.md. Proefrit 0.32.0 ([datum]): [foto in de melding dicht/uitgeklapt? tik → eco-scherm? logboek].
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.32.1-beta (foto in de melding). Lees CLAUDE.md en
+> OVERDRACHT.md. Proefrit 0.32.1 ([datum]): [foto in de melding dicht/uitgeklapt? tik → eco-scherm? logboek].

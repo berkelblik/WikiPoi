@@ -3,8 +3,9 @@
  *
  * Brug naar het eigen Android-onderdeel WikiPoiMelding
  * (android/app/src/main/java/nl/berkelblik/wikipoi/WikiPoiMeldingPlugin.java):
- * - fotosVooraf(lijst): foto's van de vorige rit wissen (F4a) en alle foto's
- *   van deze rit in de achtergrond ophalen (F3a); klaar → luisterFotos(fn).
+ * - fotosVooraf(lijst, { wissen }): met wissen eerst de foto's van de vorige rit
+ *   weg (F4a); dan alle foto's van deze rit in de achtergrond ophalen (F3a; wat er
+ *   al staat, wordt overgeslagen); klaar → luisterFotos(fn).
  * - toonNative(opties): melding met foto (F2a) → { foto, reden }.
  * - luisterTikNative(fn): tik op zo'n melding → fn(poiId).
  * In de webversie en zonder het onderdeel: fotoMeldingMogelijk() = false;
@@ -26,8 +27,8 @@ function userAgent() {
   return (typeof globalThis !== 'undefined' && globalThis.WIKIPOI_API_USER_AGENT) || ''
 }
 
-export function fotosVooraf(fotos) {
-  return WikiPoiMelding.fotosVooraf({ fotos, userAgent: userAgent() })
+export function fotosVooraf(fotos, { wissen = true } = {}) {
+  return WikiPoiMelding.fotosVooraf({ fotos, wissen, userAgent: userAgent() })
 }
 
 export function toonNative(opties) {

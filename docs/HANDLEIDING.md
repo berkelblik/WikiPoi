@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.32.0-beta · december 2026 · Nederlands**
+**Voor versie 0.32.1-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
