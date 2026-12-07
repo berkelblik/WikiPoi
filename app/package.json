@@ -2,7 +2,7 @@
   "name": "app",
   "private": true,
   "license": "GPL-3.0-only",
-  "version": "0.31.2-beta",
+  "version": "0.32.0-beta",
   "type": "module",
   "scripts": {
     "dev": "vite",
