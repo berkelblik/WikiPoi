@@ -1,13 +1,22 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 8 december: 0.32.2-beta gepubliceerd, ElevenLabs akkoord)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
-- **NU BOUWEN: 0.33.0-beta — ElevenLabs (L1). Akkoord Peter 8 dec op E1a–E10a; niet opnieuw voorstellen, meteen
-  bouwen.** Na het bouwen gewoon de vaste werkwijze: tests, oxlint, build, `javac` waar nodig, klikproef; vastleggen
-  en pushen pas na akkoord van Peter; daarna bouwt Peter de APK en test op de Poco.
+- **0.33.0-beta — ElevenLabs (L1) GEBOUWD (8 dec, cloudsessie).** Gecontroleerd in de cloud: 38 tests (nieuw
+  `app/src/test-elevenlabs.js`, 12 tests), oxlint (geen nieuwe meldingen), webbuild, klikproef met nagebootste
+  ElevenLabs + Wikidata (Instellingen → Controleren → "Geldig — tegoed: …"; stap 6 knop, tegoedkeuze "Alleen de eerste
+  POI" / "Afzien", maken 2 van 2; simulatie: bel → "Op 12 uur." telefoonstem → ElevenLabs-mp3; logboekregels). Geen
+  Java gewijzigd (WikiPoiAudio speelt de bewaarde mp3 op de achtergrond, zoals eigen mp3's). **Niet** getest: echte
+  api.elevenlabs.io (cloud geblokkeerd), APK-bouw, binair antwoord van CapacitorHttp (`responseType: 'blob'` → base64,
+  zoals bij de mp3-kopieën in `audioOpslag.js`). Afwijking van de aanknopingspunten: stemmen in
+  `wikipoi/eleven/` i.p.v. `wikipoi/audio/eleven/` (die map wordt bij een nieuwe CSV-import gewist).
+  Open punt (nog niet voorgelegd): bij "Alleen eigen POI's" is stap 6 uitgeschakeld, dus geen knop "Stem maken".
+  Proefrit (Poco): Instellingen → sleutel + Controleren (verwacht "Geldig — tegoed: … van 10.000"); stap 6 "Stem maken";
+  rit met scherm uit; logboek: "ElevenLabs: aan, stem AVIlLDn2TVmdaDycgbo3", "stem voor N van M POI's",
+  "stem gemaakt: …", per POI "[ElevenLabs]" en "mp3-start ElevenLabs … [android]".
 
   | Code | Besluit |
   |---|---|

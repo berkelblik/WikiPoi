@@ -74,6 +74,7 @@ function OverWikiPoi({ versie, onSluiten, onWelkomOpnieuw }) {
           <>
             <p>{t('over.privacyApp')}</p>
             <p>{t('over.privacyDeepl')}</p>
+            <p>{t('over.privacyEleven')}</p>
           </>
         )}
         <p>

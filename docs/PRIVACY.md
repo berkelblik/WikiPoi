@@ -1,6 +1,6 @@
 # Privacyverklaring WikiPoi
 
-**Voor versie 0.32.0-beta · 7 december 2026 · Nederlands** · [English version](PRIVACY.en.md)
+**Voor versie 0.33.0-beta · 8 december 2026 · Nederlands** · [English version](PRIVACY.en.md)
 
 ## In het kort
 
@@ -23,6 +23,7 @@
 | **Kaarttegels OpenStreetMap** | als je de kaart bekijkt | welk stuk kaart je bekijkt, je IP-adres | [OSM Foundation](https://osmfoundation.org/wiki/Privacy_Policy) |
 | **Kaarttegels Esri** (luchtfoto, "SAT") | als je de satellietkaart kiest | welk stuk kaart je bekijkt, je IP-adres | [Esri](https://www.esri.com/en-us/privacy/overview) |
 | **DeepL** | alleen in de app, met een eigen DeepL-sleutel en DeepL aan | de Wikipedia-teksten die vertaald moeten worden en je sleutel; **niet** je locatie | [DeepL](https://www.deepl.com/privacy) |
+| **ElevenLabs** (sinds 0.33.0-beta) | alleen in de app, met een eigen ElevenLabs-sleutel, als je in stap 6 op "Stem maken" tikt; bij Controleren en in stap 6 ook de vraag hoeveel tegoed je nog hebt | de naam en de samenvatting van de POI's en je sleutel; **niet** je locatie | [ElevenLabs](https://elevenlabs.io/privacy-policy) |
 | **GitHub** (updatecontrole) | alleen in de app; uit te zetten in Instellingen | alleen de vraag welke versies er zijn, je IP-adres | [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) |
 | **Links uit je eigen CSV** (bijv. Dropbox) | als WikiPoi de mp3's ophaalt | de link die jij zelf hebt opgegeven, je IP-adres | van die dienst |
 | **GitHub Pages** | alleen de webversie: bij het openen van de pagina | je IP-adres (zoals bij elke website) | [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) |
@@ -37,6 +38,8 @@ WikiPoi bewaart op je toestel (in de app, of in de browser bij de webversie):
 - je **instellingen** (taal, voorleestaal, vervoerwijze, enz.);
 - je **DeepL-sleutel** (los bewaard; komt nooit in het logboek of in een export) en de **opgeslagen
   vertalingen**;
+- je **ElevenLabs-sleutel en Stem-ID** (los bewaard; de sleutel komt nooit in het logboek of in een export) en
+  de **gemaakte stemmen** (mp3's, sinds 0.33.0-beta; te wissen in Instellingen);
 - je **eigen POI's en mp3's** (offline bewaard);
 - de **track** en het **logboek** van je laatste rit;
 - in de app, sinds 0.32.0-beta: **verkleinde foto's** van de POI's van je huidige rit (voor de melding per
@@ -73,14 +76,15 @@ De webversie (https://wikipoi.europoi.nl) werkt grotendeels hetzelfde, met deze 
 - de pagina staat op **GitHub Pages**; GitHub ziet daarbij je IP-adres;
 - je locatie komt van de **browser**, die er zelf om toestemming vraagt;
 - gegevens worden in **deze browser** bewaard;
-- er is **geen updatecontrole** en **geen DeepL** (de webversie toont dan de tekst zonder vertaling);
+- er is **geen updatecontrole**, **geen DeepL** (de webversie toont dan de tekst zonder vertaling) en **geen
+  ElevenLabs**;
 - het logboek wordt **gedownload** in plaats van gedeeld;
 - mp3's worden **niet** offline bewaard.
 
 ## Alles wissen
 
 - **App**: Android-instellingen → Apps → WikiPoi → Opslag → **Gegevens wissen** (of de app verwijderen).
-  Dat wist ook de DeepL-sleutel, de vertalingen en je eigen mp3's.
+  Dat wist ook de DeepL- en ElevenLabs-sleutel, de vertalingen, de gemaakte stemmen en je eigen mp3's.
 - **Webversie**: wis de **sitegegevens** van wikipoi.europoi.nl in je browser.
 
 De diensten hierboven bewaren mogelijk zelf een tijd hun eigen logbestanden (met je IP-adres); daarover

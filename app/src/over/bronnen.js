@@ -75,6 +75,13 @@ export const BRONNEN = [
     licentieSleutel: 'bron.esriVoorwaarden',
     url: 'https://www.esri.com/en-us/legal/terms/full-master-agreement',
   },
+  // Naamsvermelding ElevenLabs (0.33.0-beta, E10a; het gratis abonnement vraagt dat).
+  {
+    naam: 'ElevenLabs',
+    sleutel: 'elevenlabs',
+    licentie: 'elevenlabs.io',
+    url: 'https://elevenlabs.io',
+  },
   {
     naam: 'Leaflet',
     sleutel: 'leaflet',

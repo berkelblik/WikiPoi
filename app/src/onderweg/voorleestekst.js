@@ -173,10 +173,14 @@ export function voorleesDelen(poi, samenvattingen, klok, afstand = null) {
  * @param {object} poi
  * @param {number|null} klok - klokrichting 1–12, of null (eco)
  * @param {number|null} [afstand] - afstand (m) tot de POI, of null
+ * @param {{zonderNaam?: boolean}} [opties] - zonderNaam: geen naam na de afstand
+ *   (ElevenLabs, 0.33.0-beta: de naam zit in de mp3)
  * @returns {{tekst:string, lang:string}[]}
  */
-export function audioOpening(poi, klok, afstand = null) {
+export function audioOpening(poi, klok, afstand = null, { zonderNaam = false } = {}) {
   const ver = afstandDeel(afstand)
+  // ElevenLabs (0.33.0-beta): de naam zit al in de mp3, alleen de afstand.
+  if (ver && zonderNaam) return [ver]
   if (ver) {
     const naam = naamZin(poi.label)
     return voegSamen([ver, ...(naam ? metCategorie(poi, { tekst: naam, lang: labelTaal(poi) }) : [])])

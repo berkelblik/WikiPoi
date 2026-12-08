@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 8 december 2026, versie **0.32.2-beta** (foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 8 december 2026, versie **0.33.0-beta** (voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -256,6 +256,26 @@ foutmeldingen in gewone taal + Api-User-Agent).
   Special:FilePath zonder CORS → directe URL via de Commons-API `origin=*`), daarna `fotosVooraf(…, {wissen:false})` dat alleen
   aanvult. F8a: logboek `info foto's vooraf: 2 van 2 (browser 2, Android 0)[; N mislukt (Android: …)][; browser: fout]; adres: host`.
   Logboek verder: `info foto's vooraf ophalen: N`, `melding … [foto]` / `[zonder foto: reden]`.
+- **ElevenLabs** (0.33.0-beta, L1, E1a–E10a; akkoord Peter 8 dec): `app/src/elevenlabs.js` (puur, in Node getest:
+  `leesEleven`/`bewaarEleven` in localStorage `wikipoi.elevenlabs` {sleutel, stem, geldig, gebruikt, limiet, fout, uit},
+  `controleerSleutel` (GET `/v1/user/subscription` + `/v1/voices/<id>`; `missing_permissions` → toch geldig, tegoed
+  onbekend), `foutSoort` (401 + detail.status `quota_exceeded` = tegoed), `maakStem` (POST `/v1/text-to-speech/<stem>`,
+  `eleven_multilingual_v2`, stability 0.5 / similarity_boost 0.75), `elevenTekst` = `tekstMetNaam` (zelfde tekst als de
+  CSV-export), `stemSleutel` (hash stem|model|tekst = bestandsnaam), `kandidaten` (niet: eigen mp3, zonder tekst),
+  `nogTeMaken`, `langsRoute`, `kiesBinnenTegoed`, `maakStemmen` (stopt bij tegoed/sleutel/stem), `stemVoorPoi`,
+  `ritRegel`, `maakRegel`; register `zetStemUrls`/`stemUrls` en `zetLaatsteMaak`). `app/src/elevenlabsHttp.js`
+  (CapacitorHttp, `binair` → `responseType: 'blob'` = base64; foutantwoord terug naar tekst; `elevenBeschikbaar = !isWeb`).
+  `app/src/onderweg/elevenOpslag.js` (Filesystem `wikipoi/eleven/<sleutel>.mp3` + `wikipoi/eleven.json`; **bewust niet
+  onder `wikipoi/audio/`**, want `audioOpslag.wisAlles` wist die map bij een nieuwe CSV-import; `laadStemmen` bij de start
+  in App.jsx, `bewaarStem`, `wisStemmen`, `luister`). `app/src/ElevenStap6.jsx` (stap 6, alleen met actieve sleutel: knop
+  "Stem maken …", tegoed bij de knop, keuze "alleen de eerste N" / "Afzien", voortgang, uitslag; pas na de samenvattingen).
+  Instellingen: `ElevenSleutel` onder DeepL. Onderweg (`spreekPoi`): eigen mp3 gaat voor; dan `stemVoorPoi` → mp3 via
+  `speelPoiAudio(…, { zonderNaam: true })` (opening alleen klok/afstand, `audioOpening(…, { zonderNaam })`), terugval
+  telefoonstem; logboek `voorlezen … [ElevenLabs]` / `[telefoonstem: geen stem gemaakt]`, bij de start
+  `ElevenLabs: aan, stem …`, `ElevenLabs: stem voor N van M POI's`, `ElevenLabs: stem gemaakt: …`. Teksten `inst.eleven*`,
+  `eleven.*`, `over.privacyEleven`, `bron.elevenlabs` (Over: naamsvermelding, E10a). Handleiding §6.10, privacy NL/EN.
+  Een andere tekst (opnieuw gezocht, DeepL aan/uit, andere stem) = andere sleutel → opnieuw maken.
+  Stap 6 is uitgeschakeld bij "Alleen eigen POI's" → dan geen knop (nog niet besproken met Peter).
 - **Simulatie en track** (0.30.7-beta, S3a): `track.begin(bron, { bewaren: false })` bij de simulatie: alleen in het
   geheugen, de bewaarde track van de laatste echte rit blijft.
 - **Accu** (0.30.2-beta, Z1a): `onderweg/accu.js` (puur: `maakAccuMeter({ meet, noteer, nu })` met `start`/`tik`/
@@ -281,7 +301,7 @@ Alles in één keer, vanuit de hoofdmap:
 cd src && for t in test-*.js; do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ../app && for t in $(find src -name 'test-*.js' | sort); do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ..
 ```
 
-Verwacht: 37 regels, alle "geslaagd" (12 in `src/`, 25 in `app/src/`). `| tail -1` verbergt de foutcode:
+Verwacht: 38 regels, alle "geslaagd" (12 in `src/`, 26 in `app/src/`). `| tail -1` verbergt de foutcode:
 bij twijfel de volledige uitvoer van die test bekijken. Nieuwe pure logica krijgt een `test-*.js`.
 
 ## Bouwen en controleren (release-APK)
@@ -341,7 +361,9 @@ https://github.com/berkelblik/WikiPoi/releases/tag/v0.31.2-beta).
 bij de start, gewist bij de volgende rit, logboek, handleiding/privacy/releasetekst; proefrit 7 dec: "foto's vooraf: 0
 van 0" en "[zonder foto: … Unable to resolve host thumb.wikimedia.org …]").
 **0.32.1-beta** (foto's vooraf in een effect, na de samenvattingen; H1a: idem voor de foto's van het eco-scherm; proefrit 8 dec: "ophalen: 2" goed, maar "0 van 2", Unable to resolve host thumb.wikimedia.org, ook met het scherm aan).
-**0.32.2-beta** (F7a foto's vooraf via het browsergedeelte, F8a logboek met weg en adres, F9a proefrit vóór de POI starten; releasetekst `docs/release/0.32.2-beta.md` incl. 0.32.0/0.32.1; proefrit 8 dec geslaagd, publiceren).
+**0.32.2-beta** (F7a foto's vooraf via het browsergedeelte, F8a logboek met weg en adres, F9a proefrit vóór de POI starten; releasetekst `docs/release/0.32.2-beta.md` incl. 0.32.0/0.32.1; proefrit 8 dec geslaagd, gepubliceerd 8 dec).
+**0.33.0-beta** (ElevenLabs, E1a–E10a; gebouwd 8 dec in de cloud: tests, oxlint, build, klikproef met nagebootste
+ElevenLabs; APK-bouw en echte test met "Controleren" door Peter).
   Oorzaak bevestigd: Wikipedia geeft thumbnails op thumb.wikimedia.org; het Java-deel van de Poco vindt die naam niet
   ("Unable to resolve host"), de WebView wel. Foto's dus altijd via het browsergedeelte ophalen; Java alleen als terugval.
 APK uit de repo verwijderd (na 0.23.3).
@@ -349,8 +371,8 @@ APK uit de repo verwijderd (na 0.23.3).
 Open / eerstvolgend:
 1. **Testrit 0.23.1** nog te rijden (Cammock/Twentekanaal met "ook bij de route melden"); daarna
    beslissen over **W1/E1** (kleine POI binnen een grote cirkel belandt vaak in "Later beluisteren").
-2. **Taalrollen 0.24.x** klaar (0.24.0–0.24.7). **ElevenLabs (L1): akkoord Peter 8 dec (E1a–E10a), bouwen als
-   0.33.0-beta** — alle besluiten in `OVERDRACHT.md` §1. Na 0.30.0-beta: Peter test **Achtergrond-GPS** met het scherm
+2. **Taalrollen 0.24.x** klaar (0.24.0–0.24.7). **ElevenLabs (L1): gebouwd als 0.33.0-beta** (E1a–E10a, besluiten in
+   `OVERDRACHT.md` §1); proefrit door Peter. Na 0.30.0-beta: Peter test **Achtergrond-GPS** met het scherm
    uit en met een andere app vooraan (Poco/HyperOS: batterijbesparing); gaat dat goed → gewone keuze, standaard
    aan (B1a). Derde offline kopie van de `.jks` (Peter).
    Proefrit 2 (3 dec): triggers + voorlezen op de achtergrond werken; fietsbel niet (HTML-audio) →

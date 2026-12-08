@@ -1,6 +1,6 @@
 # WikiPoi privacy statement
 
-**For version 0.32.0-beta · 7 December 2026 · English** · [Nederlandse versie](PRIVACY.md)
+**For version 0.33.0-beta · 8 December 2026 · English** · [Nederlandse versie](PRIVACY.md)
 
 ## In short
 
@@ -23,6 +23,7 @@
 | **OpenStreetMap map tiles** | when you view the map | which part of the map you view, your IP address | [OSM Foundation](https://osmfoundation.org/wiki/Privacy_Policy) |
 | **Esri map tiles** (aerial imagery, "SAT") | when you choose the satellite map | which part of the map you view, your IP address | [Esri](https://www.esri.com/en-us/privacy/overview) |
 | **DeepL** | only in the app, with your own DeepL key and DeepL switched on | the Wikipedia texts to be translated and your key; **not** your location | [DeepL](https://www.deepl.com/privacy) |
+| **ElevenLabs** (since 0.33.0-beta) | only in the app, with your own ElevenLabs key, when you tap "Create voice" in step 6; at Check and in step 6 also the question how much credit you have left | the name and summary of the POIs and your key; **not** your location | [ElevenLabs](https://elevenlabs.io/privacy-policy) |
 | **GitHub** (update check) | only in the app; can be switched off in Settings | only the question which versions exist, your IP address | [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) |
 | **Links from your own CSV** (e.g. Dropbox) | when WikiPoi downloads the mp3 files | the link you entered yourself, your IP address | that service's |
 | **GitHub Pages** | web version only: when you open the page | your IP address (as with any website) | [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) |
@@ -37,6 +38,8 @@ WikiPoi stores on your device (in the app, or in the browser for the web version
 - your **settings** (language, reading language, mode of transport, etc.);
 - your **DeepL key** (stored separately; never included in the log or an export) and the **saved
   translations**;
+- your **ElevenLabs key and voice ID** (stored separately; the key is never included in the log or an
+  export) and the **created voices** (mp3 files, since 0.33.0-beta; can be deleted in Settings);
 - your **own POIs and mp3 files** (stored offline);
 - the **track** and the **log** of your last trip;
 - in the app, since 0.32.0-beta: **reduced photos** of the POIs of your current trip (for the notification
@@ -74,15 +77,15 @@ The web version (https://wikipoi.europoi.nl) works largely the same, with these 
 - the page is hosted on **GitHub Pages**; GitHub sees your IP address;
 - your location comes from the **browser**, which asks for permission itself;
 - data is stored in **this browser**;
-- there is **no update check** and **no DeepL** (the web version then shows the text without
-  translation);
+- there is **no update check**, **no DeepL** (the web version then shows the text without
+  translation) and **no ElevenLabs**;
 - the log is **downloaded** instead of shared;
 - mp3 files are **not** stored offline.
 
 ## Deleting everything
 
 - **App**: Android settings → Apps → WikiPoi → Storage → **Clear data** (or uninstall the app). This also
-  deletes the DeepL key, the translations and your own mp3 files.
+  deletes the DeepL and ElevenLabs keys, the translations, the created voices and your own mp3 files.
 - **Web version**: clear the **site data** of wikipoi.europoi.nl in your browser.
 
 The services above may keep their own log files (with your IP address) for some time; their own privacy

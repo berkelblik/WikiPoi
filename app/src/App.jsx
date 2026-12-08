@@ -65,6 +65,8 @@ import {
 } from './zoekbron.js'
 import { bewaarDeepl, kiesDeeplArtikel, leesDeepl, taalVanUrl, vertaalSamenvattingen } from './deepl.js'
 import { actieveDeeplSleutel, deeplHttp } from './deeplHttp.js'
+import ElevenStap6 from './ElevenStap6.jsx'
+import { laadStemmen } from './onderweg/elevenOpslag.js'
 // Eigen icoon in de kop (0.26.1, i.p.v. de gele "W"); bron: resources/icoon.svg.
 import appIcoon from './assets/icoon.svg'
 import { basis, taalNaam, voorleesTalen, volgordeVoorPoi, routeVolgorde, volgordeTekst, lijstTekst } from './taalvolgorde.js'
@@ -564,6 +566,12 @@ function App() {
       actief = false
     }
     // Alleen bij het starten (isNative verandert niet).
+  }, [isNative])
+
+  // Bewaarde ElevenLabs-stemmen (0.33.0-beta, E4a) bij het starten laden.
+  useEffect(() => {
+    if (!isNative) return
+    laadStemmen().catch((err) => console.warn('Bewaarde stemmen laden mislukt:', err))
   }, [isNative])
 
   // Per POI de afstand tot de route en het dichtstbijzijnde routepunt (= waar
@@ -2302,6 +2310,13 @@ function App() {
             </p>
           )}
           {summaryError && <p className="error">{summaryError}</p>}
+          {/* ElevenLabs (0.33.0-beta, E3a): stem vooraf maken, niet automatisch. */}
+          <ElevenStap6
+            pois={meldPois}
+            samenvattingen={summariesById}
+            routePunten={routeInfo ? routeInfo.points : null}
+            samenvattingenKlaar={!summaryLoading && summaryMissingPois.length === 0}
+          />
           {!summaryLoading && (summaryError || summaryOpnieuwPois.length > 0) && (
             <button type="button" className="btn btn-indigo btn-small" onClick={() => runSummaries(summaryOpnieuwPois)}>
               {summaryOpnieuwPois.length > 0

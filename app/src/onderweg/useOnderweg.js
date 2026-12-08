@@ -112,6 +112,15 @@ import { startPositieBron } from './positieBron.js'
 import { logboek, koppelBrowser } from './logboek.js'
 import { deeplLogTekst, deeplStandTekst, leesDeepl } from '../deepl.js'
 import { deeplBeschikbaar } from '../deeplHttp.js'
+import {
+  elevenStandTekst,
+  leesEleven,
+  leesLaatsteMaak,
+  maakRegel,
+  ritRegel,
+  stemVoorPoi,
+} from '../elevenlabs.js'
+import { elevenBeschikbaar } from '../elevenlabsHttp.js'
 import { afstandNoemen, audioOpening, voorleesDelen } from './voorleestekst.js'
 import { maakSimulatie, volgendeDoel, SIM_SNELHEID_KMU, SIM_VOORLOOP_M } from './simulatie.js'
 import { maakPositieFilter, MAX_SNELHEID_KMU, tellersTekst } from './positieFilter.js'
@@ -204,6 +213,21 @@ function spreekPoi(
     speelPoiAudio(poi, samenvattingen, klok, audio, { soort, zonderBel, afstand, melding, onStart, onEinde })
     return true
   }
+  // ElevenLabs (0.33.0-beta, E6a): een vooraf gemaakte stem voor naam + toelichting;
+  // de aankondiging (klok/afstand) blijft de telefoonstem (E2a).
+  const eleven = elevenBeschikbaar ? stemVoorPoi(poi, samenvattingen, leesEleven()) : null
+  if (eleven && eleven.url) {
+    logboek.noteer('voorlezen', `${poi.label} [ElevenLabs]`)
+    speelPoiAudio(
+      poi,
+      samenvattingen,
+      klok,
+      { bronnen: [{ src: eleven.url, soort: 'ElevenLabs', naam: poi.label }], overgeslagen: '' },
+      { soort, zonderBel, afstand, melding, onStart, onEinde, zonderNaam: true }
+    )
+    return true
+  }
+  if (eleven && eleven.reden) logboek.noteer('voorlezen', `${poi.label} [telefoonstem: ${eleven.reden}]`)
   const delen = voorleesDelen(poi, samenvattingen, soort === 'eco' ? null : klok, afstand)
   if (delen.length === 0) return false
   let startGebruikt = false
@@ -232,7 +256,7 @@ function speelPoiAudio(
   samenvattingen,
   klok,
   audio,
-  { soort, zonderBel, afstand, melding, onStart, onEinde }
+  { soort, zonderBel, afstand, melding, onStart, onEinde, zonderNaam = false }
 ) {
   let startGebruikt = false
   if (soort === 'lijst' && !zonderBel) {
@@ -242,7 +266,8 @@ function speelPoiAudio(
     dubbeleBel({ onStart, melding })
     startGebruikt = true
   }
-  audioOpening(poi, soort === 'eco' ? null : klok, afstand).forEach((deel) => {
+  // ElevenLabs (zonderNaam): de naam zit al in de mp3, dus alleen klokzin of afstand.
+  audioOpening(poi, soort === 'eco' ? null : klok, afstand, { zonderNaam }).forEach((deel) => {
     spreek(deel.tekst, { lang: deel.lang, onStart: startGebruikt ? undefined : onStart })
     startGebruikt = true
   })
@@ -353,6 +378,17 @@ function beginLogboek(bron, pois, samenvattingen) {
   // Vertalingen (0.24.6, V8a): "vertaald (DeepL): 12 POI's, 2 zonder vertaling".
   const deeplRegel = deeplLogTekst(pois, samenvattingen)
   if (deeplRegel) logboek.noteer('info', deeplRegel)
+  // ElevenLabs (0.33.0-beta, E8a): stand (nooit de sleutel), aantal POI's met stem, laatste keer maken.
+  if (elevenBeschikbaar) {
+    const eleven = leesEleven()
+    logboek.noteer('info', elevenStandTekst(eleven))
+    const elevenRegel = ritRegel(pois, samenvattingen, eleven)
+    if (elevenRegel) logboek.noteer('info', elevenRegel)
+    const maak = maakRegel(leesLaatsteMaak())
+    if (maak) logboek.noteer('info', 'ElevenLabs: ' + maak)
+  } else {
+    logboek.noteer('info', 'ElevenLabs: niet in de webversie')
+  }
   // Netwerkfouten van vóór de rit (0.25.0, F4a): zoeken, samenvattingen,
   // foto's … met de technische details en het tijdstip waarop ze gebeurden.
   netwerkFoutRegels().forEach(({ tijd, regel }) =>

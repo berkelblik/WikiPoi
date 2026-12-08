@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.32.2-beta · december 2026 · Nederlands**
+**Voor versie 0.33.0-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -156,6 +156,11 @@ alleen de naam of een korte omschrijving).
 Samenvattingen die nog niet zijn opgehaald, worden bij het starten van de rit (stap 8) of bij het
 exporteren (stap 7) alsnog opgehaald.
 
+**Stem maken met ElevenLabs** (sinds 0.33.0-beta, alleen in de app, met een eigen ElevenLabs-sleutel): de knop
+"Stem maken met ElevenLabs (12 POI's, ± 8.400 tekens)" laat ElevenLabs de naam en de samenvatting van de
+POI's alvast uitspreken. Dat gebeurt **niet vanzelf**, zodat je zelf bepaalt wanneer er tegoed wordt gebruikt.
+Zie [6.10](#610-hoe-werkt-voorlezen-met-elevenlabs).
+
 ### Stap 7 — Exporteren (optioneel, voor EuroPoi)
 
 Maakt een CSV-bestand voor de app EuroPoi. Vul de **routenaam** in: die wordt in EuroPoi de categorie en
@@ -242,6 +247,10 @@ dan opent WikiPoi met het eco-scherm voor die POI, mét foto.
 2. De **aankondiging**: de richting op de klok ("op 2 uur") en, als de POI verder weg ligt, de afstand.
 3. De **naam** van de POI.
 4. De **samenvatting** (of je eigen mp3 bij een eigen POI).
+
+Heb je in stap 6 een stem gemaakt met **ElevenLabs** (sinds 0.33.0-beta), dan klinken de naam en de
+samenvatting met die stem; de aankondiging (klok, afstand) blijft de telefoonstem. Zie
+[6.10](#610-hoe-werkt-voorlezen-met-elevenlabs).
 
 Elke POI wordt **één keer** voorgelezen. Kom je later in dezelfde rit weer langs, dan hoor je hem
 opnieuw als je eerst zijn cirkel uit bent geweest én de wachttijd voorbij is (instelbaar: 10, 30 of
@@ -361,6 +370,9 @@ WikiPoi gebruikt de **tekst-naar-spraak-stemmen van je telefoon**. Klinkt een ta
 niet, installeer dan de stem voor die taal in de Android-instellingen (zoek in Instellingen op
 "tekst-naar-spraak" of "spraakuitvoer"; de naam verschilt per telefoon).
 
+Sinds 0.33.0-beta kan de naam en de samenvatting ook met een natuurlijke stem van **ElevenLabs** klinken
+(zie 6.10).
+
 ### 6.9 Praktijkvoorbeelden
 
 | Situatie | Wat gebeurt er? |
@@ -373,6 +385,37 @@ niet, installeer dan de stem voor die taal in de Android-instellingen (zoek in I
 | Telefoon in het Spaans, bediening Nederlands, route in Nederland | Knoppen Nederlands; aankondiging Spaans ("a las 2"), met het categoriewoord ("Iglesia: …"); samenvatting volgens de voorleestaal. |
 | Voorleestaal Fries, 2e keus Nederlands | Heeft een POI een Fries artikel, dan dat; anders het Nederlandse. |
 | Eigen POI's uit een CSV | Altijd de tekst of mp3 uit je CSV; nooit vertaald, geen categoriewoord. |
+
+### 6.10 Hoe werkt voorlezen met ElevenLabs?
+
+**ElevenLabs** maakt van tekst een natuurlijk klinkende stem. Sinds 0.33.0-beta kan WikiPoi daarmee de
+**naam en de samenvatting** van de POI's laten voorlezen. De **aankondiging** (fietsbel, "op 2 uur", de
+afstand) blijft de telefoonstem. Alleen in de Android-app, niet in de webversie.
+
+**Sleutel.** Maak op elevenlabs.io een account en een API-sleutel. Het gratis abonnement geeft
+10.000 tekens per maand (± 12 POI's van gemiddelde lengte). Vul in ⚙ Instellingen → **Voorlezen met
+ElevenLabs** de sleutel in en tik op **Controleren**: pas dan wordt hij bewaard ("Nog niet opgeslagen — tik
+op Controleren"). Je ziet dan je tegoed: "Geldig — tegoed: 7.200 van 10.000 tekens over deze maand". Met het
+vinkje **Voorlezen met ElevenLabs** zet je het aan of uit; de sleutel blijft dan bewaard.
+
+**Stem-ID.** Standaard `AVIlLDn2TVmdaDycgbo3`. Een andere stem uit je ElevenLabs-account vul je hier in,
+daarna weer **Controleren**. Stemmen die met de oude stem zijn gemaakt, worden dan niet meer gebruikt.
+
+**Stem maken (stap 6).** Haal eerst de samenvattingen op. De knop "Stem maken met ElevenLabs (N POI's,
+± X tekens)" toont hoeveel er nog gemaakt moet worden. WikiPoi vraagt eerst je tegoed op. Is dat te weinig
+voor de hele route, dan kies je: **alleen de eerste POI's** langs de route die passen, of **afzien**. Raakt
+het tegoed tijdens het maken op, dan stopt WikiPoi; de rest leest de telefoonstem.
+
+**Bewaard.** Elke gemaakte stem wordt op je telefoon bewaard. Dezelfde route (of dezelfde tekst) nog eens
+kost dus geen tegoed, ook niet als je je betaalde abonnement later weer opzegt. In ⚙ Instellingen zie je
+hoeveel ruimte de stemmen innemen, met de knop **Bewaarde stemmen wissen**.
+
+**Onderweg.** Is er voor een POI een stem gemaakt, dan klinkt die (ook met het scherm uit of een andere app
+vooraan). Anders, of als de tekst intussen veranderd is, leest de telefoonstem zoals altijd. Eigen POI's met
+een eigen mp3 houden hun mp3. Onderweg gaat er niets naar ElevenLabs.
+
+**Wat gaat er naar ElevenLabs?** Alleen bij "Stem maken": de naam en de samenvatting van de POI's en je
+sleutel; **niet** je locatie. De sleutel komt nooit in het logboek of in een export.
 
 ---
 
@@ -473,6 +516,7 @@ Alles onder ⚙ **Instellingen**:
 | Taal · Language | bedieningstaal | Automatisch (telefoon) |
 | Voorleestaal 1e en 2e keus | taal van de samenvattingen (hoofdstuk 6) | 1e keus zoals de bediening; 2e keus Engels |
 | Vertalen met DeepL | sleutel, controleren, aan/uit (hoofdstuk 7) | geen sleutel |
+| Voorlezen met ElevenLabs | sleutel, Stem-ID, controleren, aan/uit, bewaarde stemmen wissen (6.10) | geen sleutel |
 | Grens eigen POI's | tot welke afstand eigen POI's meedoen bij "Altijd": 0,5, 1, 2 of 5 km | 2 km |
 | Corridor bij de start | breedte van de strook in stap 5 | 250 m aan weerszijden |
 | Ook POI's zonder tekst standaard meenemen | POI's zonder samenvatting toch melden | uit |
@@ -480,7 +524,7 @@ Alles onder ⚙ **Instellingen**:
 | Afteltijd keuzevenster | 5, 10, 15 of 20 seconden | 10 s |
 | Opnieuw voorlezen | 10, 30 of 60 minuten, of nooit | 10 minuten |
 | Updates | bij het opstarten op updates controleren; knop "Controleren op update" | aan |
-| Standaardwaarden terugzetten | alles terug naar de standaard (de DeepL-sleutel blijft) | — |
+| Standaardwaarden terugzetten | alles terug naar de standaard (de DeepL- en ElevenLabs-sleutel blijven) | — |
 
 ---
 
@@ -494,6 +538,7 @@ Wat **niet** kan in de webversie:
 - GPS-rit met het scherm uit (houd het scherm aan; WikiPoi probeert dat zelf);
 - offline mp3's;
 - vertalen met DeepL;
+- voorlezen met ElevenLabs;
 - updatecontrole (de webversie is altijd de nieuwste).
 
 Het logboek wordt in de webversie als bestand gedownload. Gebruik voor echte ritten de Android-app.
@@ -543,6 +588,8 @@ Het logboek wordt in de webversie als bestand gedownload. Gebruik voor echte rit
   OpenStreetMap of Esri. Mp3's uit je eigen CSV komen van de links die jij opgeeft. Deze diensten zien je
   IP-adres, niet wie je bent.
 - Met een DeepL-sleutel gaan de te vertalen teksten naar DeepL (zonder je locatie; alleen in de app).
+- Met een ElevenLabs-sleutel gaan bij "Stem maken" (stap 6) de naam en de samenvatting van de POI's naar
+  ElevenLabs (zonder je locatie; alleen in de app).
 - Meldingen bij een POI maakt je telefoon zelf; er gaat niets naar buiten. Tijdens een rit gebruikt WikiPoi je
   locatie ook met het scherm uit (vaste melding "WikiPoi volgt uw route"); je locatie blijft op je telefoon.
   Ze kunnen op het vergrendelscherm te zien zijn.
@@ -573,6 +620,7 @@ In de app: ⓘ **Over → Privacy → Volledige privacyverklaring**.
 | **Categoriewoord** | Soort plek vóór een anderstalige naam, bijv. "Iglesia:". |
 | **Via de ligging** | Artikel gevonden op de plek van de POI omdat Wikidata er geen koppeling voor had. |
 | **DeepL** | Vertaaldienst; met een eigen sleutel vertaalt WikiPoi samenvattingen. |
+| **ElevenLabs** | Dienst die van tekst een natuurlijke stem maakt; met een eigen sleutel spreekt hij naam en samenvatting van de POI's uit (vooraf, in stap 6). |
 | **Eco-scherm** | Zwart scherm dat de accu spaart. |
 | **Keuzevenster** | Venster als meerdere POI's tegelijk in de buurt zijn. |
 | **Later beluisteren** | Lijst met POI's die je hebt uitgesteld. |
@@ -613,6 +661,11 @@ wachttijd (⚙ → Opnieuw voorlezen) voorbij is.
 
 **Ik heb de voorleestaal veranderd, maar hoor nog de oude taal.**
 Zoek in stap 4 opnieuw; de nieuwe taal geldt vanaf de volgende zoekactie.
+
+**Ik heb een ElevenLabs-stem gemaakt, maar hoor toch de telefoonstem.**
+Kijk in het logboek: bij de POI staat "[ElevenLabs]" of "[telefoonstem: reden]". "geen stem gemaakt"
+betekent meestal dat de tekst is veranderd (bijv. opnieuw gezocht, andere voorleestaal of DeepL aan/uit) of dat
+je een andere Stem-ID hebt gekozen: maak de stem in stap 6 opnieuw. Alleen de veranderde POI's kosten tegoed.
 
 **Vertaalt DeepL ook Engelse woorden in een Nederlandse tekst?**
 Alleen als de tekst naar een andere taal wordt vertaald. Is de tekst al in je voorleestaal, dan gaat hij

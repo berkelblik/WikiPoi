@@ -16,6 +16,9 @@
  * (deepl.js) en komt nooit in logboek of export.
  * 0.24.7 (S2a): zolang de ingetypte sleutel niet bewaard is, staat er
  * "Nog niet opgeslagen — tik op Controleren".
+ * 0.33.0-beta (E1a, E4a, E9a): blok "Voorlezen met ElevenLabs" onder DeepL, zelfde
+ * opzet: sleutel + Stem-ID, Controleren (tegoed en stem), aan/uit, gebruikt
+ * geheugen en "Bewaarde stemmen wissen". Alleen in de app (E7a).
  */
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -35,6 +38,17 @@ import { isWeb, webAchtervoegsel } from '../platform.js'
 import { bewaarDeepl, controleerSleutel, leesDeepl, wisDeepl } from '../deepl.js'
 import { deeplBeschikbaar, deeplHttp } from '../deeplHttp.js'
 import { HERHAAL_KEUZES } from '../onderweg/herhaal.js'
+import {
+  STANDAARD_STEM,
+  bewaarEleven,
+  controleerSleutel as controleerEleven,
+  leesEleven,
+  schoneStem,
+  wisEleven,
+} from '../elevenlabs.js'
+import { elevenBeschikbaar, elevenHttp } from '../elevenlabsHttp.js'
+import { huidigeStand, luister, wisStemmen } from '../onderweg/elevenOpslag.js'
+import { grootteTekst } from '../onderweg/mp3bron.js'
 import { installerenUrl } from './bronnen.js'
 import './Over.css'
 
@@ -247,6 +261,165 @@ function DeeplSleutel() {
   )
 }
 
+// Toestand van de ElevenLabs-sleutel in één regel (E1a, E9a).
+function elevenStatus(e, bezig) {
+  if (bezig) return t('inst.deeplBezig')
+  if (e.nietOpgeslagen) return t('inst.deeplNietOpgeslagen')
+  if (!e.sleutel) return t('inst.elevenGeen')
+  if (e.geldig && e.uit) return t('inst.elevenUit')
+  if (e.geldig) {
+    if (!Number.isFinite(e.limiet) || !Number.isFinite(e.gebruikt)) return t('inst.elevenGeldigOnbekend')
+    return t('inst.elevenGeldig', {
+      over: duizendtallen(Math.max(0, e.limiet - e.gebruikt)),
+      limiet: duizendtallen(e.limiet),
+    })
+  }
+  if (e.fout) return t('inst.elevenOngeldig', { reden: t(`eleven.fout.${e.fout}`) })
+  return t('inst.deeplNietGecontroleerd')
+}
+
+// ElevenLabs (E1a): alleen in de app; voorlezen pas na een geslaagde controle.
+function ElevenSleutel() {
+  const [bewaard, setBewaard] = useState(() => leesEleven())
+  const [invoer, setInvoer] = useState(bewaard.sleutel)
+  const [stem, setStem] = useState(bewaard.stem)
+  const [tonen, setTonen] = useState(false)
+  const [bezig, setBezig] = useState(false)
+  const [opslag, setOpslag] = useState(() => huidigeStand())
+  useEffect(() => luister(setOpslag), [])
+  const gewijzigd = invoer.trim() !== bewaard.sleutel || schoneStem(stem) !== bewaard.stem
+  const status =
+    gewijzigd && invoer.trim() ? { sleutel: invoer, geldig: false, nietOpgeslagen: true } : bewaard
+
+  async function controleer() {
+    const sleutel = invoer.trim()
+    if (!sleutel || bezig) return
+    setBezig(true)
+    try {
+      const r = await controleerEleven(sleutel, stem, elevenHttp)
+      bewaarEleven({
+        sleutel,
+        stem: schoneStem(stem),
+        geldig: r.geldig,
+        gebruikt: r.gebruikt ?? null,
+        limiet: r.limiet ?? null,
+        fout: r.geldig ? null : r.fout || 'onbekend',
+        uit: bewaard.uit,
+      })
+      const nu = leesEleven()
+      setBewaard(nu)
+      setStem(nu.stem)
+    } finally {
+      setBezig(false)
+    }
+  }
+
+  function zetAan(aan) {
+    bewaarEleven({ ...bewaard, uit: !aan })
+    setBewaard(leesEleven())
+  }
+
+  function verwijder() {
+    wisEleven()
+    const nu = leesEleven()
+    setBewaard(nu)
+    setInvoer('')
+    setStem(nu.stem)
+  }
+
+  return (
+    <>
+      <h3 className="over-kop">{t('inst.eleven')}</h3>
+      <p className="over-klein">{t('inst.elevenUitleg')}</p>
+      {!elevenBeschikbaar && <p className="over-klein">{t('inst.deeplWeb')}</p>}
+      <label className="inst-taallijst" htmlFor="inst-eleven">
+        <span>{t('inst.deeplSleutel')}</span>
+        <input
+          id="inst-eleven"
+          type={tonen ? 'text' : 'password'}
+          autoComplete="off"
+          spellCheck={false}
+          disabled={!elevenBeschikbaar}
+          value={invoer}
+          onChange={(e) => setInvoer(e.target.value)}
+        />
+      </label>
+      <label className="inst-taallijst" htmlFor="inst-eleven-stem">
+        <span>{t('inst.elevenStem')}</span>
+        <input
+          id="inst-eleven-stem"
+          type="text"
+          autoComplete="off"
+          spellCheck={false}
+          disabled={!elevenBeschikbaar}
+          placeholder={STANDAARD_STEM}
+          value={stem}
+          onChange={(e) => setStem(e.target.value)}
+        />
+      </label>
+      {elevenBeschikbaar && (
+        <div className="inst-knoppen">
+          <button type="button" className="btn btn-indigo btn-small" onClick={() => setTonen((v) => !v)}>
+            {tonen ? t('inst.deeplVerbergen') : t('inst.deeplTonen')}
+          </button>
+          <button
+            type="button"
+            className={
+              bezig || !invoer.trim() ? 'btn btn-indigo btn-small is-disabled' : 'btn btn-indigo btn-small'
+            }
+            disabled={bezig || !invoer.trim()}
+            onClick={controleer}
+          >
+            {t('inst.deeplControleren')}
+          </button>
+          <button
+            type="button"
+            className={
+              !bewaard.sleutel && !invoer
+                ? 'btn btn-indigo btn-small is-disabled'
+                : 'btn btn-indigo btn-small'
+            }
+            disabled={!bewaard.sleutel && !invoer}
+            onClick={verwijder}
+          >
+            {t('inst.deeplVerwijderen')}
+          </button>
+        </div>
+      )}
+      {elevenBeschikbaar && bewaard.geldig && !gewijzigd && (
+        <label className="inst-vinkje">
+          <input type="checkbox" checked={!bewaard.uit} onChange={() => zetAan(bewaard.uit)} />{' '}
+          {t('inst.elevenAan')}
+        </label>
+      )}
+      {elevenBeschikbaar && (
+        <p className="inst-uitkomst" role="status">
+          {elevenStatus(status, bezig)}
+        </p>
+      )}
+      {/* Bewaarde stemmen (E4a): gebruikt geheugen + wissen. */}
+      {elevenBeschikbaar && (
+        <>
+          <p className="over-klein">
+            {t('inst.elevenOpslag', { aantal: opslag.aantal, grootte: grootteTekst(opslag.bytes) })}
+          </p>
+          {opslag.aantal > 0 && (
+            <div className="inst-knoppen">
+              <button
+                type="button"
+                className="btn btn-indigo btn-small"
+                onClick={() => window.confirm(t('inst.elevenWissenVraag')) && wisStemmen()}
+              >
+                {t('inst.elevenWissen')}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </>
+  )
+}
+
 function Instellingen({ instellingen, versie, update, onWijzig, onStandaard, onControleer, onSluiten }) {
   const i = instellingen
   // Taal van de aankondigingen (I1); hangt via de terugval af van de bediening.
@@ -305,6 +478,8 @@ function Instellingen({ instellingen, versie, update, onWijzig, onStandaard, onC
         {aankondig && <p className="over-klein">{aankondigRegel(aankondig)}</p>}
 
         <DeeplSleutel />
+
+        <ElevenSleutel />
 
         <h3 className="over-kop">{t('inst.grens')}</h3>
         <p className="over-klein">{t('inst.grensUitleg')}</p>
