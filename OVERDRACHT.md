@@ -1,4 +1,4 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.32.1-beta, 7 december)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.32.2-beta, 8 december)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
@@ -33,6 +33,20 @@ dit document vult dat aan met de stand van deze chat.
   het begin wissen, daarna aanvullen); H1a: de foto's voor het eco-scherm (WebView-cache) ook pas na de
   samenvattingen, bij elke rit (ook simulatie/web). Releasetekst `docs/release/0.32.1-beta.md` (bevat 0.32.0). Proefrit nog te doen: verwacht
   "foto's vooraf ophalen: 3" en "foto's vooraf: 3 van 3", bij de melding "[foto]".
+- **Proefrit 0.32.1-beta (Poco, 8 dec 10:56–11:05, 551 posities, 3 triggers, 0 fouten, accu 91 → 91%):** "foto's vooraf
+  ophalen: 2" (reparatie werkt), maar "foto's vooraf: 0 van 2; 2 mislukt (Unable to resolve host "thumb.wikimedia.org": No
+  address associated with hostname)" om 10:56:52 **met het scherm aan**; eco-scherm toonde de foto wél. Privé-DNS op de Poco:
+  Automatisch (geen blokker). Kerk: start bij de kerk met het scherm aan → terecht geen melding. Monument en POIClaude: melding
+  "[zonder foto: geen foto bij deze POI]" (terecht). Het plaatje linksboven in de uitgeklapte melding was waarschijnlijk het
+  WikiPoi-icoon (navragen bij Peter). Oorzaak niet bewezen: het Java-deel vindt thumb.wikimedia.org niet, de WebView wel.
+- **0.32.2-beta gebouwd (akkoord Peter 8 dec: F7a, F8a, F9a):** F7a foto's vooraf via het browsergedeelte
+  (`onderweg/fotoBrowser.js`, native `fotosWissen`/`fotoBewaar`), Android-onderdeel vult alleen aan; F8a logboekregel met
+  "(browser N, Android M)" en "adres: host"; F9a proefrit: start ± 500 m vóór een POI met foto (bijv. de kerk), scherm uit vóór
+  de POI. Gecontroleerd in de cloud: 37 tests, oxlint (geen nieuwe meldingen), build, `javac` (android-all 14 + stubs),
+  browserproef van `fotoAlsJpeg` (met CORS → JPEG; zonder CORS/404 → nette fout). **Niet** getest: APK-bouw en de echte
+  Wikimedia-adressen (cloud geblokkeerd). Risico: geeft Wikimedia geen CORS, dan valt het terug op het Android-onderdeel
+  (dan staat er "browser: laden mislukt (host)" in het logboek). Verwacht: "foto's vooraf: 2 van 2 (browser 2, Android 0)".
+  Releasetekst `docs/release/0.32.2-beta.md` (bevat 0.32.0 en 0.32.1).
   Releasepagina: https://github.com/berkelblik/WikiPoi/releases/tag/v0.31.2-beta
   Directe APK-download: https://github.com/berkelblik/WikiPoi/releases/download/v0.31.2-beta/WikiPoi-0.31.2-beta-release.apk
   (4,35 MB; SHA-256 van het certificaat op de releasepagina klopt met CLAUDE.md). Webversie: https://wikipoi.europoi.nl
@@ -369,7 +383,8 @@ webversie https://wikipoi.europoi.nl .
 | 0.31.0-beta | ✔ gebouwd: R1b/R2a/R3a/R4a/R5b/R6a/R7a/R8a/R9a: startkeuze + Achtergrond-GPS altijd aan; **proefrit nog te doen** (R10a) |
 | 0.31.2-beta | ✔ testrit geslaagd, **gepubliceerd 7 dec** (bevat 0.31.0 en 0.31.1) |
 | 0.32.0-beta | ✔ gebouwd: N2d-b F1a–F6a (foto in de melding); proefrit 7 dec: nog geen foto |
-| 0.32.1-beta | ✔ gebouwd: foto's vooraf na de samenvattingen; **proefrit Peter nog te doen** |
+| 0.32.1-beta | ✔ gebouwd: foto's vooraf na de samenvattingen; proefrit 8 dec: "0 van 2" (Unable to resolve host) |
+| 0.32.2-beta | ✔ gebouwd: F7a foto's via het browsergedeelte, F8a logboek; **proefrit Peter nog te doen (F9a)** |
 | daarna | voorstel nodig: Z2 (GPS zuiniger?), W1/E1 |
 | later | N3: zwevende popup (alleen als N2 niet volstaat) |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
@@ -451,5 +466,5 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.32.1-beta (foto in de melding). Lees CLAUDE.md en
-> OVERDRACHT.md. Proefrit 0.32.1 ([datum]): [foto in de melding dicht/uitgeklapt? tik → eco-scherm? logboek].
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.32.2-beta (foto in de melding). Lees CLAUDE.md en
+> OVERDRACHT.md. Proefrit 0.32.2 ([datum]): [foto in de melding dicht/uitgeklapt? tik → eco-scherm? logboek].

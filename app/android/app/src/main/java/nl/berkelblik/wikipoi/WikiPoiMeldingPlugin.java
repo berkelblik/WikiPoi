@@ -11,6 +11,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Build;
+import android.util.Base64;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -49,6 +50,10 @@ import java.util.concurrent.Executors;
  *    F2a: dichtgeklapt klein fotootje (largeIcon), uitgeklapt grote foto
  *    (BigPictureStyle, tekst = klok en afstand). Zonder foto: lange tekst, zoals
  *    vroeger. Antwoord { foto: true/false, reden }.
+ * 1b. (0.32.2-beta, F7a) fotosWissen() en fotoBewaar({ id, data }): het browsergedeelte van de app
+ *    haalt de foto's zelf op (proefrit 8 dec: hier lukte "thumb.wikimedia.org" niet, ook met het scherm
+ *    aan, in het eco-scherm wel) en geeft ze als JPEG (base64) door; fotosVooraf vult daarna alleen aan
+ *    wat nog ontbreekt.
  * 3. Tik op de melding: WikiPoi komt naar voren, gebeurtenis "tik" { poiId }
  *    (bewaard tot er een luisteraar is).
  *
@@ -177,6 +182,44 @@ public class WikiPoiMeldingPlugin extends Plugin {
         return BitmapFactory.decodeByteArray(data, 0, data.length, opties);
     }
 
+    // ---- 1b. Foto's uit het browsergedeelte (0.32.2-beta, F7a) ----
+
+    @PluginMethod
+    public void fotosWissen(PluginCall call) {
+        ronde++; // een lopende ronde van een vorige rit stopt
+        wisMap(map());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void fotoBewaar(PluginCall call) {
+        String id = call.getString("id", "");
+        String data = call.getString("data", "");
+        if (id == null || id.isEmpty() || data == null || data.isEmpty()) {
+            call.reject("id of data ontbreekt");
+            return;
+        }
+        try {
+            byte[] bytes = Base64.decode(data, Base64.DEFAULT);
+            if (bytes.length > MAX_BYTES) throw new Exception("te groot");
+            Bitmap bmp = verklein(bytes);
+            if (bmp == null) throw new Exception("geen plaatje");
+            File doel = fotoBestand(id);
+            File tijdelijk = new File(doel.getPath() + ".tmp");
+            try (OutputStream uit = new FileOutputStream(tijdelijk)) {
+                bmp.compress(Bitmap.CompressFormat.JPEG, 85, uit);
+            }
+            if (!tijdelijk.renameTo(doel)) {
+                //noinspection ResultOfMethodCallIgnored
+                tijdelijk.delete();
+                throw new Exception("bewaren mislukt");
+            }
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("foto bewaren: " + e.getMessage());
+        }
+    }
+
     // ---- 1. Foto's vooraf ----
 
     @PluginMethod
@@ -208,7 +251,7 @@ public class WikiPoiMeldingPlugin extends Plugin {
                     bewaard++;
                 } catch (Exception e) {
                     mislukt++;
-                    if (eersteFout == null) eersteFout = e.getMessage();
+                    if (eersteFout == null) eersteFout = "Android: " + e.getMessage();
                 }
             }
             if (mijnRonde != ronde) return;

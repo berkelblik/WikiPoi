@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 7 december 2026, versie **0.32.1-beta** (foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 8 december 2026, versie **0.32.2-beta** (foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -249,8 +249,13 @@ foutmeldingen in gewone taal + Api-User-Agent).
   nog oud) maar in een effect op `[actief, pois, samenvattingen]`: `fotoRitRef` = {wissen, sleutel} tijdens een rit met
   de achtergrond-GPS; eerste keer `wissen: true`, daarna aanvullen (`wissen: false`, native slaat bestaande foto's
   over) als de lijst verandert (`fotoRondeRef`/`fotoVroegRef`). H1a (0.32.1-beta): ook `laadFotosVooraf`
-  (WebView-cache voor het eco-scherm) zit niet meer in `start()` maar in een effect (`ecoFotoSleutelRef`), bij elke rit. Logboek: `info foto's vooraf ophalen: N`,
-  `info foto's vooraf: 42 van 45[; 3 mislukt (…)]`, `melding … [foto]` / `[zonder foto: reden]`.
+  (WebView-cache voor het eco-scherm) zit niet meer in `start()` maar in een effect (`ecoFotoSleutelRef`), bij elke rit.
+  **F7a (0.32.2-beta; proefrit 8 dec: "0 van 2 … Unable to resolve host thumb.wikimedia.org" met het scherm aan, eco-scherm
+  toonde de foto wél, Privé-DNS automatisch):** eerst `fotosWissen()` (native, bij het begin), dan haalt het browsergedeelte de
+  foto's op (`onderweg/fotoBrowser.js`: `<img crossOrigin>` → canvas ± 640 px → JPEG base64 → native `fotoBewaar({id, data})`;
+  Special:FilePath zonder CORS → directe URL via de Commons-API `origin=*`), daarna `fotosVooraf(…, {wissen:false})` dat alleen
+  aanvult. F8a: logboek `info foto's vooraf: 2 van 2 (browser 2, Android 0)[; N mislukt (Android: …)][; browser: fout]; adres: host`.
+  Logboek verder: `info foto's vooraf ophalen: N`, `melding … [foto]` / `[zonder foto: reden]`.
 - **Simulatie en track** (0.30.7-beta, S3a): `track.begin(bron, { bewaren: false })` bij de simulatie: alleen in het
   geheugen, de bewaarde track van de laatste echte rit blijft.
 - **Accu** (0.30.2-beta, Z1a): `onderweg/accu.js` (puur: `maakAccuMeter({ meet, noteer, nu })` met `start`/`tik`/
@@ -335,7 +340,8 @@ https://github.com/berkelblik/WikiPoi/releases/tag/v0.31.2-beta).
 **0.32.0-beta** (N2d-b, F1a–F6a: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding, foto's vooraf
 bij de start, gewist bij de volgende rit, logboek, handleiding/privacy/releasetekst; proefrit 7 dec: "foto's vooraf: 0
 van 0" en "[zonder foto: … Unable to resolve host thumb.wikimedia.org …]").
-**0.32.1-beta** (foto's vooraf in een effect, na de samenvattingen; H1a: idem voor de foto's van het eco-scherm; releasetekst `docs/release/0.32.1-beta.md` incl. 0.32.0).
+**0.32.1-beta** (foto's vooraf in een effect, na de samenvattingen; H1a: idem voor de foto's van het eco-scherm; proefrit 8 dec: "ophalen: 2" goed, maar "0 van 2", Unable to resolve host thumb.wikimedia.org, ook met het scherm aan).
+**0.32.2-beta** (F7a foto's vooraf via het browsergedeelte, F8a logboek met weg en adres, F9a proefrit vóór de POI starten; releasetekst `docs/release/0.32.2-beta.md` incl. 0.32.0/0.32.1).
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
@@ -353,7 +359,7 @@ Open / eerstvolgend:
    niet (→ **0.30.7-beta**; proefrit 5 dec middag: muziek zachter werkt, bel/melding goed; mp3 op de achtergrond nog
    niet getest; gepubliceerd, updatemelding werkt). **0.31.0-beta** gebouwd 5 dec; proefrit 6 dec: geen posities met het scherm uit (scherm direct na de start uit) →
    **0.31.1-beta** (G1a–G3a, T1a, K1a–K4a; droog getest 6 dec: balk goed, trilling te zwak, startvenster + balk dubbel) →
-   **0.31.2-beta** (V1a–V5a, T2a): testrit geslaagd op Poco én Motorola (R10a), **gepubliceerd 7 dec**. **0.32.0-beta** (N2d-b, foto in de melding): proefrit 7 dec zonder foto (zie boven) → **0.32.1-beta**: proefrit nog te doen.
+   **0.31.2-beta** (V1a–V5a, T2a): testrit geslaagd op Poco én Motorola (R10a), **gepubliceerd 7 dec**. **0.32.0-beta** (N2d-b, foto in de melding): proefrit 7 dec zonder foto (zie boven) → **0.32.1-beta** (proefrit 8 dec: nog geen foto, zie boven) → **0.32.2-beta** (F7a/F8a): proefrit nog te doen (F9a: start ± 500 m vóór een POI met foto, scherm uit vóór de POI).
    Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N3 (zwevende popup), zie OVERDRACHT.md.
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
    Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).

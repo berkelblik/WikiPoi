@@ -6,6 +6,8 @@
  * - fotosVooraf(lijst, { wissen }): met wissen eerst de foto's van de vorige rit
  *   weg (F4a); dan alle foto's van deze rit in de achtergrond ophalen (F3a; wat er
  *   al staat, wordt overgeslagen); klaar → luisterFotos(fn).
+ * - fotosWissen() en fotoBewaar(id, data) (0.32.2-beta, F7a): foto's die het
+ *   browsergedeelte zelf heeft opgehaald (fotoBrowser.js), als JPEG in base64.
  * - toonNative(opties): melding met foto (F2a) → { foto, reden }.
  * - luisterTikNative(fn): tik op zo'n melding → fn(poiId).
  * In de webversie en zonder het onderdeel: fotoMeldingMogelijk() = false;
@@ -29,6 +31,14 @@ function userAgent() {
 
 export function fotosVooraf(fotos, { wissen = true } = {}) {
   return WikiPoiMelding.fotosVooraf({ fotos, wissen, userAgent: userAgent() })
+}
+
+export function fotosWissen() {
+  return WikiPoiMelding.fotosWissen()
+}
+
+export function fotoBewaar(id, data) {
+  return WikiPoiMelding.fotoBewaar({ id: String(id), data })
 }
 
 export function toonNative(opties) {

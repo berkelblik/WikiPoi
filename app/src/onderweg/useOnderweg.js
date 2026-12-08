@@ -123,8 +123,9 @@ import { Device } from '@capacitor/device'
 import { Haptics } from '@capacitor/haptics'
 import { maakAccuMeter } from './accu.js'
 import { meldingenMogelijk, toonMelding, haalWeg, luisterTik } from './meldingen.js'
-import { fotoMeldingMogelijk, fotosVooraf, luisterFotos } from './nativeMelding.js'
-import { fotoUrlVan, fotoLijst, fotosRegel, fotoAchtervoegsel } from './meldingFoto.js'
+import { fotoMeldingMogelijk, fotosVooraf, fotosWissen, fotoBewaar, luisterFotos } from './nativeMelding.js'
+import { fotoUrlVan, fotoLijst, fotosRegel, fotoAchtervoegsel, adressenTekst } from './meldingFoto.js'
+import { fotosViaBrowser } from './fotoBrowser.js'
 import {
   maakStaat as maakMeldingStaat,
   meldingId,
@@ -615,12 +616,15 @@ export function useOnderweg(
   // samenvattingen op; samenvattingenRef is dan nog de oude (proefrit 7 dec: "foto's vooraf: 0 van 0").
   // Daarom dit effect: bij het begin van de rit (wissen) en daarna bij elke nieuwe stand van de
   // samenvattingen (aanvullen). Het scherm is dan nog aan.
+  // F7a/F8a (0.32.2-beta): uitslag van het browsergedeelte { gelukt, mislukt, fout, adressen } voor de logboekregel.
+  const fotoBrowserRef = useRef(null)
   const fotoRitRef = useRef(null) // { wissen, sleutel } tijdens een rit met de achtergrond-GPS, anders null
   useEffect(
     () =>
       luisterFotos((e) => {
         if (fotoRondeRef.current === -1) fotoVroegRef.current = e
-        else if (Number(e.ronde) === fotoRondeRef.current) logboek.noteer('info', fotosRegel(e))
+        else if (Number(e.ronde) === fotoRondeRef.current)
+          logboek.noteer('info', fotosRegel(e, fotoBrowserRef.current))
       }),
     []
   )
@@ -652,15 +656,30 @@ export function useOnderweg(
     rit.sleutel = sleutel
     fotoRondeRef.current = -1
     fotoVroegRef.current = null
-    fotosVooraf(fotos, { wissen })
-      .then((r) => {
-        fotoRondeRef.current = Number(r && r.ronde)
-        logboek.noteer('info', `foto's vooraf ophalen: ${fotos.length}${wissen ? '' : ' (aangevuld)'}`)
-        const vroeg = fotoVroegRef.current
-        fotoVroegRef.current = null
-        if (vroeg && Number(vroeg.ronde) === fotoRondeRef.current) logboek.noteer('info', fotosRegel(vroeg))
-      })
-      .catch((err) => logboek.noteer('melding-fout', "foto's vooraf: " + foutTekst(err)))
+    // F7a (0.32.2-beta, proefrit 8 dec): eerst via het browsergedeelte (dat vond de foto wél), dan vult het
+    // Android-onderdeel aan wat nog ontbreekt (het slaat bewaarde foto's over). Een nieuwere ronde (andere
+    // lijst) of het einde van de rit stopt deze.
+    const verouderd = () => fotoRitRef.current !== rit || rit.sleutel !== sleutel
+    ;(async () => {
+      if (wissen) await fotosWissen()
+      logboek.noteer('info', `foto's vooraf ophalen: ${fotos.length}${wissen ? '' : ' (aangevuld)'}`)
+      // Bij aanvullen alleen de foto's die deze rit nog niet via de browser bewaard heeft.
+      if (wissen || !rit.viaBrowser) rit.viaBrowser = new Set()
+      const nieuw = fotos.filter((f) => !rit.viaBrowser.has(f.id + ' ' + f.url))
+      const bewaar = (id, data) =>
+        fotoBewaar(id, data).then(() => rit.viaBrowser.add(id + ' ' + nieuw.find((f) => f.id === id).url))
+      const browser = await fotosViaBrowser(nieuw, bewaar, { gestopt: verouderd })
+      browser.gelukt += fotos.length - nieuw.length
+      if (verouderd()) return
+      browser.adressen = adressenTekst(fotos)
+      const r = await fotosVooraf(fotos, { wissen: false })
+      fotoBrowserRef.current = browser
+      fotoRondeRef.current = Number(r && r.ronde)
+      const vroeg = fotoVroegRef.current
+      fotoVroegRef.current = null
+      if (vroeg && Number(vroeg.ronde) === fotoRondeRef.current)
+        logboek.noteer('info', fotosRegel(vroeg, browser))
+    })().catch((err) => logboek.noteer('melding-fout', "foto's vooraf: " + foutTekst(err)))
   }, [actief, pois, samenvattingen])
 
   const stopSim = useCallback(() => {
