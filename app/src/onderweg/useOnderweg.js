@@ -116,11 +116,12 @@ import {
   elevenStandTekst,
   leesEleven,
   leesLaatsteMaak,
-  maakRegel,
+  laatsteMaakRegel,
   ritRegel,
   stemVoorPoi,
 } from '../elevenlabs.js'
 import { elevenBeschikbaar } from '../elevenlabsHttp.js'
+import { luister as luisterStemmen } from './elevenOpslag.js'
 import { afstandNoemen, audioOpening, voorleesDelen } from './voorleestekst.js'
 import { maakSimulatie, volgendeDoel, SIM_SNELHEID_KMU, SIM_VOORLOOP_M } from './simulatie.js'
 import { maakPositieFilter, MAX_SNELHEID_KMU, tellersTekst } from './positieFilter.js'
@@ -382,9 +383,9 @@ function beginLogboek(bron, pois, samenvattingen) {
   if (elevenBeschikbaar) {
     const eleven = leesEleven()
     logboek.noteer('info', elevenStandTekst(eleven))
-    const elevenRegel = ritRegel(pois, samenvattingen, eleven)
-    if (elevenRegel) logboek.noteer('info', elevenRegel)
-    const maak = maakRegel(leesLaatsteMaak())
+    // E15a (0.33.2-beta): "stem voor N van M POI's" niet hier (de samenvattingen kunnen nog de oude
+    // zijn, proefrit 8 dec: "0 van 4"), maar in het effect bij elevenRitRef.
+    const maak = laatsteMaakRegel(leesLaatsteMaak())
     if (maak) logboek.noteer('info', 'ElevenLabs: ' + maak)
   } else {
     logboek.noteer('info', 'ElevenLabs: niet in de webversie')
@@ -664,6 +665,23 @@ export function useOnderweg(
       }),
     []
   )
+
+  // E15a (0.33.2-beta): "ElevenLabs: stem voor N van M POI's" pas als de rit loopt en bij elke nieuwe stand
+  // van de samenvattingen of de bewaarde stemmen; alleen een regel als het aantal verandert.
+  const elevenRitRef = useRef(null)
+  const [stemVersie, setStemVersie] = useState(0)
+  useEffect(() => luisterStemmen(() => setStemVersie((v) => v + 1)), [])
+  useEffect(() => {
+    if (!actief || !elevenBeschikbaar) {
+      elevenRitRef.current = null
+      return
+    }
+    const regel = ritRegel(pois, samenvattingen, leesEleven())
+    if (!regel || regel === elevenRitRef.current) return
+    const eerder = elevenRitRef.current
+    elevenRitRef.current = regel
+    logboek.noteer('info', eerder ? regel + ' (bijgewerkt)' : regel)
+  }, [actief, pois, samenvattingen, stemVersie])
 
   // H1a (0.32.1-beta): foto's voor het eco-scherm in de cache van de WebView laden. Ook niet in start()
   // (zelfde reden als hieronder), maar zodra de rit loopt en bij elke nieuwe stand van de samenvattingen.

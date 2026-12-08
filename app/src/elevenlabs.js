@@ -476,7 +476,9 @@ export const FOUT_NL = {
 // Afspeeladressen van de bewaarde stemmen: { <sleutel>: url }. Gezet door de app
 // (elevenOpslag.js) zodra ze geladen of gemaakt zijn.
 let urls = {}
-// Laatste uitslag van "Stem maken" (voor het logboek bij de start van een rit).
+// Laatste uitslag van "Stem maken" (voor het logboek bij de start van een rit). E16a (0.33.2-beta):
+// ook bewaard, zodat hij na een herstart van de app (bijv. na een update) nog in het logboek komt.
+export const LAATSTE_SLEUTEL = 'wikipoi.elevenlabs.laatste'
 let laatsteMaak = null
 
 export function zetStemUrls(map) {
@@ -485,11 +487,43 @@ export function zetStemUrls(map) {
 export function stemUrls() {
   return urls
 }
-export function zetLaatsteMaak(u) {
-  laatsteMaak = u || null
+export function zetLaatsteMaak(u, opslag = standaardOpslag(), nu = Date.now()) {
+  laatsteMaak = u
+    ? {
+        gemaakt: u.gemaakt,
+        totaal: u.totaal,
+        tekens: u.tekens,
+        fout: u.fout || null,
+        detail: u.detail || null,
+        tijd: Number.isFinite(u.tijd) ? u.tijd : nu,
+      }
+    : null
+  try {
+    if (!opslag) return
+    if (laatsteMaak) opslag.setItem(LAATSTE_SLEUTEL, JSON.stringify(laatsteMaak))
+    else opslag.removeItem(LAATSTE_SLEUTEL)
+  } catch {
+    // opslag vol of niet beschikbaar: alleen in het geheugen
+  }
 }
-export function leesLaatsteMaak() {
+export function leesLaatsteMaak(opslag = standaardOpslag()) {
+  if (laatsteMaak) return laatsteMaak
+  try {
+    const o = opslag && JSON.parse(opslag.getItem(LAATSTE_SLEUTEL) || 'null')
+    if (o && Number.isFinite(o.gemaakt) && Number.isFinite(o.totaal)) laatsteMaak = o
+  } catch {
+    // kapotte waarde: negeren
+  }
   return laatsteMaak
+}
+
+/** E16a: "stem gemaakt: 4 van 4 (770 tekens) (8-12 16:10)" voor het begin van een rit. */
+export function laatsteMaakRegel(u) {
+  const r = maakRegel(u)
+  if (!r || !Number.isFinite(u.tijd)) return r
+  const d = new Date(u.tijd)
+  const twee = (n) => String(n).padStart(2, '0')
+  return `${r} (${d.getDate()}-${d.getMonth() + 1} ${twee(d.getHours())}:${twee(d.getMinutes())})`
 }
 
 /**

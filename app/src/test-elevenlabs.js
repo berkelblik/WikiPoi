@@ -1,7 +1,7 @@
 /**
  * test-elevenlabs.js
  *
- * Netwerkloze test voor elevenlabs.js (0.33.0-beta, E1a–E10a; 0.33.1-beta: E12a, E13a, E13b, E14b): sleutel en stem
+ * Netwerkloze test voor elevenlabs.js (0.33.0-beta, E1a–E10a; 0.33.1-beta: E12a, E13a, E13b, E14b; 0.33.2-beta: E16a): sleutel en stem
  * bewaren, controleren met een nagebootste ElevenLabs, soorten fouten, tekst en
  * sleutel per POI, wat nog gemaakt moet worden, volgorde langs de route, kiezen
  * binnen het tegoed, stemmen maken (ook "tegoed op"), de stem onderweg en de
@@ -299,6 +299,20 @@ test('onderweg (E6a): mp3 als die er is, anders telefoonstem met reden; logregel
   assert.strictEqual(E.ritRegel(pois, samenvattingen, { ...e, uit: true }, map), null)
   E.zetStemUrls(map)
   assert.deepStrictEqual(E.stemVoorPoi(pois[0], samenvattingen, e), { url: map[Object.keys(map)[0]] })
+})
+
+test('laatste uitslag bewaard (E16a): ook na een herstart, met tijd', () => {
+  const o = nepOpslag()
+  const tijd = new Date(2026, 11, 8, 16, 10).getTime()
+  E.zetLaatsteMaak({ gemaakt: 4, totaal: 4, tekens: 770, fout: null, mislukt: 0 }, o, tijd)
+  // "Herstart": geheugen leeg (via een andere opslag), dan uit de bewaarde opslag lezen.
+  E.zetLaatsteMaak(null, nepOpslag())
+  const u = E.leesLaatsteMaak(o)
+  assert.strictEqual(u.gemaakt, 4)
+  assert.strictEqual(E.laatsteMaakRegel(u), 'stem gemaakt: 4 van 4 (770 tekens) (8-12 16:10)')
+  E.zetLaatsteMaak(null, o)
+  assert.strictEqual(E.leesLaatsteMaak(o), null)
+  assert.strictEqual(E.laatsteMaakRegel(null), null)
 })
 
 test('audioOpening zonder naam (ElevenLabs): alleen de afstand', () => {

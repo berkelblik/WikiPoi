@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 8 december 2026, versie **0.33.1-beta** (ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 8 december 2026, versie **0.33.2-beta** (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -283,6 +283,10 @@ foutmeldingen in gewone taal + Api-User-Agent).
   (waarschuwing `inst.elevenStemFout`); E14b `STANDAARD_STEM` = George `JBFqnCBsd6RMkjVDRZzb`; E11a stap 6 ook bij "Alleen
   eigen POI's" als ElevenLabs actief is (alleen ElevenStap6 + `stap6.alleenEleven`). Uitslag van "Stem maken" gaat meteen
   in een lopend logboek; tegoed na het maken minstens oud verbruik + gemaakte tekens (ElevenLabs telt later mee).
+  **0.33.2-beta** (E15a/E16a; proefrit 8 dec 16:21: stemmen klonken, maar logboek "stem voor 0 van 4"): E15a `ritRegel` niet
+  meer in `beginLogboek` maar in een effect op `[actief, pois, samenvattingen, stemVersie]` (`elevenRitRef`, `luister` van
+  elevenOpslag); nieuwe regel alleen bij een ander aantal ("(bijgewerkt)"). E16a `zetLaatsteMaak` bewaart in localStorage
+  `wikipoi.elevenlabs.laatste` (met tijd), `leesLaatsteMaak` leest die na een herstart, `laatsteMaakRegel` "… (8-12 16:10)".
 - **Simulatie en track** (0.30.7-beta, S3a): `track.begin(bron, { bewaren: false })` bij de simulatie: alleen in het
   geheugen, de bewaarde track van de laatste echte rit blijft.
 - **Accu** (0.30.2-beta, Z1a): `onderweg/accu.js` (puur: `maakAccuMeter({ meet, noteer, nu })` met `start`/`tik`/
@@ -370,7 +374,8 @@ van 0" en "[zonder foto: … Unable to resolve host thumb.wikimedia.org …]").
 **0.32.1-beta** (foto's vooraf in een effect, na de samenvattingen; H1a: idem voor de foto's van het eco-scherm; proefrit 8 dec: "ophalen: 2" goed, maar "0 van 2", Unable to resolve host thumb.wikimedia.org, ook met het scherm aan).
 **0.32.2-beta** (F7a foto's vooraf via het browsergedeelte, F8a logboek met weg en adres, F9a proefrit vóór de POI starten; releasetekst `docs/release/0.32.2-beta.md` incl. 0.32.0/0.32.1; proefrit 8 dec geslaagd, gepubliceerd 8 dec).
 **0.33.0-beta** (ElevenLabs, E1a–E10a; gebouwd 8 dec in de cloud; proefrit Peter: met George werkt het, bibliotheekstem niet;
-niet gepubliceerd) → **0.33.1-beta** (E11a, E12a, E13a, E13b, E14b; releasetekst incl. 0.33.0).
+niet gepubliceerd) → **0.33.1-beta** (E11a, E12a, E13a, E13b, E14b; proefrit 8 dec 16:21 goed: George, tegoed 9.215 klopt,
+herhaal, keuzevenster) → **0.33.2-beta** (E15a, E16a: logboek; releasetekst `docs/release/0.33.2-beta.md` incl. 0.33.0/0.33.1).
   Oorzaak bevestigd: Wikipedia geeft thumbnails op thumb.wikimedia.org; het Java-deel van de Poco vindt die naam niet
   ("Unable to resolve host"), de WebView wel. Foto's dus altijd via het browsergedeelte ophalen; Java alleen als terugval.
 APK uit de repo verwijderd (na 0.23.3).

@@ -1,9 +1,16 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta gebouwd)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gebouwd)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
+
+- **0.33.2-beta GEBOUWD (8 dec), akkoord Peter E15a/E16a.** Proefrit 0.33.1 (simulatie 16:21–16:45, Poco): George werkt,
+  tegoed "9.215 van 10.000" klopt (770 + 15 proefzin), Hervormde kerk en monument met [ElevenLabs], herhaal en keuzevenster
+  goed. Fout: logboek bij de start "stem voor 0 van 4" (oude samenvattingen in de ref, zelfde soort als foto's 0.32.0) en
+  geen regel "stem gemaakt" (app herstart). E15a: regel pas in een effect tijdens de rit, opnieuw bij een ander aantal.
+  E16a: laatste uitslag van "Stem maken" bewaard (localStorage, met tijd). Simulatie stond stil met het scherm uit (bekend).
+  Volgende stap: Peter bouwt 0.33.2-beta, proefrit; bij akkoord branch `claude/wikipoi-0.33.0-beta` naar main en publiceren.
 
 - **0.33.1-beta GEBOUWD (8 dec, cloudsessie), akkoord Peter: E11a, E12a, E13a, E13b, E14b.** Aanleiding: proefrit 0.33.0
   met stem `AVIlLDn2TVmdaDycgbo3` → "stem gemaakt: 0 van 4; tegoed op" terwijl het tegoed 10.000 van 10.000 was
