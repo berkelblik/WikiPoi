@@ -38,7 +38,7 @@ dit document vult dat aan met de stand van deze chat.
   address associated with hostname)" om 10:56:52 **met het scherm aan**; eco-scherm toonde de foto wél. Privé-DNS op de Poco:
   Automatisch (geen blokker). Kerk: start bij de kerk met het scherm aan → terecht geen melding. Monument en POIClaude: melding
   "[zonder foto: geen foto bij deze POI]" (terecht). Het plaatje linksboven in de uitgeklapte melding was waarschijnlijk het
-  WikiPoi-icoon (navragen bij Peter). Oorzaak niet bewezen: het Java-deel vindt thumb.wikimedia.org niet, de WebView wel.
+  WikiPoi-icoon. Oorzaak niet bewezen: het Java-deel vindt thumb.wikimedia.org niet, de WebView wel.
 - **0.32.2-beta gebouwd (akkoord Peter 8 dec: F7a, F8a, F9a):** F7a foto's vooraf via het browsergedeelte
   (`onderweg/fotoBrowser.js`, native `fotosWissen`/`fotoBewaar`), Android-onderdeel vult alleen aan; F8a logboekregel met
   "(browser N, Android M)" en "adres: host"; F9a proefrit: start ± 500 m vóór een POI met foto (bijv. de kerk), scherm uit vóór
@@ -50,7 +50,7 @@ dit document vult dat aan met de stand van deze chat.
 - **Proefrit 0.32.2-beta (Poco, 8 dec 11:54–11:58, start ± 500 m vóór de kerk, F9a): geslaagd.** "foto's vooraf: 2 van 2
   (browser 2, Android 0); adres: thumb.wikimedia.org" (binnen 1 s); 11:57:22 melding Hervormde kerk "[foto]" met het scherm
   uit; bel, muziek zachter, voorlezen goed; 253 posities, gat max. 1,3 s; accu 87 → 87%. Meldingenpaneel: fotootje links van
-  de titel (HyperOS); vergrendelscherm compact zonder foto (HyperOS). Uitgeklapte grote foto nog niet bevestigd (navragen).
+  de titel (HyperOS); vergrendelscherm compact zonder foto (HyperOS). Uitgeklapt: grote foto (Peter bevestigd).
   "fouten: 1" = Wikidata-timeout om 11:50 bij het klaarzetten (taal van het land), los van de foto. Akkoord Peter:
   **P1a** publiceren (Peter, Codespace), D1a documentatie, D2a tijdelijke tak `claude/wikipoi-0.32.2-beta` verwijderd.
   Releasepagina: https://github.com/berkelblik/WikiPoi/releases/tag/v0.31.2-beta
