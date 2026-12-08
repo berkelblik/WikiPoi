@@ -1,9 +1,24 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta gebouwd)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
+
+- **0.33.1-beta GEBOUWD (8 dec, cloudsessie), akkoord Peter: E11a, E12a, E13a, E13b, E14b.** Aanleiding: proefrit 0.33.0
+  met stem `AVIlLDn2TVmdaDycgbo3` → "stem gemaakt: 0 van 4; tegoed op" terwijl het tegoed 10.000 van 10.000 was
+  (ElevenLabs-beleid: bibliotheekstemmen niet via de API op het gratis abonnement). Met George `JBFqnCBsd6RMkjVDRZzb`
+  werkte alles (aankondiging telefoonstem, naam + toelichting ElevenLabs). Bevestigd: de "0 van 4" bij de ritstart was
+  oud, de stemmen waren tijdens de rit gemaakt → uitslag van "Stem maken" gaat nu meteen in het lopende logboek.
+  | Code | Besluit |
+  |---|---|
+  | **E11a** | Knop "Stem maken" ook bij "Alleen eigen POI's" (stap 6 alleen met het ElevenLabs-blok). |
+  | **E12a** | Letterlijke melding van ElevenLabs in logboek, stap 6 en Instellingen ("402 payment_required: …"). |
+  | **E13a** | Eigen soort fout "abonnement" (betaald abonnement nodig) i.p.v. "tegoed op". |
+  | **E13b** | Controleren maakt een korte proefzin ("Hallo, WikiPoi."); mislukt → sleutel geldig, stem met waarschuwing. |
+  | **E14b** | Standaardstem George `JBFqnCBsd6RMkjVDRZzb`. |
+  Extra (schermkopie Peter): tegoed na het maken toonde nog "10.000 van 10.000" (ElevenLabs telt later mee) → nu
+  minstens oud verbruik + gemaakte tekens. Releasetekst `docs/release/0.33.1-beta.md` (incl. 0.33.0).
 
 - **0.33.0-beta — ElevenLabs (L1) GEBOUWD (8 dec, cloudsessie).** Gecontroleerd in de cloud: 38 tests (nieuw
   `app/src/test-elevenlabs.js`, 12 tests), oxlint (geen nieuwe meldingen), webbuild, klikproef met nagebootste

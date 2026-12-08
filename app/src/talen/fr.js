@@ -250,6 +250,11 @@ export default {
     'eleven.foutTegoed': 'ElevenLabs : {reden}.',
     'over.privacyEleven': 'Si vous avez saisi une clé ElevenLabs et touchez « Créer la voix » à l’étape 6, WikiPoi envoie le nom et la description des POI à ElevenLabs. Votre position n’est pas transmise.',
     'bron.elevenlabs': 'voix (lecture, avec votre propre clé)',
+    // ElevenLabs 0.33.1-beta (E11a, E12a, E13a)
+    'eleven.fout.abonnement': 'cette voix nécessite un abonnement payant',
+    'eleven.melding': 'Message d’ElevenLabs : {melding}',
+    'inst.elevenStemFout': 'Attention : cette voix ne fonctionne pas pour le moment ({reden}). Choisissez une voix standard d’ElevenLabs (p. ex. JBFqnCBsd6RMkjVDRZzb) ou activez temporairement un abonnement payant. Les voix déjà créées continuent de fonctionner.',
+    'stap6.alleenEleven': 'Les POI personnels utilisent leur propre description. Vous pouvez la faire lire par ElevenLabs.',
     'over.privacyDeepl': 'Si vous avez saisi une clé DeepL, WikiPoi envoie à DeepL les textes de Wikipédia à traduire. Votre position n’est pas transmise.',
     'stap4.teVer': {
       een: '{aantal} POI personnel est à plus de {km} de l’itinéraire : visible sur la carte, mais pas inclus.',

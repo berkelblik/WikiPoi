@@ -244,6 +244,11 @@ export default {
     'eleven.foutTegoed': 'ElevenLabs: {reden}.',
     'over.privacyEleven': "Heb je een ElevenLabs-sleutel ingevuld en tik je in stap 6 op „Stem maken”, dan stuurt WikiPoi de naam en de toelichting van de POI's naar ElevenLabs. Je locatie gaat daar niet mee.",
     'bron.elevenlabs': 'stem (voorlezen, met je eigen sleutel)',
+    // ElevenLabs 0.33.1-beta (E11a, E12a, E13a)
+    'eleven.fout.abonnement': 'deze stem kan alleen met een betaald abonnement',
+    'eleven.melding': 'Melding van ElevenLabs: {melding}',
+    'inst.elevenStemFout': 'Let op: met deze stem lukt het nu niet ({reden}). Kies een standaardstem van ElevenLabs (bijv. JBFqnCBsd6RMkjVDRZzb) of zet tijdelijk een betaald abonnement aan. Al gemaakte stemmen blijven werken.',
+    'stap6.alleenEleven': "Eigen POI's gebruiken hun eigen beschrijving. Je kunt die wel met ElevenLabs laten voorlezen.",
     'over.privacyDeepl': 'Heb je een DeepL-sleutel ingevuld, dan stuurt WikiPoi de Wikipedia-teksten die vertaald moeten worden naar DeepL. Je locatie gaat daar niet mee.',
     'stap4.teVer': {
       een: '{aantal} eigen POI ligt verder dan {km} van de route: zichtbaar op de kaart, maar doet niet mee.',

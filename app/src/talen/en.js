@@ -243,6 +243,11 @@ export default {
     'eleven.foutTegoed': 'ElevenLabs: {reden}.',
     'over.privacyEleven': 'If you have entered an ElevenLabs key and tap “Create voice” in step 6, WikiPoi sends the name and description of the POIs to ElevenLabs. Your location is not included.',
     'bron.elevenlabs': 'voice (reading aloud, with your own key)',
+    // ElevenLabs 0.33.1-beta (E11a, E12a, E13a)
+    'eleven.fout.abonnement': 'this voice requires a paid subscription',
+    'eleven.melding': 'Message from ElevenLabs: {melding}',
+    'inst.elevenStemFout': 'Note: this voice does not work right now ({reden}). Choose an ElevenLabs default voice (e.g. JBFqnCBsd6RMkjVDRZzb) or switch on a paid subscription for a while. Voices already created keep working.',
+    'stap6.alleenEleven': 'Your own POIs use their own description. You can have it read aloud with ElevenLabs.',
     'over.privacyDeepl': 'If you have entered a DeepL key, WikiPoi sends the Wikipedia texts to be translated to DeepL. Your location is not sent.',
     'stap4.teVer': {
       een: '{aantal} own POI is further than {km} from the route: visible on the map, but not included.',

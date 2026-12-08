@@ -304,6 +304,9 @@ function ElevenSleutel() {
         gebruikt: r.gebruikt ?? null,
         limiet: r.limiet ?? null,
         fout: r.geldig ? null : r.fout || 'onbekend',
+        // E12a/E13b: letterlijke melding en waarschuwing als de proefzin met deze stem mislukte.
+        detail: r.detail || null,
+        stemFout: r.stemFout || null,
         uit: bewaard.uit,
       })
       const nu = leesEleven()
@@ -397,6 +400,19 @@ function ElevenSleutel() {
           {elevenStatus(status, bezig)}
         </p>
       )}
+      {/* E13a/E13b: de proefzin (of het maken in stap 6) lukte niet met deze stem. */}
+      {elevenBeschikbaar && !gewijzigd && !bezig && bewaard.geldig && bewaard.stemFout && (
+        <p className="error" role="alert">
+          {t('inst.elevenStemFout', { reden: t(`eleven.fout.${bewaard.stemFout}`) })}
+        </p>
+      )}
+      {elevenBeschikbaar &&
+        !gewijzigd &&
+        !bezig &&
+        bewaard.detail &&
+        (bewaard.stemFout || !bewaard.geldig) && (
+          <p className="over-klein">{t('eleven.melding', { melding: bewaard.detail })}</p>
+        )}
       {/* Bewaarde stemmen (E4a): gebruikt geheugen + wissen. */}
       {elevenBeschikbaar && (
         <>

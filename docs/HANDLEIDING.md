@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.33.0-beta · december 2026 · Nederlands**
+**Voor versie 0.33.1-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -159,6 +159,8 @@ exporteren (stap 7) alsnog opgehaald.
 **Stem maken met ElevenLabs** (sinds 0.33.0-beta, alleen in de app, met een eigen ElevenLabs-sleutel): de knop
 "Stem maken met ElevenLabs (12 POI's, ± 8.400 tekens)" laat ElevenLabs de naam en de samenvatting van de
 POI's alvast uitspreken. Dat gebeurt **niet vanzelf**, zodat je zelf bepaalt wanneer er tegoed wordt gebruikt.
+Sinds 0.33.1-beta staat de knop er ook bij **"Alleen eigen POI's"**: dan maakt ElevenLabs een stem van hun eigen
+beschrijving (eigen POI's met een eigen mp3 houden die mp3).
 Zie [6.10](#610-hoe-werkt-voorlezen-met-elevenlabs).
 
 ### Stap 7 — Exporteren (optioneel, voor EuroPoi)
@@ -397,14 +399,22 @@ afstand) blijft de telefoonstem. Alleen in de Android-app, niet in de webversie.
 ElevenLabs** de sleutel in en tik op **Controleren**: pas dan wordt hij bewaard ("Nog niet opgeslagen — tik
 op Controleren"). Je ziet dan je tegoed: "Geldig — tegoed: 7.200 van 10.000 tekens over deze maand". Met het
 vinkje **Voorlezen met ElevenLabs** zet je het aan of uit; de sleutel blijft dan bewaard.
+Bij **Controleren** laat WikiPoi ElevenLabs ook een korte proefzin maken ("Hallo, WikiPoi.", 15 tekens), zodat je
+meteen weet of de stem werkt.
 
-**Stem-ID.** Standaard `AVIlLDn2TVmdaDycgbo3`. Een andere stem uit je ElevenLabs-account vul je hier in,
-daarna weer **Controleren**. Stemmen die met de oude stem zijn gemaakt, worden dan niet meer gebruikt.
+**Stem-ID.** Standaard `JBFqnCBsd6RMkjVDRZzb` (George, een standaardstem van ElevenLabs). Een andere stem uit je
+ElevenLabs-account vul je hier in, daarna weer **Controleren**. Stemmen die met de oude stem zijn gemaakt, worden
+dan niet meer gebruikt. **Let op:** stemmen uit de openbare **bibliotheek** van ElevenLabs werken met het gratis
+abonnement niet via een app (sinds een wijziging bij ElevenLabs). WikiPoi meldt dan "deze stem kan alleen met een
+betaald abonnement", met daaronder de letterlijke melding van ElevenLabs. Kies dan een standaardstem of zet
+tijdelijk een betaald abonnement aan; al gemaakte stemmen blijven werken.
 
 **Stem maken (stap 6).** Haal eerst de samenvattingen op. De knop "Stem maken met ElevenLabs (N POI's,
 ± X tekens)" toont hoeveel er nog gemaakt moet worden. WikiPoi vraagt eerst je tegoed op. Is dat te weinig
 voor de hele route, dan kies je: **alleen de eerste POI's** langs de route die passen, of **afzien**. Raakt
-het tegoed tijdens het maken op, dan stopt WikiPoi; de rest leest de telefoonstem.
+het tegoed tijdens het maken op, dan stopt WikiPoi; de rest leest de telefoonstem. Gaat er iets mis, dan zie je
+onder de knop ook de **letterlijke melding van ElevenLabs** (bijv. "402 payment_required: …"); die staat ook in het
+logboek, ook als er al een rit loopt.
 
 **Bewaard.** Elke gemaakte stem wordt op je telefoon bewaard. Dezelfde route (of dezelfde tekst) nog eens
 kost dus geen tegoed, ook niet als je je betaalde abonnement later weer opzegt. In ⚙ Instellingen zie je

@@ -66,6 +66,7 @@ import {
 import { bewaarDeepl, kiesDeeplArtikel, leesDeepl, taalVanUrl, vertaalSamenvattingen } from './deepl.js'
 import { actieveDeeplSleutel, deeplHttp } from './deeplHttp.js'
 import ElevenStap6 from './ElevenStap6.jsx'
+import { actieveEleven } from './elevenlabsHttp.js'
 import { laadStemmen } from './onderweg/elevenOpslag.js'
 // Eigen icoon in de kop (0.26.1, i.p.v. de gele "W"); bron: resources/icoon.svg.
 import appIcoon from './assets/icoon.svg'
@@ -381,6 +382,8 @@ function App() {
   const [deeplUitkomst, setDeeplUitkomst] = useState(null)
 
   const isNative = Capacitor.isNativePlatform()
+  // ElevenLabs aan (0.33.1-beta, E11a): dan ook stap 6 bij "Alleen eigen POI's".
+  const elevenAan = actieveEleven() !== null
 
   // Instellingen wijzigen (0.22.0): bewaren; corridor en "ook zonder tekst"
   // gaan meteen over op de nieuwe standaardwaarde als die gewijzigd is.
@@ -2249,9 +2252,22 @@ function App() {
         <Step
           number={6}
           title={t('stap6.titel')}
-          disabled={!searchDone || alleenEigen}
+          disabled={!searchDone || (alleenEigen && !elevenAan)}
           hint={alleenEigen ? t('stap6.nietNodig') : t('alg.eerstZoeken')}
         >
+          {/* Alleen eigen POI's (0.33.1-beta, E11a): geen samenvattingen, wel de ElevenLabs-knop. */}
+          {alleenEigen ? (
+            <>
+              <p className="muted">{t('stap6.alleenEleven')}</p>
+              <ElevenStap6
+                pois={meldPois}
+                samenvattingen={summariesById}
+                routePunten={routeInfo ? routeInfo.points : null}
+                samenvattingenKlaar
+              />
+            </>
+          ) : (
+            <>
           <p>
             {tr('stap6.gevonden', { gevonden: summaryFoundCount, aantal: corridorPois.length })}
             {wikidataZinCount > 0 ? t('stap6.zinUitWikidata', { aantal: wikidataZinCount }) : '.'}
@@ -2421,6 +2437,8 @@ function App() {
                 </>
               )}
             </div>
+          )}
+            </>
           )}
         </Step>
 

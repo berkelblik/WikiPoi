@@ -24,8 +24,12 @@ import { tekstMetNaam, toelichtingVan } from './onderweg/voorleestekst.js'
 
 export const ELEVEN_SLEUTEL = 'wikipoi.elevenlabs'
 export const API = 'https://api.elevenlabs.io'
-// Standaardstem (bevestigd door Peter; kleine l na AVI).
-export const STANDAARD_STEM = 'AVIlLDn2TVmdaDycgbo3'
+// Standaardstem (0.33.1-beta, E14b): George, een standaardstem van ElevenLabs. Stemmen uit de
+// openbare bibliotheek (zoals AVIlLDn2TVmdaDycgbo3, EuroPoi) werken met het gratis abonnement niet
+// via de API (proef Peter 8 dec); standaardstemmen wel.
+export const STANDAARD_STEM = 'JBFqnCBsd6RMkjVDRZzb'
+// Korte proefzin bij Controleren (E13b): kost ± 10 tekens.
+export const PROEFZIN = 'Hallo, WikiPoi.'
 export const MODEL = 'eleven_multilingual_v2'
 export const STEM_INSTELLINGEN = { stability: 0.5, similarity_boost: 0.75 }
 
@@ -55,6 +59,8 @@ export function leesEleven(opslag = standaardOpslag()) {
     gebruikt: null,
     limiet: null,
     fout: null,
+    detail: null,
+    stemFout: null,
     uit: false,
   }
   try {
@@ -68,6 +74,8 @@ export function leesEleven(opslag = standaardOpslag()) {
       gebruikt: Number.isFinite(r.gebruikt) ? r.gebruikt : null,
       limiet: Number.isFinite(r.limiet) ? r.limiet : null,
       fout: typeof r.fout === 'string' ? r.fout : null,
+      detail: typeof r.detail === 'string' ? r.detail : null,
+      stemFout: typeof r.stemFout === 'string' ? r.stemFout : null,
       uit: r.uit === true,
     }
   } catch {
@@ -117,20 +125,46 @@ function alsObject(data) {
 }
 
 /**
- * Soort fout bij een antwoord van ElevenLabs: 'sleutel', 'tegoed', 'stem',
- * 'rechten' (sleutel mist een toestemming), 'druk' (429, 5xx) of 'onbekend'.
+ * Soort fout bij een antwoord van ElevenLabs: 'sleutel', 'tegoed', 'abonnement'
+ * (stem alleen met een betaald abonnement, E13a), 'stem', 'rechten' (sleutel mist
+ * een toestemming), 'druk' (429, 5xx) of 'onbekend'.
  * ElevenLabs geeft "tegoed op" als 401 met detail.status 'quota_exceeded'.
  */
 export function foutSoort(status, data) {
   const d = alsObject(data).detail
-  const s = String((d && typeof d === 'object' ? d.status : '') || '').toLowerCase()
-  if (s === 'quota_exceeded' || status === 402) return 'tegoed'
+  const veld = (k) => String((d && typeof d === 'object' ? d[k] : '') || '').toLowerCase()
+  const s = veld('status')
+  const code = veld('code') + ' ' + veld('type') + ' ' + veld('message')
+  if (s === 'quota_exceeded') return 'tegoed'
+  if (status === 402 || /payment_required|paid_plan|library voice|upgrade/.test(s + ' ' + code))
+    return 'abonnement'
   if (s === 'voice_not_found' || (status === 404 && s.includes('voice'))) return 'stem'
   if (s === 'missing_permissions') return 'rechten'
   if (status === 401 || status === 403) return 'sleutel'
   if (status === 404) return 'stem'
   if (status === 429 || (status >= 500 && status < 600)) return 'druk'
   return 'onbekend'
+}
+
+/**
+ * Letterlijke melding van ElevenLabs, kort (E12a): "402 payment_required: Free users cannot …".
+ * Zonder bruikbare inhoud alleen de status ("HTTP 500"). Nooit de sleutel (die staat niet in een antwoord).
+ */
+export function foutDetail(status, data) {
+  const o = alsObject(data)
+  const d = o.detail
+  let tekst = ''
+  if (d && typeof d === 'object') {
+    const code = d.status || d.code || d.type || ''
+    tekst = [code, d.message].filter(Boolean).join(': ')
+  } else if (typeof d === 'string') {
+    tekst = d
+  } else if (typeof data === 'string' && data.trim() && !data.trim().startsWith('{')) {
+    tekst = data.trim()
+  }
+  tekst = String(tekst).replace(/\s+/g, ' ').trim()
+  if (tekst.length > 140) tekst = tekst.slice(0, 137) + '…'
+  return (status ? String(status) : 'HTTP ?') + (tekst ? ' ' + tekst : '')
 }
 
 function kop(sleutel) {
@@ -148,7 +182,13 @@ export async function haalTegoed(sleutel, http) {
   } catch {
     return { gelukt: false, fout: 'netwerk' }
   }
-  if (!r || r.status !== 200) return { gelukt: false, fout: foutSoort(r && r.status, r && r.data) }
+  if (!r || r.status !== 200) {
+    return {
+      gelukt: false,
+      fout: foutSoort(r && r.status, r && r.data),
+      detail: foutDetail(r && r.status, r && r.data),
+    }
+  }
   const d = alsObject(r.data)
   return { gelukt: true, gebruikt: Number(d.character_count) || 0, limiet: Number(d.character_limit) || 0 }
 }
@@ -175,19 +215,37 @@ export async function controleerSleutel(sleutel, stem, http) {
   }
   if (!r || r.status !== 200) {
     const soort = foutSoort(r && r.status, r && r.data)
-    if (soort !== 'rechten') return { geldig: false, fout: soort }
+    if (soort !== 'rechten')
+      return { geldig: false, fout: soort, detail: foutDetail(r && r.status, r && r.data) }
   }
+  // E13b: korte proefzin met deze stem. Lukt die niet (bijv. stem alleen met een betaald
+  // abonnement, of tegoed op), dan blijft de sleutel geldig (bewaarde stemmen blijven bruikbaar),
+  // maar krijgt de stem een waarschuwing (stemFout + detail).
+  let stemFout = null
+  let detail = null
+  try {
+    await maakStem(PROEFZIN, stem, sleutel, http)
+  } catch (err) {
+    stemFout = (err && err.soort) || 'onbekend'
+    detail = (err && err.detail) || null
+  }
+  // Tegoed na de proefzin opnieuw opvragen (anders staat er 10 tekens te veel).
+  const na = tegoed.gelukt && !stemFout ? await haalTegoed(sleutel, http) : tegoed
+  const t = na.gelukt ? na : tegoed
   return {
     geldig: true,
-    gebruikt: tegoed.gelukt ? tegoed.gebruikt : null,
-    limiet: tegoed.gelukt ? tegoed.limiet : null,
+    gebruikt: t.gelukt ? t.gebruikt : null,
+    limiet: t.gelukt ? t.limiet : null,
+    stemFout,
+    detail,
   }
 }
 
 /** Fout met een soort ('sleutel', 'tegoed', 'stem', 'druk', 'netwerk', 'geenAudio', 'onbekend'). */
-function elevenFout(soort) {
+function elevenFout(soort, detail = null) {
   const e = new Error('ElevenLabs: ' + soort)
   e.soort = soort
+  e.detail = detail
   return e
 }
 
@@ -209,7 +267,9 @@ export async function maakStem(tekst, stem, sleutel, http) {
   } catch {
     throw elevenFout('netwerk')
   }
-  if (!r || r.status !== 200) throw elevenFout(foutSoort(r && r.status, r && r.data))
+  if (!r || r.status !== 200) {
+    throw elevenFout(foutSoort(r && r.status, r && r.data), foutDetail(r && r.status, r && r.data))
+  }
   const data = typeof r.data === 'string' ? r.data : ''
   if (data.length < 100) throw elevenFout('geenAudio')
   return data
@@ -354,6 +414,7 @@ export async function maakStemmen(lijst, opts) {
   let gemaakt = 0
   let tekens = 0
   let fout = null
+  let detail = null
   let mislukt = 0
   for (let i = 0; i < lijst.length; i += 1) {
     if (opts.afgebroken && opts.afgebroken()) break
@@ -367,15 +428,19 @@ export async function maakStemmen(lijst, opts) {
     } catch (err) {
       const soort = (err && err.soort) || 'opslag'
       mislukt += 1
-      if (!fout || fout === 'druk' || fout === 'onbekend') fout = soort
-      if (soort === 'tegoed' || soort === 'sleutel' || soort === 'stem') {
+      if (!fout || fout === 'druk' || fout === 'onbekend') {
+        fout = soort
+        detail = (err && err.detail) || null
+      }
+      // Heeft geen zin om door te gaan: elke volgende POI krijgt hetzelfde antwoord.
+      if (['tegoed', 'sleutel', 'stem', 'abonnement'].includes(soort)) {
         mislukt += lijst.length - i - 1
         break
       }
     }
   }
   if (opts.voortgang) opts.voortgang({ klaar: lijst.length, totaal: lijst.length })
-  return { gemaakt, totaal: lijst.length, tekens, fout, mislukt }
+  return { gemaakt, totaal: lijst.length, tekens, fout, detail, mislukt }
 }
 
 /** "8.400" — duizendtallen met een punt (logboek, Nederlands). */
@@ -383,16 +448,20 @@ export function tekensNl(n) {
   return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 }
 
-/** Logregel na het maken (E8a): "stem gemaakt: 12 van 12 (8.400 tekens)[; tegoed op]". */
+/**
+ * Logregel na het maken (E8a, E12a): "stem gemaakt: 12 van 12 (8.400 tekens)" of met de reden en
+ * de letterlijke melding: "…; alleen met betaald abonnement (402 payment_required: …)".
+ */
 export function maakRegel(u) {
   if (!u) return null
-  const reden = u.fout ? '; ' + (FOUT_NL[u.fout] || u.fout) : ''
+  const reden = u.fout ? '; ' + (FOUT_NL[u.fout] || u.fout) + (u.detail ? ` (${u.detail})` : '') : ''
   return `stem gemaakt: ${u.gemaakt} van ${u.totaal} (${tekensNl(u.tekens)} tekens)${reden}`
 }
 
 export const FOUT_NL = {
   sleutel: 'sleutel geweigerd',
   tegoed: 'tegoed op',
+  abonnement: 'deze stem alleen met een betaald abonnement',
   stem: 'stem niet gevonden',
   rechten: 'sleutel mist toestemming',
   druk: 'ElevenLabs te druk',

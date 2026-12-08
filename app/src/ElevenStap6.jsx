@@ -18,7 +18,9 @@ import {
   bewaarEleven,
   leesEleven,
   zetLaatsteMaak,
+  maakRegel,
 } from './elevenlabs.js'
+import { logboek } from './onderweg/logboek.js'
 import { actieveEleven, elevenHttp } from './elevenlabsHttp.js'
 import { bewaarStem, huidigeStand, luister } from './onderweg/elevenOpslag.js'
 import { t, bedieningsTaal } from './vertaal.js'
@@ -69,10 +71,27 @@ function ElevenStap6({ pois, samenvattingen, routePunten, samenvattingenKlaar })
       voortgang: ({ klaar, totaal }) => setFase({ soort: 'bezig', klaar, totaal }),
     })
     zetLaatsteMaak(u)
+    // Loopt er al een rit, dan meteen in het logboek (0.33.1-beta; buiten een rit doet noteer niets).
+    logboek.noteer('info', 'ElevenLabs: ' + maakRegel(u))
+    // Stem werkt niet (bijv. alleen met betaald abonnement): waarschuwing ook in Instellingen.
+    if (u.fout === 'abonnement' || u.fout === 'stem') {
+      bewaarEleven({ ...leesEleven(), stemFout: u.fout, detail: u.detail || null })
+    }
+    if (u.gemaakt > 0 && !u.fout && leesEleven().stemFout) {
+      bewaarEleven({ ...leesEleven(), stemFout: null, detail: null })
+    }
     if (u.fout === 'sleutel') bewaarEleven({ ...leesEleven(), geldig: false, fout: 'sleutel' })
     // Tegoed na afloop opnieuw opvragen voor de regel onder de knop.
+    // ElevenLabs telt het verbruik soms pas later mee (0.33.1-beta: na 770 tekens nog "10.000 van
+    // 10.000"); daarom minstens het tegoed van vóór het maken plus de gemaakte tekens.
+    const voor = tegoed
     const na = await haalTegoed(eleven.sleutel, elevenHttp)
-    if (na.gelukt) setTegoed(na)
+    if (na.gelukt) {
+      const minstens = voor && voor.gebruikt !== null ? voor.gebruikt + u.tekens : 0
+      setTegoed({ ...na, gebruikt: Math.min(na.limiet, Math.max(na.gebruikt, minstens)) })
+    } else if (voor && voor.gebruikt !== null) {
+      setTegoed({ ...voor, gebruikt: Math.min(voor.limiet, voor.gebruikt + u.tekens) })
+    }
     setFase({ soort: 'klaar', uitslag: u })
   }
 
@@ -81,7 +100,7 @@ function ElevenStap6({ pois, samenvattingen, routePunten, samenvattingenKlaar })
     setFase({ soort: 'tegoedOpvragen' })
     const tegoed = await haalTegoed(eleven.sleutel, elevenHttp)
     if (!tegoed.gelukt && tegoed.fout !== 'rechten') {
-      setFase({ soort: 'fout', fout: tegoed.fout })
+      setFase({ soort: 'fout', fout: tegoed.fout, detail: tegoed.detail || null })
       return
     }
     if (tegoed.gelukt) setTegoed(tegoed)
@@ -128,6 +147,10 @@ function ElevenStap6({ pois, samenvattingen, routePunten, samenvattingenKlaar })
           )}
         </>
       )}
+      {/* E13a: deze stem werkte bij Controleren of het vorige maken niet. */}
+      {eleven.stemFout && !bezig && !(fase && fase.soort === 'klaar') && (
+        <p className="error">{t('inst.elevenStemFout', { reden: t(`eleven.fout.${eleven.stemFout}`) })}</p>
+      )}
       {fase && fase.soort === 'tegoed' && (
         <div className="eleven-keuze" role="alert">
           <p>
@@ -161,9 +184,14 @@ function ElevenStap6({ pois, samenvattingen, routePunten, samenvattingenKlaar })
             : ''}
         </p>
       )}
+      {/* E12a: letterlijke melding van ElevenLabs (Engels, zoals ElevenLabs hem geeft). */}
+      {fase && fase.soort === 'klaar' && fase.uitslag.detail && (
+        <p className="muted">{t('eleven.melding', { melding: fase.uitslag.detail })}</p>
+      )}
       {fase && fase.soort === 'fout' && (
         <p className="error">
           {t('eleven.foutTegoed', { reden: t(`eleven.fout.${fase.fout || 'onbekend'}`) })}
+          {fase.detail ? ' ' + t('eleven.melding', { melding: fase.detail }) : ''}
         </p>
       )}
     </div>

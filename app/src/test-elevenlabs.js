@@ -1,7 +1,7 @@
 /**
  * test-elevenlabs.js
  *
- * Netwerkloze test voor elevenlabs.js (0.33.0-beta, E1a–E10a): sleutel en stem
+ * Netwerkloze test voor elevenlabs.js (0.33.0-beta, E1a–E10a; 0.33.1-beta: E12a, E13a, E13b, E14b): sleutel en stem
  * bewaren, controleren met een nagebootste ElevenLabs, soorten fouten, tekst en
  * sleutel per POI, wat nog gemaakt moet worden, volgorde langs de route, kiezen
  * binnen het tegoed, stemmen maken (ook "tegoed op"), de stem onderweg en de
@@ -55,14 +55,14 @@ test('bewaren en lezen: standaardstem, aan/uit, stand voor het logboek zonder sl
   const o = nepOpslag()
   const leeg = E.leesEleven(o)
   assert.strictEqual(leeg.sleutel, '')
-  assert.strictEqual(leeg.stem, 'AVIlLDn2TVmdaDycgbo3')
+  assert.strictEqual(leeg.stem, 'JBFqnCBsd6RMkjVDRZzb')
   assert.strictEqual(E.elevenActief(leeg), false)
   E.bewaarEleven({ sleutel: ' sk_geheim ', stem: '  ', geldig: true, gebruikt: 10, limiet: 100 }, o)
   const e = E.leesEleven(o)
   assert.strictEqual(e.sleutel, 'sk_geheim')
   assert.strictEqual(e.stem, E.STANDAARD_STEM)
   assert.strictEqual(E.elevenActief(e), true)
-  assert.strictEqual(E.elevenStandTekst(e), 'ElevenLabs: aan, stem AVIlLDn2TVmdaDycgbo3')
+  assert.strictEqual(E.elevenStandTekst(e), 'ElevenLabs: aan, stem JBFqnCBsd6RMkjVDRZzb')
   assert.ok(!E.elevenStandTekst(e).includes('sk_geheim'))
   assert.strictEqual(E.elevenStandTekst({ ...e, uit: true }), 'ElevenLabs: uit (sleutel bewaard)')
   assert.strictEqual(E.elevenActief({ ...e, uit: true }), false)
@@ -80,14 +80,51 @@ test('soort fout: tegoed (quota_exceeded), sleutel, stem, rechten, druk', () => 
   assert.strictEqual(E.foutSoort(429, ''), 'druk')
   assert.strictEqual(E.foutSoort(503, ''), 'druk')
   assert.strictEqual(E.foutSoort(400, ''), 'onbekend')
+  // E13a: bibliotheekstem op het gratis abonnement → 'abonnement', niet 'tegoed'.
+  const betaald = JSON.stringify({
+    detail: {
+      type: 'payment_required',
+      code: 'paid_plan_required',
+      message: 'Free users cannot use library voices via the API.',
+    },
+  })
+  assert.strictEqual(E.foutSoort(402, betaald), 'abonnement')
+  assert.strictEqual(E.foutSoort(402, ''), 'abonnement')
+  assert.strictEqual(E.foutSoort(401, d('payment_required')), 'abonnement')
+})
+
+test('letterlijke melding (E12a): status + code + tekst, kort, nooit de sleutel', () => {
+  const betaald = JSON.stringify({ detail: { status: 'payment_required', message: 'Upgrade your plan.' } })
+  assert.strictEqual(E.foutDetail(402, betaald), '402 payment_required: Upgrade your plan.')
+  assert.strictEqual(E.foutDetail(401, { detail: 'Invalid key' }), '401 Invalid key')
+  assert.strictEqual(E.foutDetail(500, ''), '500')
+  assert.ok(E.foutDetail(400, { detail: { message: 'x'.repeat(300) } }).length <= 145)
+  assert.strictEqual(
+    E.maakRegel({ gemaakt: 0, totaal: 4, tekens: 0, fout: 'abonnement', detail: '402 payment_required' }),
+    'stem gemaakt: 0 van 4 (0 tekens); deze stem alleen met een betaald abonnement (402 payment_required)'
+  )
 })
 
 test('controleren: tegoed en stem, kop xi-api-key, fouten', async () => {
   const n = nepEleven()
   const r = await E.controleerSleutel('sk', 'stem1', n.http)
-  assert.deepStrictEqual(r, { geldig: true, gebruikt: 2800, limiet: 10000 })
+  assert.deepStrictEqual(r, { geldig: true, gebruikt: 2800, limiet: 10000, stemFout: null, detail: null })
   assert.strictEqual(n.verzoeken[0].headers['xi-api-key'], 'sk')
   assert.ok(n.verzoeken[1].url.endsWith('/v1/voices/stem1'))
+  // E13b: proefzin met de stem, daarna het tegoed opnieuw.
+  assert.ok(n.verzoeken[2].url.endsWith('/v1/text-to-speech/stem1'))
+  assert.strictEqual(n.verzoeken[2].body.text, E.PROEFZIN)
+  assert.ok(n.verzoeken[3].url.endsWith('/v1/user/subscription'))
+  // Proefzin mislukt (betaald abonnement nodig): sleutel blijft geldig, stem krijgt een waarschuwing.
+  const betaald = await E.controleerSleutel(
+    'sk',
+    'bieb',
+    nepEleven({ tts: [402], detail: 'payment_required' }).http
+  )
+  assert.strictEqual(betaald.geldig, true)
+  assert.strictEqual(betaald.stemFout, 'abonnement')
+  assert.strictEqual(betaald.detail, '402 payment_required')
+  assert.strictEqual(betaald.gebruikt, 2800)
   assert.strictEqual(
     (await E.controleerSleutel('sk', '', nepEleven({ abonnement: 401 }).http)).fout,
     'sleutel'
@@ -99,7 +136,7 @@ test('controleren: tegoed en stem, kop xi-api-key, fouten', async () => {
     'x',
     nepEleven({ abonnement: 401, detail: 'missing_permissions' }).http
   )
-  assert.deepStrictEqual(zonder, { geldig: true, gebruikt: null, limiet: null })
+  assert.deepStrictEqual(zonder, { geldig: true, gebruikt: null, limiet: null, stemFout: null, detail: null })
   const netwerk = await E.controleerSleutel('sk', 'x', async () => {
     throw new Error('weg')
   })
@@ -225,7 +262,7 @@ test('stemmen maken: tegoed op → stoppen, rest telefoonstem', async () => {
   assert.strictEqual(u.fout, 'tegoed')
   assert.strictEqual(u.mislukt, 2)
   assert.strictEqual(n.verzoeken.length, 2)
-  assert.match(E.maakRegel(u), /^stem gemaakt: 1 van 3 \(\d+ tekens\); tegoed op$/)
+  assert.match(E.maakRegel(u), /^stem gemaakt: 1 van 3 \(\d+ tekens\); tegoed op \(401 quota_exceeded\)$/)
   // Een drukke ElevenLabs: doorgaan met de volgende.
   const u2 = await E.maakStemmen(k, {
     stem: 's',
@@ -235,6 +272,13 @@ test('stemmen maken: tegoed op → stoppen, rest telefoonstem', async () => {
   })
   assert.strictEqual(u2.gemaakt, 2)
   assert.strictEqual(u2.fout, 'druk')
+  // Betaald abonnement nodig: meteen stoppen, met de letterlijke melding.
+  const n3 = nepEleven({ tts: [402, 'ok', 'ok'], detail: 'payment_required' })
+  const u3 = await E.maakStemmen(k, { stem: 's', sleutel: 'sk', http: n3.http, bewaar: async () => {} })
+  assert.strictEqual(u3.gemaakt, 0)
+  assert.strictEqual(u3.fout, 'abonnement')
+  assert.strictEqual(u3.detail, '402 payment_required')
+  assert.strictEqual(n3.verzoeken.length, 1)
 })
 
 test('onderweg (E6a): mp3 als die er is, anders telefoonstem met reden; logregel', () => {

@@ -248,6 +248,11 @@ export default {
     'eleven.foutTegoed': 'ElevenLabs: {reden}.',
     'over.privacyEleven': 'Se hai inserito una chiave ElevenLabs e tocchi «Crea la voce» al passo 6, WikiPoi invia il nome e la descrizione dei POI a ElevenLabs. La tua posizione non viene inviata.',
     'bron.elevenlabs': 'voce (lettura, con la tua chiave)',
+    // ElevenLabs 0.33.1-beta (E11a, E12a, E13a)
+    'eleven.fout.abonnement': 'questa voce richiede un abbonamento a pagamento',
+    'eleven.melding': 'Messaggio di ElevenLabs: {melding}',
+    'inst.elevenStemFout': 'Attenzione: con questa voce ora non funziona ({reden}). Scegli una voce standard di ElevenLabs (ad es. JBFqnCBsd6RMkjVDRZzb) o attiva temporaneamente un abbonamento a pagamento. Le voci già create continuano a funzionare.',
+    'stap6.alleenEleven': 'I POI personali usano la propria descrizione. Puoi farla leggere da ElevenLabs.',
     'over.privacyDeepl': 'Se hai inserito una chiave DeepL, WikiPoi invia a DeepL i testi di Wikipedia da tradurre. La tua posizione non viene inviata.',
     'stap4.teVer': {
       een: '{aantal} POI personale è a più di {km} dal percorso: visibile sulla mappa, ma non incluso.',

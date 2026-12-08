@@ -246,6 +246,11 @@ export default {
     'eleven.foutTegoed': 'ElevenLabs: {reden}.',
     'over.privacyEleven': 'Hast du einen ElevenLabs-Schlüssel eingegeben und tippst in Schritt 6 auf „Stimme erstellen“, dann sendet WikiPoi Name und Beschreibung der POIs an ElevenLabs. Dein Standort wird nicht mitgesendet.',
     'bron.elevenlabs': 'Stimme (Vorlesen, mit deinem eigenen Schlüssel)',
+    // ElevenLabs 0.33.1-beta (E11a, E12a, E13a)
+    'eleven.fout.abonnement': 'diese Stimme nur mit einem kostenpflichtigen Abo',
+    'eleven.melding': 'Meldung von ElevenLabs: {melding}',
+    'inst.elevenStemFout': 'Achtung: mit dieser Stimme klappt es gerade nicht ({reden}). Wähle eine Standardstimme von ElevenLabs (z. B. JBFqnCBsd6RMkjVDRZzb) oder schalte vorübergehend ein kostenpflichtiges Abo ein. Bereits erstellte Stimmen funktionieren weiter.',
+    'stap6.alleenEleven': 'Eigene POIs verwenden ihre eigene Beschreibung. Du kannst sie mit ElevenLabs vorlesen lassen.',
     'over.privacyDeepl': 'Wenn du einen DeepL-Schlüssel eingegeben hast, schickt WikiPoi die zu übersetzenden Wikipedia-Texte an DeepL. Dein Standort wird dabei nicht übermittelt.',
     'stap4.teVer': {
       een: '{aantal} eigener POI liegt weiter als {km} von der Route: auf der Karte sichtbar, aber nicht dabei.',
