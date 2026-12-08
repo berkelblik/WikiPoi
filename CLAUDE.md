@@ -349,8 +349,8 @@ APK uit de repo verwijderd (na 0.23.3).
 Open / eerstvolgend:
 1. **Testrit 0.23.1** nog te rijden (Cammock/Twentekanaal met "ook bij de route melden"); daarna
    beslissen over **W1/E1** (kleine POI binnen een grote cirkel belandt vaak in "Later beluisteren").
-2. **Taalrollen 0.24.x** klaar (0.24.0–0.24.7). ElevenLabs (L1) uitgesteld tot na de bèta (Peters keuze
-   1 dec; kostenvoorstel in `OVERDRACHT.md`). Na 0.30.0-beta: Peter test **Achtergrond-GPS** met het scherm
+2. **Taalrollen 0.24.x** klaar (0.24.0–0.24.7). **ElevenLabs (L1): akkoord Peter 8 dec (E1a–E10a), bouwen als
+   0.33.0-beta** — alle besluiten in `OVERDRACHT.md` §1. Na 0.30.0-beta: Peter test **Achtergrond-GPS** met het scherm
    uit en met een andere app vooraan (Poco/HyperOS: batterijbesparing); gaat dat goed → gewone keuze, standaard
    aan (B1a). Derde offline kopie van de `.jks` (Peter).
    Proefrit 2 (3 dec): triggers + voorlezen op de achtergrond werken; fietsbel niet (HTML-audio) →

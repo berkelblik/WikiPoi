@@ -1,10 +1,45 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt na 0.32.2-beta, 8 december)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 8 december: 0.32.2-beta gepubliceerd, ElevenLabs akkoord)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
+- **NU BOUWEN: 0.33.0-beta — ElevenLabs (L1). Akkoord Peter 8 dec op E1a–E10a; niet opnieuw voorstellen, meteen
+  bouwen.** Na het bouwen gewoon de vaste werkwijze: tests, oxlint, build, `javac` waar nodig, klikproef; vastleggen
+  en pushen pas na akkoord van Peter; daarna bouwt Peter de APK en test op de Poco.
+
+  | Code | Besluit |
+  |---|---|
+  | **E1a** | Instellingen → blok **"Voorlezen met ElevenLabs"** direct **onder DeepL**, zelfde opzet als DeepL: sleutelveld + **Controleren** (pas daarna bewaren; "Nog niet opgeslagen — tik op Controleren"), veld **Stem-ID** (standaard **`AVIlLDn2TVmdaDycgbo3`**, kleine l na AVI; bevestigd door Peter), vinkje **"Voorlezen met ElevenLabs"** aan/uit (alleen bij geldige sleutel). |
+  | **E2a** | ElevenLabs leest **naam + toelichting** (ook de DeepL-vertaling); de **aankondiging** (klok/afstand) blijft de telefoonstem. |
+  | **E3a** | Stap 6: knop **"Stem maken met ElevenLabs (N POI's, ± X tekens)"**; niet automatisch (kosten in de hand). |
+  | **E4a** | mp3's **offline bewaard** per stem + tekst (sleutel = hash van stem-ID + model + tekst): dezelfde route nog eens kost niets. Instellingen: gebruikt geheugen + knop "Bewaarde stemmen wissen". |
+  | **E5a** | Model **`eleven_multilingual_v2`** (zoals EuroPoi), `voice_settings: { stability: 0.5, similarity_boost: 0.75 }`. |
+  | **E6a** | Onderweg: ElevenLabs-mp3 aanwezig → die spelen (ook op de achtergrond via WikiPoiAudio, net als eigen mp3's), anders telefoonstem zoals nu. Eigen POI's met eigen mp3 houden hun eigen mp3. |
+  | **E7a** | Alleen in de app (niet in de webversie), zoals DeepL; sleutel nooit in logboek/export. |
+  | **E8a** | Logboek: "ElevenLabs: aan, stem …" bij de start, "stem gemaakt: 12 van 12 (8.400 tekens)", bij voorlezen "[ElevenLabs]" / "[telefoonstem: reden]". Handleiding, privacy NL/EN (nieuwe dienst: tekst gaat naar ElevenLabs), Over → Privacy, alle **zes** talen. |
+  | **E9a** | **Tegoed** via `GET /v1/user/subscription` (`character_count`, `character_limit`): tonen bij Controleren en bij de knop in stap 6 ("Tegoed: 7.200 van 10.000 tekens deze maand"); te weinig voor de hele route → melden en kiezen: alleen de eerste POI's die passen, of afzien. Tegoed onderweg/tijdens maken op → telefoonstem + "tegoed op" in het logboek. |
+  | **E10a** | Naamsvermelding in Over: "Stem: ElevenLabs (elevenlabs.io)" (gratis abonnement vraagt dat). |
+
+  Achtergrond Peter: eigen ElevenLabs-account; standaard het **gratis** maandtegoed, op reis zet hij soms een betaald
+  abonnement aan en daarna weer uit (bewaarde stemmen blijven dan bruikbaar).
+  **Voorbeeld EuroPoi** (openbare repo `berkelblik/EuroPoi`, alleen lezen): `src/index.jsx` (standaard voiceId),
+  `src/components/sheets/SettingsSheet.jsx` (test), `src/audioEngine.js` `_elevenLabsTts` (rit-tijd, online):
+  `POST https://api.elevenlabs.io/v1/text-to-speech/<voiceId>`, kop `xi-api-key`, `Accept: audio/mpeg`, body
+  `{ text, model_id, voice_settings }`. WikiPoi doet het **vooraf** (E3a) en bewaart (E4a).
+  **Aanknopingspunten WikiPoi:** `app/src/deepl.js` + `deeplHttp.js` (puur deel + CapacitorHttp, geen CORS; sleutel
+  apart in localStorage `wikipoi.deepl`, `deeplActief`) als model voor `elevenlabs.js` + `elevenlabsHttp.js`
+  (CapacitorHttp kan binaire antwoorden als base64 geven: `responseType: 'blob'`/'arraybuffer' nakijken);
+  `app/src/onderweg/audioOpslag.js` (Filesystem Directory.Data `wikipoi/audio/…`, `audio.json`, `afspeelUrl`) voor
+  een map `wikipoi/audio/eleven/<hash>.mp3`; `onderweg/voorleestekst.js` (`voorleesDelen`, `audioOpening`) en
+  `spreek.js` `speelAudio({ bronnen, terugval })` (zoals eigen mp3: opening via telefoonstem, dan de mp3);
+  `instellingen.js` + `over/Instellingen.jsx`; stap 6 in `App.jsx` (`fetchMissingSummaries`, DeepL-vertaling).
+  In de cloud is api.elevenlabs.io niet bereikbaar: nabootsen in een klikproef; de echte test doet Peter met
+  "Controleren". Versie: **0.33.0-beta** (minor; versionCode 3300). Releasetekst `docs/release/0.33.0-beta.md`.
+- **0.32.2-beta gepubliceerd (Peter, 8 dec):** https://github.com/berkelblik/WikiPoi/releases/tag/v0.32.2-beta ·
+  APK: https://github.com/berkelblik/WikiPoi/releases/download/v0.32.2-beta/WikiPoi-0.32.2-beta-release.apk ·
+  op de Poco geïnstalleerd. Tijdelijke tak weg; oude tak `claude/0.30.7-beta` staat nog (niet nagekeken).
 - **0.31.2-beta: testrit geslaagd (Poco én Motorola, R10a) en gepubliceerd als Release (Peter, 7 dec, vanuit de Codespace met `gh release create`).**
   Daarna test Peter alleen op de Poco; de Motorola doet weer mee als dat nodig is.
 - **0.32.0-beta gebouwd (N2d-b, akkoord Peter 7 dec: F1a, F2a, F3a, F4a, F5a, F6a):** foto in de melding per POI.
@@ -390,7 +425,8 @@ webversie https://wikipoi.europoi.nl .
 | 0.31.2-beta | ✔ testrit geslaagd, **gepubliceerd 7 dec** (bevat 0.31.0 en 0.31.1) |
 | 0.32.0-beta | ✔ gebouwd: N2d-b F1a–F6a (foto in de melding); proefrit 7 dec: nog geen foto |
 | 0.32.1-beta | ✔ gebouwd: foto's vooraf na de samenvattingen; proefrit 8 dec: "0 van 2" (Unable to resolve host) |
-| 0.32.2-beta | ✔ F7a foto's via het browsergedeelte, F8a logboek; proefrit 8 dec geslaagd (foto in de melding); publiceren (P1a) |
+| 0.32.2-beta | ✔ F7a foto's via het browsergedeelte, F8a logboek; proefrit 8 dec geslaagd (foto in de melding); **gepubliceerd 8 dec** |
+| 0.33.0-beta | **bouwen: ElevenLabs (E1a–E10a, akkoord 8 dec)** |
 | daarna | voorstel nodig: Z2 (GPS zuiniger?), W1/E1 |
 | later | N3: zwevende popup (alleen als N2 niet volstaat) |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
@@ -472,5 +508,5 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
-> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.32.2-beta (foto in de melding). Lees CLAUDE.md en
-> OVERDRACHT.md. 0.32.2-beta gepubliceerd? Proefrit 0.32.2 ([datum]): [foto in de melding dicht/uitgeklapt? tik → eco-scherm? logboek].
+> We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.32.2-beta (gepubliceerd). Lees CLAUDE.md en
+> OVERDRACHT.md. Bouw 0.33.0-beta: ElevenLabs (E1a–E10a, akkoord 8 dec, zie OVERDRACHT.md §1).
