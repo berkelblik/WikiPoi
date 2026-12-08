@@ -341,7 +341,9 @@ https://github.com/berkelblik/WikiPoi/releases/tag/v0.31.2-beta).
 bij de start, gewist bij de volgende rit, logboek, handleiding/privacy/releasetekst; proefrit 7 dec: "foto's vooraf: 0
 van 0" en "[zonder foto: … Unable to resolve host thumb.wikimedia.org …]").
 **0.32.1-beta** (foto's vooraf in een effect, na de samenvattingen; H1a: idem voor de foto's van het eco-scherm; proefrit 8 dec: "ophalen: 2" goed, maar "0 van 2", Unable to resolve host thumb.wikimedia.org, ook met het scherm aan).
-**0.32.2-beta** (F7a foto's vooraf via het browsergedeelte, F8a logboek met weg en adres, F9a proefrit vóór de POI starten; releasetekst `docs/release/0.32.2-beta.md` incl. 0.32.0/0.32.1).
+**0.32.2-beta** (F7a foto's vooraf via het browsergedeelte, F8a logboek met weg en adres, F9a proefrit vóór de POI starten; releasetekst `docs/release/0.32.2-beta.md` incl. 0.32.0/0.32.1; proefrit 8 dec geslaagd, publiceren).
+  Oorzaak bevestigd: Wikipedia geeft thumbnails op thumb.wikimedia.org; het Java-deel van de Poco vindt die naam niet
+  ("Unable to resolve host"), de WebView wel. Foto's dus altijd via het browsergedeelte ophalen; Java alleen als terugval.
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
@@ -359,7 +361,8 @@ Open / eerstvolgend:
    niet (→ **0.30.7-beta**; proefrit 5 dec middag: muziek zachter werkt, bel/melding goed; mp3 op de achtergrond nog
    niet getest; gepubliceerd, updatemelding werkt). **0.31.0-beta** gebouwd 5 dec; proefrit 6 dec: geen posities met het scherm uit (scherm direct na de start uit) →
    **0.31.1-beta** (G1a–G3a, T1a, K1a–K4a; droog getest 6 dec: balk goed, trilling te zwak, startvenster + balk dubbel) →
-   **0.31.2-beta** (V1a–V5a, T2a): testrit geslaagd op Poco én Motorola (R10a), **gepubliceerd 7 dec**. **0.32.0-beta** (N2d-b, foto in de melding): proefrit 7 dec zonder foto (zie boven) → **0.32.1-beta** (proefrit 8 dec: nog geen foto, zie boven) → **0.32.2-beta** (F7a/F8a): proefrit nog te doen (F9a: start ± 500 m vóór een POI met foto, scherm uit vóór de POI).
+   **0.31.2-beta** (V1a–V5a, T2a): testrit geslaagd op Poco én Motorola (R10a), **gepubliceerd 7 dec**. **0.32.0-beta** (N2d-b, foto in de melding): proefrit 7 dec zonder foto (zie boven) → **0.32.1-beta** (proefrit 8 dec: nog geen foto, zie boven) → **0.32.2-beta** (F7a/F8a): proefrit 8 dec 11:54 geslaagd ("foto's vooraf: 2 van 2 (browser 2, Android 0); adres:
+   thumb.wikimedia.org", melding Hervormde kerk "[foto]" met het scherm uit; HyperOS zet het fotootje links); publiceren (P1a, Peter).
    Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N3 (zwevende popup), zie OVERDRACHT.md.
 3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
    Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).

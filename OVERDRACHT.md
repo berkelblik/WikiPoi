@@ -47,6 +47,12 @@ dit document vult dat aan met de stand van deze chat.
   Wikimedia-adressen (cloud geblokkeerd). Risico: geeft Wikimedia geen CORS, dan valt het terug op het Android-onderdeel
   (dan staat er "browser: laden mislukt (host)" in het logboek). Verwacht: "foto's vooraf: 2 van 2 (browser 2, Android 0)".
   Releasetekst `docs/release/0.32.2-beta.md` (bevat 0.32.0 en 0.32.1).
+- **Proefrit 0.32.2-beta (Poco, 8 dec 11:54–11:58, start ± 500 m vóór de kerk, F9a): geslaagd.** "foto's vooraf: 2 van 2
+  (browser 2, Android 0); adres: thumb.wikimedia.org" (binnen 1 s); 11:57:22 melding Hervormde kerk "[foto]" met het scherm
+  uit; bel, muziek zachter, voorlezen goed; 253 posities, gat max. 1,3 s; accu 87 → 87%. Meldingenpaneel: fotootje links van
+  de titel (HyperOS); vergrendelscherm compact zonder foto (HyperOS). Uitgeklapte grote foto nog niet bevestigd (navragen).
+  "fouten: 1" = Wikidata-timeout om 11:50 bij het klaarzetten (taal van het land), los van de foto. Akkoord Peter:
+  **P1a** publiceren (Peter, Codespace), D1a documentatie, D2a tijdelijke tak `claude/wikipoi-0.32.2-beta` verwijderd.
   Releasepagina: https://github.com/berkelblik/WikiPoi/releases/tag/v0.31.2-beta
   Directe APK-download: https://github.com/berkelblik/WikiPoi/releases/download/v0.31.2-beta/WikiPoi-0.31.2-beta-release.apk
   (4,35 MB; SHA-256 van het certificaat op de releasepagina klopt met CLAUDE.md). Webversie: https://wikipoi.europoi.nl
@@ -384,7 +390,7 @@ webversie https://wikipoi.europoi.nl .
 | 0.31.2-beta | ✔ testrit geslaagd, **gepubliceerd 7 dec** (bevat 0.31.0 en 0.31.1) |
 | 0.32.0-beta | ✔ gebouwd: N2d-b F1a–F6a (foto in de melding); proefrit 7 dec: nog geen foto |
 | 0.32.1-beta | ✔ gebouwd: foto's vooraf na de samenvattingen; proefrit 8 dec: "0 van 2" (Unable to resolve host) |
-| 0.32.2-beta | ✔ gebouwd: F7a foto's via het browsergedeelte, F8a logboek; **proefrit Peter nog te doen (F9a)** |
+| 0.32.2-beta | ✔ F7a foto's via het browsergedeelte, F8a logboek; proefrit 8 dec geslaagd (foto in de melding); publiceren (P1a) |
 | daarna | voorstel nodig: Z2 (GPS zuiniger?), W1/E1 |
 | later | N3: zwevende popup (alleen als N2 niet volstaat) |
 | na de bèta | **L1: ElevenLabs** (uitgesteld, keuze Peter 1 dec) |
@@ -467,4 +473,4 @@ Na een push: links naar de commits, het bouwcommando voor de Codespace en wat Pe
 ## 6. Startbericht voor de nieuwe chat (voorstel)
 
 > We gaan verder met WikiPoi (repo berkelblik/WikiPoi), stand 0.32.2-beta (foto in de melding). Lees CLAUDE.md en
-> OVERDRACHT.md. Proefrit 0.32.2 ([datum]): [foto in de melding dicht/uitgeklapt? tik → eco-scherm? logboek].
+> OVERDRACHT.md. 0.32.2-beta gepubliceerd? Proefrit 0.32.2 ([datum]): [foto in de melding dicht/uitgeklapt? tik → eco-scherm? logboek].
