@@ -7,7 +7,7 @@
  * Uitvoeren vanuit app/:  node src/onderweg/test-achtergrondAudio.js
  */
 import assert from 'node:assert'
-import { androidBron, kiesAfspelen, maakFocus, FOCUS_ANTWOORD_MS } from './achtergrondAudio.js'
+import { androidBron, androidPad, kiesAfspelen, maakFocus, FOCUS_ANTWOORD_MS } from './achtergrondAudio.js'
 
 let geslaagd = 0
 async function test(naam, fn) {
@@ -31,9 +31,31 @@ await test('androidBron: link en bewaard bestand wel, blob/data/andere localhost
   assert.strictEqual(androidBron(null), false)
 })
 
+await test('androidPad: http en https (Capacitor 8), met poort en %-tekens; anders null', () => {
+  const PAD = '/data/user/0/nl.berkelblik.wikipoi/files/wikipoi/kopie/1a2b3c4d.mp3'
+  assert.strictEqual(androidPad(KOPIE), PAD)
+  assert.strictEqual(androidPad(KOPIE.replace('http://', 'https://')), PAD)
+  assert.strictEqual(
+    androidPad('https://localhost/_capacitor_file_/data/user/0/nl.berkelblik.wikipoi/files/wikipoi/eleven/ab12.mp3'),
+    '/data/user/0/nl.berkelblik.wikipoi/files/wikipoi/eleven/ab12.mp3'
+  )
+  assert.strictEqual(androidPad('http://localhost:8080/_capacitor_file_/a/b%20c.mp3'), '/a/b c.mp3')
+  assert.strictEqual(androidPad('https://localhost/_capacitor_file_/a/b.mp3?v=2'), '/a/b.mp3')
+  assert.strictEqual(androidPad('https://localhost/_capacitor_file_/a/100%.mp3'), '/a/100%.mp3')
+  assert.strictEqual(androidPad(LINK), null)
+  assert.strictEqual(androidPad('http://localhost/assets/fietsbel.mp3'), null)
+  assert.strictEqual(androidPad('https://example.org/_capacitor_file_/a.mp3'), null)
+  assert.strictEqual(androidPad('blob:https://localhost/1234'), null)
+  assert.strictEqual(androidPad(''), null)
+  assert.strictEqual(androidPad(null), null)
+})
+
 await test('kiesAfspelen: alleen op de achtergrond, met het onderdeel en een geschikte bron', () => {
   assert.strictEqual(kiesAfspelen({ src: KOPIE, achtergrond: true, androidMogelijk: true }), 'android')
   assert.strictEqual(kiesAfspelen({ src: LINK, achtergrond: true, androidMogelijk: true }), 'android')
+  // ElevenLabs-stem zoals Capacitor 8 hem geeft (proefrit 9 dec).
+  const ELEVEN = 'https://localhost/_capacitor_file_/data/user/0/nl.berkelblik.wikipoi/files/wikipoi/eleven/ab12.mp3'
+  assert.strictEqual(kiesAfspelen({ src: ELEVEN, achtergrond: true, androidMogelijk: true }), 'android')
   // Zichtbaar of eco-scherm: ongewijzigd (Peter, 4 dec).
   assert.strictEqual(kiesAfspelen({ src: KOPIE, achtergrond: false, androidMogelijk: true }), 'html')
   // Webversie of oud toestel zonder het onderdeel.

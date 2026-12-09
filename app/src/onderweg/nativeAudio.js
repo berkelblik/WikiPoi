@@ -10,6 +10,7 @@
  * In de webversie en zonder het onderdeel: androidAudioMogelijk() = false.
  */
 import { Capacitor, registerPlugin } from '@capacitor/core'
+import { androidPad } from './achtergrondAudio.js'
 
 const WikiPoiAudio = registerPlugin('WikiPoiAudio')
 
@@ -56,7 +57,9 @@ function zorgVoorLuisteraar() {
  */
 export async function speelAndroid(src, h) {
   zorgVoorLuisteraar()
-  const { nr } = await WikiPoiAudio.speel({ src })
+  // A2a (0.33.3-beta): bij een bewaard bestand ook het pad op de telefoon meegeven.
+  const pad = androidPad(src)
+  const { nr } = await WikiPoiAudio.speel(pad ? { src, pad } : { src })
   afhandelaars.set(nr, h)
   const eerder = vroeg.get(nr) || []
   vroeg.delete(nr)

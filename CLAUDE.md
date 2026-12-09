@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 8 december 2026, versie **0.33.2-beta**, gepubliceerd 8 dec (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 9 december 2026, versie **0.33.3-beta** gebouwd (mp3 en ElevenLabs-stem met het scherm uit: adres https://localhost herkend); 0.33.2-beta gepubliceerd 8 dec (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -196,7 +196,7 @@ foutmeldingen in gewone taal + Api-User-Agent).
   `android/app/src/main/java/nl/berkelblik/wikipoi/WikiPoiAudioPlugin.java`, geregistreerd in `MainActivity.java`
   (`registerPlugin` vóór `super.onCreate`); manifest `WAKE_LOCK`. Methoden `speel({src})` → `{nr}` + gebeurtenis
   `audio` `{nr, soort: gestart|einde|fout, duurMs, code}` (MediaPlayer, `USAGE_MEDIA`/`CONTENT_TYPE_SPEECH`,
-  `http://localhost/_capacitor_file_/…` → pad op de telefoon), `stop()`, `focusAan()` → `{gekregen}`
+  `http(s)://localhost/_capacitor_file_/…` → pad op de telefoon), `stop()`, `focusAan()` → `{gekregen}`
   (`AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`; API < 26 de oude aanroep), `focusUit()`. JS: `onderweg/nativeAudio.js`
   (brug, `androidAudioMogelijk()`), `onderweg/achtergrondAudio.js` (puur, getest: `androidBron`, `kiesAfspelen`,
   `maakFocus`). In `spreek.js`: `zetAchtergrond(fn)` (useOnderweg zet hem bij de start van een echte bron: bron
@@ -206,6 +206,12 @@ foutmeldingen in gewone taal + Api-User-Agent).
   `mp3-start kopie … [android]`, `muziek zachter` / `zachter geweigerd` / `weer normaal`. In de cloud niet te bouwen
   (dl.google.com geblokkeerd); compileercontrole met `javac` tegen `org.robolectric:android-all` (Maven Central) +
   kleine stubs van de Capacitor-klassen. blob:-adressen (net gekozen, nog niet bewaard) blijven HTML-audio.
+  **0.33.3-beta (A1a–A4a; proefrit 9 dec: ElevenLabs "begon niet binnen 7 s" met het scherm uit, zelfde fout als de
+  Staringkoepel 5 dec):** Capacitor 8 heeft standaard `androidScheme` **https**, dus `convertFileSrc` geeft
+  `https://localhost/_capacitor_file_/…`; de Java-kant kende alleen `http://` en opende het als internetadres.
+  A2a: `androidPad(src)` (achtergrondAudio.js, getest) → `speel({src, pad})`; A1a: Java herkent ook zelf http/https
+  (+ poort), opent het bestand met `FileInputStream` → `setDataSource(fd)`; A3a: ander localhost-adres of bestand
+  weg → meteen `reject` (JS valt direct terug, reden bij `mp3-fout`). Mp3 op de achtergrond heeft vóór 0.33.3 nooit gewerkt.
 - **Achtergrond-GPS altijd aan** (0.31.0-beta, R3a/R4a/R7a/R8a; de startkeuze R1b/R2a/R5b uit 0.31.0 is in 0.31.2-beta
   weer vervallen, zie "Herstart achtergrond-GPS": `StartKeuze.jsx`, `.keuze-sub` en de `start.*`-teksten zijn weg). Onderweg.jsx:
   `achtergrondGekozen = achtergrondMogelijk() && !simulatieGekozen`; vinkje onder Testen weg (Testen: simulatie +
@@ -376,7 +382,8 @@ van 0" en "[zonder foto: … Unable to resolve host thumb.wikimedia.org …]").
 **0.33.0-beta** (ElevenLabs, E1a–E10a; gebouwd 8 dec in de cloud; proefrit Peter: met George werkt het, bibliotheekstem niet;
 niet gepubliceerd) → **0.33.1-beta** (E11a, E12a, E13a, E13b, E14b; proefrit 8 dec 16:21 goed: George, tegoed 9.215 klopt,
 herhaal, keuzevenster) → **0.33.2-beta** (E15a, E16a: logboek; releasetekst `docs/release/0.33.2-beta.md` incl. 0.33.0/0.33.1; **gepubliceerd 8 dec**:
-https://github.com/berkelblik/WikiPoi/releases/tag/v0.33.2-beta; Motorola bijgewerkt via de updatecheck).
+https://github.com/berkelblik/WikiPoi/releases/tag/v0.33.2-beta; Motorola bijgewerkt via de updatecheck) →
+**0.33.3-beta** (A1a–A4a: mp3/ElevenLabs met het scherm uit, zie WikiPoiAudio; gebouwd 9 dec in de cloud, APK en proefrit nog te doen).
   Oorzaak bevestigd: Wikipedia geeft thumbnails op thumb.wikimedia.org; het Java-deel van de Poco vindt die naam niet
   ("Unable to resolve host"), de WebView wel. Foto's dus altijd via het browsergedeelte ophalen; Java alleen als terugval.
 APK uit de repo verwijderd (na 0.23.3).

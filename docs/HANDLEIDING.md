@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.33.2-beta · december 2026 · Nederlands**
+**Voor versie 0.33.3-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -240,8 +240,9 @@ dan opent WikiPoi met het eco-scherm voor die POI, mét foto.
 - Luister je naar muziek (bijv. Spotify), dan gaat die **zachter** zolang WikiPoi een POI voorleest of een
   mp3 afspeelt, en daarna weer op het oude volume. (Sommige muziekapps pauzeren in plaats van zachter te
   gaan.) Met WikiPoi in beeld of met het eco-scherm verandert er niets.
-- Een **mp3 van een eigen POI** speelt nu ook met het scherm uit of een andere app vooraan: eerst de
-  bewaarde kopie, anders de link. Lukt dat niet binnen 7 seconden, dan wordt de tekst voorgelezen.
+- Een **mp3 van een eigen POI** en een **ElevenLabs-stem** spelen ook met het scherm uit of een andere app
+  vooraan (sinds 0.33.3-beta echt; daarvoor begon het afspelen dan niet): eerst de bewaarde kopie, anders de
+  link. Lukt dat niet binnen 7 seconden, of is het bewaarde bestand weg, dan wordt de tekst voorgelezen.
 
 ### Wat hoor je bij een POI?
 
@@ -654,9 +655,11 @@ Met het scherm uit komt de bel van de melding "POI in de buurt" en volgt hij het
 Zet dat volume hoger en zet Niet storen uit. Kijk ook in Android → Apps → WikiPoi → Meldingen of
 "POI in de buurt" aan staat en geluid heeft. Op Xiaomi/Poco: zet de batterijbesparing voor WikiPoi uit.
 
-**De mp3 van mijn eigen POI speelt niet met het scherm uit.**
-Sinds 0.30.7-beta speelt een mp3 ook met het scherm uit of een andere app vooraan. Hoor je toch de tekst in plaats
-van de mp3, dan begon de mp3 niet binnen 7 seconden: de link werkt niet (meer), er is geen internet en geen
+**De mp3 van mijn eigen POI (of de ElevenLabs-stem) speelt niet met het scherm uit.**
+Sinds 0.33.3-beta speelt een mp3 of ElevenLabs-stem ook met het scherm uit of een andere app vooraan (in
+0.30.7–0.33.2 lukte dat nog niet: het logboek gaf dan "begon niet binnen 7 s"; werk WikiPoi dus eerst bij).
+Hoor je toch de telefoonstem in plaats van de mp3, dan begon de mp3 niet binnen 7 seconden of was het bewaarde
+bestand weg: de link werkt niet (meer), er is geen internet en geen
 bewaarde kopie, of het bestand is net gekozen en nog niet bewaard. Het logboek ("Logboek delen") noemt de
 reden bij `mp3-fout`. De mp3 volgt het **mediavolume**, net als het voorlezen.
 

@@ -1,9 +1,31 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gebouwd)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
+
+- **0.33.3-beta GEBOUWD (9 dec, cloudsessie), akkoord Peter A1a, A2a, A3a, A4a.** Proefrit 0.33.2 (Poco, 9 dec
+  12:01–12:03, Almen.gpx, scherm uit): "stem voor 1 van 1" (E15a werkt), foto vooraf 1 van 1, melding [foto], muziek
+  zachter; maar `mp3-start ElevenLabs Hervormde kerk [android]` → `mp3-fout … begon niet binnen 7 s` → telefoonstem.
+  Na tik op de melding (scherm aan, HTML-audio) speelde de ElevenLabs-stem wél. Oorzaak: Capacitor 8 `androidScheme`
+  standaard https (gecontroleerd in CapConfig.java van @capacitor/android 8.5.2) → `https://localhost/_capacitor_file_/…`;
+  WikiPoiAudioPlugin.java herkende alleen `http://localhost` en opende het als internetadres. Zelfde fout als de
+  Staringkoepel-mp3 (5 dec): mp3 op de achtergrond (M9a) heeft nooit gewerkt.
+  | Code | Besluit |
+  |---|---|
+  | **A1a** | Java herkent bewaarde bestanden met http én https (en poort). |
+  | **A2a** | JS geeft het pad mee (`androidPad` in achtergrondAudio.js, getest; `speel({src, pad})`). |
+  | **A3a** | Ander localhost-adres of bestand weg → meteen weigeren → directe terugval, reden bij `mp3-fout`. |
+  | **A4a** | Releasetekst `docs/release/0.33.3-beta.md`, handleiding (hoofdstuk 5 + vraag over mp3 met scherm uit). |
+  Gecontroleerd in de cloud: 38 tests (test-achtergrondAudio 7), oxlint (geen nieuwe meldingen), build, `javac` tegen
+  android-all 16 + stubs, losse Java-proef van de adresherkenning. **Niet** getest: APK-bouw en de telefoon.
+  Peter: in de Codespace `git pull`, bouwen (CLAUDE.md, versie 0.33.3-beta, versionCode 3303), op de Poco zetten.
+  Proefrit: zelfde als 9 dec, scherm uit; verwacht `mp3-start ElevenLabs Hervormde kerk [android]` → `mp3-einde
+  ElevenLabs`, geen `mp3-terugval`. Goed → publiceren. "stem gemaakt" ontbrak bij de rit van 9 dec omdat de stem vóór de
+  installatie van 0.33.2 gemaakt was (verschijnt na de volgende keer "Stem maken").
+  K2a: oude branches `claude/wikipoi-0.33.0-beta` (al in main) en `claude/0.30.7-beta` (eerste, vervangen versie van
+  4 dec) mogen weg; verwijderen vanuit de cloudsessie gaf 403 → Peter via https://github.com/berkelblik/WikiPoi/branches.
 
 - **0.33.2-beta GEPUBLICEERD (8 dec, pre-release met APK; main = `099dfe7`), akkoord Peter E15a/E16a.** Proefrit 0.33.1 (simulatie 16:21–16:45, Poco): George werkt,
   tegoed "9.215 van 10.000" klopt (770 + 15 proefzin), Hervormde kerk en monument met [ElevenLabs], herhaal en keuzevenster

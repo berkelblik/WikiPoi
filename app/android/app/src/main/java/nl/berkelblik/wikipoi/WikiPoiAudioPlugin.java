@@ -9,6 +9,11 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.PowerManager;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -23,8 +28,13 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  *
  * 1. speel/stop: een mp3 van een eigen POI afspelen met Android MediaPlayer
  *    (HTML-audio begint dan niet). Bron: een internetlink (http/https) of een
- *    bewaard bestand in de app (http://localhost/_capacitor_file_/… van
- *    Capacitor.convertFileSrc, hier terugvertaald naar het pad op de telefoon).
+ *    bewaard bestand in de app (http(s)://localhost/_capacitor_file_/… van
+ *    Capacitor.convertFileSrc). Sinds 0.33.3-beta (A2a) geeft de JavaScript-kant
+ *    bij een bewaard bestand ook "pad" mee (het pad op de telefoon); zonder pad
+ *    wordt het adres hier terugvertaald, met http én https (A1a: Capacitor 8
+ *    geeft standaard https://localhost; proefrit 9 dec "begon niet binnen 7 s").
+ *    Een ander localhost-adres of een ontbrekend bestand wordt meteen geweigerd,
+ *    zodat de JavaScript-kant direct terugvalt op voorlezen (A3a).
  *    Gebeurtenis "audio" met { nr, soort: 'gestart' | 'einde' | 'fout', duurMs, code }.
  *    nr hoort bij één aanroep van speel(), zodat een late gebeurtenis van een
  *    vorige mp3 genegeerd kan worden.
@@ -40,7 +50,11 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "WikiPoiAudio")
 public class WikiPoiAudioPlugin extends Plugin {
 
-    private static final String BESTAND_VOORVOEGSEL = "/_capacitor_file_";
+    // A1a: http én https, met of zonder poort.
+    private static final Pattern BESTAND = Pattern.compile(
+        "^https?://localhost(:\\d+)?/_capacitor_file_(/[^?#]*).*$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern LOCALHOST = Pattern.compile(
+        "^https?://localhost([:/?#].*)?$", Pattern.CASE_INSENSITIVE);
 
     private MediaPlayer speler = null;
     private int spelerNr = 0;
@@ -86,6 +100,20 @@ public class WikiPoiAudioPlugin extends Plugin {
             call.reject("geen bron");
             return;
         }
+        // Eerst bepalen wat er gespeeld wordt; kan dat niet, dan meteen weigeren (A3a).
+        String pad = call.getString("pad", null);
+        if (pad == null || pad.isEmpty()) {
+            Matcher m = BESTAND.matcher(src);
+            if (m.matches()) pad = Uri.decode(m.group(2));
+        }
+        if (pad == null && LOCALHOST.matcher(src).matches()) {
+            call.reject("adres in de app, geen bestand: " + src.substring(0, Math.min(src.length(), 60)));
+            return;
+        }
+        if (pad != null && !new File(pad).isFile()) {
+            call.reject("bestand niet gevonden: " + pad.substring(pad.lastIndexOf('/') + 1));
+            return;
+        }
         ruimSpelerOp();
         final int nr = ++spelerNr;
         Context context = getContext();
@@ -95,10 +123,11 @@ public class WikiPoiAudioPlugin extends Plugin {
             mp.setAudioAttributes(attributen());
             // CPU wakker houden zolang de mp3 speelt (scherm uit).
             mp.setWakeMode(context, PowerManager.PARTIAL_WAKE_LOCK);
-            int plek = src.indexOf(BESTAND_VOORVOEGSEL);
-            if (src.startsWith("http://localhost") && plek >= 0) {
-                String pad = Uri.decode(src.substring(plek + BESTAND_VOORVOEGSEL.length()));
-                mp.setDataSource(pad);
+            if (pad != null) {
+                // Zelf openen: het bestand staat in de eigen map van WikiPoi.
+                try (FileInputStream in = new FileInputStream(pad)) {
+                    mp.setDataSource(in.getFD());
+                }
             } else {
                 mp.setDataSource(context, Uri.parse(src));
             }

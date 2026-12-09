@@ -15,10 +15,32 @@
  *   of afspeelt (audio focus), met regels voor het logboek.
  */
 
+// Adres van een bewaard bestand (Capacitor.convertFileSrc). Capacitor 8 geeft
+// standaard https://localhost/_capacitor_file_/…, oudere instellingen http://.
+const BESTAND = /^https?:\/\/localhost(:\d+)?\/_capacitor_file_(\/.*)$/i
+
+/**
+ * Pad op de telefoon bij een bewaard bestand (0.33.3-beta, A2a), anders null.
+ * Bijv. https://localhost/_capacitor_file_/data/user/0/…/a%20b.mp3 →
+ * /data/user/0/…/a b.mp3. Het Android-onderdeel krijgt dit pad mee, zodat het
+ * het bestand niet als internetadres probeert te openen (proefrit 9 dec:
+ * "begon niet binnen 7 s").
+ */
+export function androidPad(src) {
+  const m = BESTAND.exec(String(src || ''))
+  if (!m) return null
+  const zonderVraag = m[2].split(/[?#]/)[0]
+  try {
+    return decodeURIComponent(zonderVraag)
+  } catch {
+    return zonderVraag
+  }
+}
+
 /** Kan Android deze bron zelf afspelen? */
 export function androidBron(src) {
   const s = String(src || '')
-  if (/^https?:\/\/localhost(:\d+)?\/_capacitor_file_\//.test(s)) return true
+  if (androidPad(s)) return true
   if (/^https?:\/\/localhost(:\d+)?\//.test(s)) return false
   return /^https?:\/\//i.test(s)
 }
