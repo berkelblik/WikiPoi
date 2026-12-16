@@ -163,6 +163,11 @@ export default {
     'stap4.landTaal': 'Taal van het land bepalen',
     'stap4.alleCategorieen': 'alle categorieën',
     'stap4.voortgang': '{bron}: {wat} ({nr} van {totaal})',
+    'stap4.voortgangStuk': '{bron}: {wat} ({nr} van {totaal}), stuk {stuk} van {stukken}',
+    'stap4.stukken': 'Lange route ({km}): gezocht in {aantal} stukken.',
+    'stap4.stukkenMislukt':
+      "{bron}: {aantal} van de {totaal} stukken van de route niet gelukt ({reden}). POI's uit die stukken ontbreken.",
+    'stap4.stukkenOpnieuw': 'Ontbrekende stukken opnieuw zoeken',
     'stap4.osmNiet': 'Let op: OpenStreetMap niet beschikbaar ({bericht}). Resultaten zonder OpenStreetMap.',
     'stap4.osmDeels':
       'Let op: OpenStreetMap gedeeltelijk: {categorie} niet gelukt ({bericht}).{overgeslagen} ' +

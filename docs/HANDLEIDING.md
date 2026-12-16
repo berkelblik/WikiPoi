@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.33.3-beta · december 2026 · Nederlands**
+**Voor versie 0.34.0-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -125,6 +125,18 @@ in de nieuwe taal te krijgen.
 
 Lukt het zoeken niet (geen verbinding, server te druk), dan zie je een melding in gewone taal en een knop
 **Opnieuw proberen**.
+
+**Lange routes** (sinds 0.34.0-beta). Een route **langer dan 150 km** zoekt WikiPoi **in stukken van ± 25 km**,
+één voor één; de voortgang staat erbij ("stuk 12 van 44"). Wikidata kan een heel grote route niet in één keer
+doorzoeken: tot 0.34.0-beta gaf bijvoorbeeld Arnhem–Praag (1.100 km) daardoor geen enkele POI. Duurt een stuk
+toch te lang, dan splitst WikiPoi het vanzelf in kleinere stukken (tot ± 6 km); is Wikidata even te druk, dan
+wacht WikiPoi en probeert het opnieuw. Alle stukken samen geven één lijst; een POI die in twee stukken
+voorkomt, telt één keer. Na afloop staat er bijv. "Lange route (1096 km): gezocht in 44 stukken." Een lange
+route zoeken kan **enkele minuten tot een kwartier** duren: doe het thuis, vóór de reis, met wifi.
+Lukt een paar stukken niet, dan zie je hoeveel ("3 van de 44 stukken niet gelukt") en een knop
+**Ontbrekende stukken opnieuw zoeken**: die zoekt alleen de stukken die nog ontbreken. Een route tot en met 150 km
+(bijv. een dagtocht van 80 km) zoekt WikiPoi in één keer, zoals altijd; duurt dat bij uitzondering te lang, dan
+gaat WikiPoi vanzelf verder in kleinere stukken.
 
 ### Stap 5 — Kaart
 
@@ -644,6 +656,11 @@ In de app: ⓘ **Over → Privacy → Volledige privacyverklaring**.
 ---
 
 ## 15. Veelgestelde vragen
+
+**Bij een lange route (bijv. naar Praag) vindt WikiPoi niets.**
+Werk WikiPoi bij naar 0.34.0-beta of nieuwer: die zoekt een route van meer dan 150 km in stukken van ± 25 km (zie stap 4).
+Oudere versies vroegen Wikidata alles in één keer; bij een route vanaf ± 100 km duurde dat te lang en bleef de
+lijst leeg. Zie je "… stukken niet gelukt", tik dan op **Ontbrekende stukken opnieuw zoeken**.
 
 **Moet ik onderweg internet hebben?**
 Niet per se. Haal thuis de samenvattingen op (stap 6); die worden bewaard voor de rit. Eigen mp3's

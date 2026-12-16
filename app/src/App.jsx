@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 import '../../src/europoi-csv.js'
 import '../../src/wikidata-search.js'
 import '../../src/route-buffer.js'
+import '../../src/route-blokken.js'
 import '../../src/osm-fallback.js'
 import '../../src/wikipedia-summary.js'
 import '../../src/artikel-via-ligging.js'
@@ -301,6 +302,12 @@ function App() {
   const [searchOpnieuw, setSearchOpnieuw] = useState(false)
   // Melding als OpenStreetMap faalde; de Wikidata-resultaten blijven dan staan.
   const [osmWarning, setOsmWarning] = useState('')
+  // Lange route in stukken gezocht (0.34.0-beta, Q1c–Q3a): { aantal, km, wikidata, osm }
+  // met per bron { mislukt, stukken, reden }; null bij een korte route.
+  const [stukkenInfo, setStukkenInfo] = useState(null)
+  // Gelukte (en gesplitste) stukken van deze route: "Opnieuw proberen" vraagt
+  // daarna alleen de stukken die nog ontbreken. Leeg bij een nieuwe route.
+  const blokGeheugen = useRef(new Map())
   const [showMap, setShowMap] = useState(true)
   // Instellingen (0.22.0, onderwerp 5): standaardwaarden, ⚙ in de kopregel.
   // Taal van de bediening (0.23.0, B1): vóór de eerste weergave instellen.
@@ -763,6 +770,7 @@ function App() {
     setSearchError('')
     setSearchOpnieuw(false)
     setOsmWarning('')
+    setStukkenInfo(null)
     setSummariesById({})
     setDeeplUitkomst(null)
     setSummaryError('')
@@ -814,6 +822,7 @@ function App() {
     setRouteError('')
     setRouteInfo(null)
     resetResults()
+    blokGeheugen.current = new Map()
 
     if (
       !window.WikiPoiRouteBuffer ||
@@ -1175,12 +1184,37 @@ function App() {
       const total = wikidataJobs.length + osmCategories.length
       let done = 0
 
+      // Zoeken in stukken (0.34.0-beta, Q1c): een route langer dan ± 25 km
+      // gaat per stuk van ± 25 km; een time-out splitst het stuk (tot ± 6 km),
+      // "te druk" wacht en probeert opnieuw. Een korte route blijft één vraag
+      // met dezelfde rechthoek als vroeger (routeInfo.bbox).
+      const RBk = window.WikiPoiRouteBlokken
+      const rechthoek = (punten) => window.WikiPoiRouteBuffer.getBoundingBox(punten, CORRIDOR_MAX_METERS)
+      const voortgangStuk = (bron, wat, nr) => ({ stuk, stukken }) =>
+        setSearchProgress(
+          stukken > 1
+            ? t('stap4.voortgangStuk', { bron, wat, nr, totaal: total, stuk, stukken })
+            : t('stap4.voortgang', { bron, wat, nr, totaal: total })
+        )
+      const nieuweStand = () => ({ mislukt: 0, stukken: 0, fout: null })
+      const wdStand = nieuweStand()
       let results = []
       for (const job of wikidataJobs) {
         done += 1
-        setSearchProgress(t('stap4.voortgang', { bron: 'Wikidata', wat: job.label, nr: done, totaal: total }))
-        const found = await window.WikiPoiWikidataSearch.searchWikidataBox(routeInfo.bbox, job.query)
-        results = results.concat(found.map((item) => ({ ...item, categoryKey: job.categoryKeyFor(item) })))
+        const r = await RBk.zoekInBlokken({
+          points: routeInfo.points,
+          geheugen: blokGeheugen.current,
+          sleutel: 'wikidata|' + JSON.stringify(job.query),
+          voortgang: voortgangStuk('Wikidata', job.label, done),
+          zoek: (punten) =>
+            window.WikiPoiWikidataSearch.searchWikidataBox(rechthoek(punten), { ...job.query, maxRetries: 0 }),
+        })
+        // Niets gelukt: zoals vroeger een foutmelding met "Opnieuw proberen".
+        if (r.gelukt === 0 && r.laatsteFout) throw r.laatsteFout
+        wdStand.stukken += r.stukken
+        wdStand.mislukt += r.mislukt.length
+        if (r.mislukt.length > 0) wdStand.fout = r.mislukt[r.mislukt.length - 1].fout
+        results = results.concat(r.items.map((item) => ({ ...item, categoryKey: job.categoryKeyFor(item) })))
       }
       results = dedupeFirstWins(results)
       // Land per POI (0.24.5, T3a, L1c): officiële talen van het land van de
@@ -1227,6 +1261,7 @@ function App() {
       let osmFailure = null // { label, message } van de mislukte categorie
       const osmSkipped = []
       let osmSucceeded = 0
+      const osmStand = nieuweStand()
       for (const category of osmCategories) {
         done += 1
         if (osmFailure) {
@@ -1238,10 +1273,23 @@ function App() {
         )
         try {
           const tagFilterGroups = window.WikiPoiCategories.osmTagFiltersForKeys([category.key])
-          const found = await window.WikiPoiOsmFallback.searchOverpass(routeInfo.bbox, tagFilterGroups, {
-            timeoutMs: OSM_TIMEOUT_MS,
+          // Ook OpenStreetMap in stukken (0.34.0-beta, Q4a).
+          const r = await RBk.zoekInBlokken({
+            points: routeInfo.points,
+            geheugen: blokGeheugen.current,
+            sleutel: 'osm|' + JSON.stringify(tagFilterGroups),
+            voortgang: voortgangStuk('OpenStreetMap', category.label, done),
+            zoek: (punten) =>
+              window.WikiPoiOsmFallback.searchOverpass(rechthoek(punten), tagFilterGroups, {
+                timeoutMs: OSM_TIMEOUT_MS,
+                maxRetries: 0,
+              }),
           })
-          osm = osm.concat(found.map((item) => ({ ...item, categoryKey: category.key })))
+          if (r.gelukt === 0 && r.laatsteFout) throw r.laatsteFout
+          osmStand.stukken += r.stukken
+          osmStand.mislukt += r.mislukt.length
+          if (r.mislukt.length > 0) osmStand.fout = r.mislukt[r.mislukt.length - 1].fout
+          osm = osm.concat(r.items.map((item) => ({ ...item, categoryKey: category.key })))
           osmSucceeded += 1
         } catch (err) {
           noteerNetwerkFout('OpenStreetMap ' + category.key, err, 'OpenStreetMap')
@@ -1278,6 +1326,27 @@ function App() {
       osm = osm.map((item) => ({ ...item, landTaal: LP.kiesLandTaal(item, null, meet).taal }))
 
       setTaalInfo({ voorlees, talen, landTaal, landTalen, landFout })
+
+      // Stukken (0.34.0-beta, Q2a/Q3a): aantal voor de regel in stap 4; mislukte
+      // stukken met de reden, in het geheugen voor het logboek van de rit.
+      const aantalStukken = RBk.verdeelRoute(routeInfo.points).length
+      const meldStand = (stand, dienst) => {
+        if (stand.mislukt === 0) return null
+        noteerNetwerkFout(`zoeken: ${stand.mislukt} van ${stand.stukken} stukken`, stand.fout, dienst)
+        return { mislukt: stand.mislukt, stukken: stand.stukken, reden: netwerkFoutReden(stand.fout, dienst) }
+      }
+      const wdMis = meldStand(wdStand, 'Wikidata')
+      const osmMis = meldStand(osmStand, 'OpenStreetMap')
+      setStukkenInfo(
+        aantalStukken > 1 || wdMis || osmMis
+          ? {
+              aantal: aantalStukken,
+              km: kmTekst(Math.round(RBk.routeLengte(routeInfo.points) / 1000) * 1000),
+              wikidata: wdMis,
+              osm: osmMis,
+            }
+          : null
+      )
 
       setMergedCount(merged)
       setOsmResults(osm)
@@ -2060,6 +2129,27 @@ function App() {
           )}
           {searchDone && eigenTeVer > 0 && (
             <p className="muted">{t('stap4.teVer', { aantal: eigenTeVer, km: kmTekst(eigenMaxM) })}</p>
+          )}
+          {searchDone && stukkenInfo && stukkenInfo.aantal > 1 && (
+            <p className="muted">{t('stap4.stukken', { km: stukkenInfo.km, aantal: stukkenInfo.aantal })}</p>
+          )}
+          {stukkenInfo &&
+            ['wikidata', 'osm'].map((bron) =>
+              stukkenInfo[bron] ? (
+                <p key={bron} className="error">
+                  {t('stap4.stukkenMislukt', {
+                    bron: bron === 'osm' ? 'OpenStreetMap' : 'Wikidata',
+                    aantal: stukkenInfo[bron].mislukt,
+                    totaal: stukkenInfo[bron].stukken,
+                    reden: stukkenInfo[bron].reden,
+                  })}
+                </p>
+              ) : null
+            )}
+          {stukkenInfo && (stukkenInfo.wikidata || stukkenInfo.osm) && !searchLoading && (
+            <button type="button" className="btn btn-indigo btn-small" onClick={runSearch}>
+              {t('stap4.stukkenOpnieuw')}
+            </button>
           )}
           {osmWarning && <p className="error">{osmWarning}</p>}
           {searchError && <p className="error">{searchError}</p>}

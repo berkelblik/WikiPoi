@@ -1,9 +1,34 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gebouwd)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
+
+- **0.34.0-beta GEBOUWD (16 dec, cloudsessie), akkoord Peter Q1c, Q2a, Q3a, Q4a, Q5a, Q6a; vastgelegd en gepusht.** Aanleiding: Peter vond voor zijn
+  fietstocht Arnhem–Praag (`PRA-hoofd.gpx`, MapSource, 1 track, 10.866 punten, 57 waypoints, 1.096 km) geen enkele POI.
+  Oorzaak: één Wikidata-vraag voor de rechthoek om de hele route (± 600 × 240 km) → > 40 s → afgebroken (nagespeeld met
+  de echte Wikidata; ook een etappe van 100 km faalt, 30 km lukt in 1–37 s; Wikidata geeft per IP beperkt rekentijd per
+  minuut). Peter wilde: bij een time-out automatisch per blok van 25–30 km en de uitkomsten optellen.
+  | Code | Besluit |
+  |---|---|
+  | **Q1c** | Route > ± 25 km meteen in stukken van ± 25 km; time-out → stuk vanzelf in tweeën (tot ± 6 km); korte route één vraag (ook gesplitst bij time-out). Uitkomsten opgeteld, dubbele samengevoegd. |
+  | **Q2a** | Voortgang in stap 4: "Wikidata: … (1 van 1), stuk 12 van 44"; na afloop "Lange route (1096 km): gezocht in 44 stukken." |
+  | **Q3a** | Te druk → na 5 s en 15 s opnieuw; blijft mislukken → overslaan, melding "N van de M stukken … niet gelukt (reden)" + knop "Ontbrekende stukken opnieuw zoeken" (alleen die stukken). |
+  | **Q4a** | OpenStreetMap ook in stukken. |
+  | **Q5a** | Handleiding (stap 4 + vraag in §15), releasetekst `docs/release/0.34.0-beta.md`, test, proef met de Praag-route. |
+  | **Q6a** | Grens: route ≤ 150 km één vraag (zoals vroeger, geen regel "Lange route"; time-out → toch splitsen); pas > 150 km stukken van ± 25 km. Peter fietst vaak ± 80 km. Proef 16 dec (echte Wikidata, losse stukken Praag-route): 80 km 12–13 s, 150 km 15–32 s. Mogelijk punt: LIMIT 300 per categorie kan bij 150 km in drukke streken net te krap zijn. |
+  Q1a (zelfde zonder automatisch splitsen) niet gekozen. Gecontroleerd in de cloud: 39 tests (nieuw
+  `src/test-route-blokken.js`, 31 controles), oxlint (geen nieuwe meldingen), build; proef echte Wikidata met de
+  Praag-route: 528 s, 45 stukken, 0 mislukt, 637 POI's binnen 400 m; klikproeven (nagebootste Wikidata): Praag-route
+  44 vragen + voortgang + regel; met fouten: "5 van de 44 … niet gelukt" → knop → 5 vragen, 39 → 43 POI's; korte
+  route (11 km): 1 vraag, geen regel. **Niet** getest: APK en de telefoon; OSM in stukken alleen via de code (geen
+  Overpass in de cloud). Peter: `git pull`, APK bouwen (versie staat al op 0.34.0-beta, dus zonder `npm version`),
+  proef: Praag-route zoeken (thuis, wifi; ± 10 min), daarna eventueel stap 6 (samenvattingen voor ± 600 POI's).
+  Let op voor later: bij ± 600 POI's kan "Stem maken" (ElevenLabs) het gratis tegoed ruim overschrijden; DeepL idem.
+- **0.33.3-beta gepubliceerd (Peter, 9 dec), proefrit 9 dec 13:35 geslaagd:** `mp3-start ElevenLabs Hervormde kerk [android]`
+  → `mp3-einde ElevenLabs` (13 s) met het scherm uit, geen terugval; 0 fouten. Release:
+  https://github.com/berkelblik/WikiPoi/releases/tag/v0.33.3-beta . Oude branches nog door Peter te verwijderen.
 
 - **0.33.3-beta GEBOUWD (9 dec, cloudsessie), akkoord Peter A1a, A2a, A3a, A4a.** Proefrit 0.33.2 (Poco, 9 dec
   12:01–12:03, Almen.gpx, scherm uit): "stem voor 1 van 1" (E15a werkt), foto vooraf 1 van 1, melding [foto], muziek

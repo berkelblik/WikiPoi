@@ -168,6 +168,11 @@ export default {
     'stap4.landTaal': 'Determinando el idioma del país',
     'stap4.alleCategorieen': 'todas las categorías',
     'stap4.voortgang': '{bron}: {wat} ({nr} de {totaal})',
+    'stap4.voortgangStuk': '{bron}: {wat} ({nr} de {totaal}), tramo {stuk} de {stukken}',
+    'stap4.stukken': 'Ruta larga ({km}): búsqueda en {aantal} tramos.',
+    'stap4.stukkenMislukt':
+      '{bron}: {aantal} de los {totaal} tramos de la ruta han fallado ({reden}). Faltan los POI de esos tramos.',
+    'stap4.stukkenOpnieuw': 'Buscar de nuevo los tramos que faltan',
     'stap4.osmNiet': 'Atención: OpenStreetMap no está disponible ({bericht}). Resultados sin OpenStreetMap.',
     'stap4.osmDeels':
       'Atención: OpenStreetMap en parte: {categorie} ha fallado ({bericht}).{overgeslagen} ' +

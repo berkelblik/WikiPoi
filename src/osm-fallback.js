@@ -422,6 +422,7 @@
 
     let data = null;
     let failures = [];
+    let allesTijdOp = true; // 0.34.0-beta (Q4a): alleen time-outs → splitsen helpt
     for (let round = 0; round <= maxRetries && data === null; round++) {
       if (round > 0) {
         // Korte, oplopende pauze vóór de volgende ronde, zelfde reden
@@ -438,12 +439,18 @@
           break;
         } catch (err) {
           if (!shouldTryOtherServer(err)) throw err;
+          if (!(err && (err.name === 'AbortError' || err.status === 504))) allesTijdOp = false;
           failures.push(endpoint.name + ': ' + describeError(err));
         }
       }
     }
     if (data === null) {
-      throw new Error('Overpass-query mislukt op alle servers (' + failures.join('; ') + ')');
+      const err = new Error('Overpass-query mislukt op alle servers (' + failures.join('; ') + ')');
+      // Voor route-blokken.js (0.34.0-beta): time-out op alle servers →
+      // kleiner stuk proberen; anders tijdelijk (te druk) → later opnieuw.
+      err.timeout = failures.length > 0 && allesTijdOp;
+      err.retryable = true;
+      throw err;
     }
 
     const elements = data.elements || [];

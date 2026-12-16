@@ -165,6 +165,11 @@ export default {
     'stap4.landTaal': 'Sprache des Landes wird ermittelt',
     'stap4.alleCategorieen': 'alle Kategorien',
     'stap4.voortgang': '{bron}: {wat} ({nr} von {totaal})',
+    'stap4.voortgangStuk': '{bron}: {wat} ({nr} von {totaal}), Abschnitt {stuk} von {stukken}',
+    'stap4.stukken': 'Lange Route ({km}): in {aantal} Abschnitten gesucht.',
+    'stap4.stukkenMislukt':
+      '{bron}: {aantal} von {totaal} Abschnitten der Route nicht gelungen ({reden}). POIs aus diesen Abschnitten fehlen.',
+    'stap4.stukkenOpnieuw': 'Fehlende Abschnitte erneut suchen',
     'stap4.osmNiet': 'Hinweis: OpenStreetMap nicht erreichbar ({bericht}). Ergebnisse ohne OpenStreetMap.',
     'stap4.osmDeels':
       'Hinweis: OpenStreetMap teilweise: {categorie} fehlgeschlagen ({bericht}).{overgeslagen} ' +

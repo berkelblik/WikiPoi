@@ -169,6 +169,11 @@ export default {
     'stap4.landTaal': 'Détermination de la langue du pays',
     'stap4.alleCategorieen': 'toutes les catégories',
     'stap4.voortgang': '{bron} : {wat} ({nr} sur {totaal})',
+    'stap4.voortgangStuk': '{bron} : {wat} ({nr} sur {totaal}), tronçon {stuk} sur {stukken}',
+    'stap4.stukken': 'Itinéraire long ({km}) : recherche en {aantal} tronçons.',
+    'stap4.stukkenMislukt':
+      '{bron} : {aantal} tronçons sur {totaal} n’ont pas abouti ({reden}). Les POI de ces tronçons manquent.',
+    'stap4.stukkenOpnieuw': 'Rechercher à nouveau les tronçons manquants',
     'stap4.osmNiet': 'Remarque : OpenStreetMap injoignable ({bericht}). Résultats sans OpenStreetMap.',
     'stap4.osmDeels':
       'Remarque : OpenStreetMap partiel : échec pour {categorie} ({bericht}).{overgeslagen} ' +

@@ -167,6 +167,11 @@ export default {
     'stap4.landTaal': 'Determinazione della lingua del paese',
     'stap4.alleCategorieen': 'tutte le categorie',
     'stap4.voortgang': '{bron}: {wat} ({nr} di {totaal})',
+    'stap4.voortgangStuk': '{bron}: {wat} ({nr} di {totaal}), tratto {stuk} di {stukken}',
+    'stap4.stukken': 'Percorso lungo ({km}): ricerca in {aantal} tratti.',
+    'stap4.stukkenMislukt':
+      '{bron}: {aantal} tratti su {totaal} del percorso non riusciti ({reden}). Mancano i POI di quei tratti.',
+    'stap4.stukkenOpnieuw': 'Cerca di nuovo i tratti mancanti',
     'stap4.osmNiet': 'Nota: OpenStreetMap non disponibile ({bericht}). Risultati senza OpenStreetMap.',
     'stap4.osmDeels':
       'Nota: OpenStreetMap in parte: {categorie} non riuscito ({bericht}).{overgeslagen} ' +
