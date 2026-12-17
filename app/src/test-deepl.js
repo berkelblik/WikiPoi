@@ -29,6 +29,8 @@ import {
   brontaalVoorVertaling,
   vertaalSamenvattingen,
   deeplLogTekst,
+  nogTeVertalen,
+  zonderVertaalFout,
 } from './deepl.js'
 
 let geslaagd = 0
@@ -246,6 +248,44 @@ test('fouten (D4a): tegoed op, taal niet ondersteund → tekst blijft, telling e
   assert.strictEqual(r.entries.A.vertaalFout, 'tegoed')
   assert.strictEqual(r.entries.B.vertaalFout, 'taal')
   assert.ok(!o._m.has(DEEPL_CACHE))
+})
+
+test('S2a: mislukte vertaling later opnieuw, daarna zonder vertaalFout', async () => {
+  const o = nepOpslag()
+  const pois = [{ id: 'A' }, { id: 'B' }]
+  const eerst = await vertaalSamenvattingen(
+    {
+      A: { summary: { extractShort: 'Eine Kirche.', lang: 'de' } },
+      B: { summary: { extractShort: 'Tsjerke.', lang: 'fy' } },
+    },
+    pois,
+    { voorlees1: 'nl', sleutel: 'k', http: nepDeepl({ status: 456 }).http, opslag: o }
+  )
+  // 'taal' (Fries kent DeepL niet) heeft geen zin om opnieuw te vragen.
+  assert.deepStrictEqual(nogTeVertalen(eerst.entries), ['A'])
+  assert.deepStrictEqual(nogTeVertalen(eerst.entries, ['B', 'A', 'X']), ['A'])
+  assert.deepStrictEqual(nogTeVertalen({ C: { summary: null, vertaalFout: 'tegoed' } }), [])
+  const invoer = zonderVertaalFout(eerst.entries, ['A'])
+  assert.strictEqual(invoer.A.vertaalFout, undefined)
+  assert.strictEqual(eerst.entries.A.vertaalFout, 'tegoed') // origineel ongewijzigd
+  const daarna = await vertaalSamenvattingen(invoer, pois, {
+    voorlees1: 'nl',
+    sleutel: 'k',
+    http: nepDeepl().http,
+    opslag: o,
+  })
+  assert.strictEqual(daarna.vertaald, 1)
+  assert.strictEqual(daarna.entries.A.vertaling.van, 'de')
+  assert.strictEqual(daarna.entries.A.vertaalFout, undefined)
+  // Ook als vertaalFout er nog in zat, verdwijnt hij bij een geslaagde vertaling.
+  const direct = await vertaalSamenvattingen(eerst.entries, pois, {
+    voorlees1: 'nl',
+    sleutel: 'k',
+    http: nepDeepl().http,
+    opslag: nepOpslag(),
+  })
+  assert.strictEqual(direct.entries.A.vertaalFout, undefined)
+  assert.deepStrictEqual(nogTeVertalen(direct.entries), [])
 })
 
 test('opslag vol: oudste vertalingen eruit, vertalen gaat door', async () => {

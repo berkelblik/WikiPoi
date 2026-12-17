@@ -26,6 +26,8 @@ export default {
     'alg.afstandOnbekend': 'afstand onbekend',
 
     'alg.nietGeladenKort': '{bestand} is niet correct geladen.',
+
+    'alg.schermAan': 'Houd WikiPoi open tot dit klaar is; het scherm blijft zo lang aan.',
     'alg.eerstRoute': 'Kies eerst een route bij stap 1.',
     'alg.eerstZoeken': "Zoek eerst POI's bij stap 4.",
 

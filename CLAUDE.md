@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 16 december 2026, versie **0.34.0-beta** gebouwd (routes langer dan 150 km in stukken van ± 25 km zoeken; Arnhem–Praag gaf niets); 0.33.3-beta gepubliceerd (mp3 en ElevenLabs-stem met het scherm uit: adres https://localhost herkend; proefrit 9 dec geslaagd); 0.33.2-beta gepubliceerd 8 dec (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 17 december 2026, versie **0.34.1-beta** gebouwd (scherm aan tijdens het zoeken, mislukte DeepL-vertaling opnieuw); 0.34.0-beta gepubliceerd 17 dec (routes langer dan 150 km in stukken van ± 25 km zoeken; Arnhem–Praag gaf niets); 0.33.3-beta gepubliceerd (mp3 en ElevenLabs-stem met het scherm uit: adres https://localhost herkend; proefrit 9 dec geslaagd); 0.33.2-beta gepubliceerd 8 dec (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -308,6 +308,12 @@ foutmeldingen in gewone taal + Api-User-Agent).
   osm-fallback.js: fout "alle servers" krijgt `timeout` (alleen time-outs/504) en `retryable`. Proef in de cloud
   (16 dec, echte Wikidata, Praag-route): 528 s, 45 stukken (1× gesplitst, 3× 429 hersteld), 0 mislukt, 637 POI's
   binnen 400 m. Klikproef met nagebootste Wikidata: voortgang, melding, alleen mislukte stukken opnieuw.
+- **Scherm aan tijdens zoeken** (0.34.1-beta, S1a; proef Peter 17 dec: stand-by stopte het zoeken): effect in App.jsx op
+  `searchLoading || summaryLoading` → `KeepAwake.keepAwake()` / `allowSleep()`, tekst `alg.schermAan` in stap 4 en 6.
+  S1b (later, proef): eigen voorgronddienst zodat het met het scherm uit doorgaat.
+- **Vertaling opnieuw** (0.34.1-beta, S2a): `nogTeVertalen`/`zonderVertaalFout` (deepl.js, getest); `vertaalOpnieuwIds`
+  en `vertaalMisluktOpnieuw` in App.jsx; aangeroepen vanuit `fetchMissingSummaries` (stap 6 "Opnieuw proberen", Route
+  starten, export). Soort 'taal' niet opnieuw. Eigen POI's uit een CSV worden nooit vertaald.
 - **Simulatie en track** (0.30.7-beta, S3a): `track.begin(bron, { bewaren: false })` bij de simulatie: alleen in het
   geheugen, de bewaarde track van de laatste echte rit blijft.
 - **Accu** (0.30.2-beta, Z1a): `onderweg/accu.js` (puur: `maakAccuMeter({ meet, noteer, nu })` met `start`/`tik`/
@@ -400,7 +406,8 @@ herhaal, keuzevenster) → **0.33.2-beta** (E15a, E16a: logboek; releasetekst `d
 https://github.com/berkelblik/WikiPoi/releases/tag/v0.33.2-beta; Motorola bijgewerkt via de updatecheck) →
 **0.33.3-beta** (A1a–A4a: mp3/ElevenLabs met het scherm uit, zie WikiPoiAudio; proefrit 9 dec geslaagd: `mp3-start ElevenLabs …
 [android]` → `mp3-einde`; gepubliceerd: https://github.com/berkelblik/WikiPoi/releases/tag/v0.33.3-beta) →
-**0.34.0-beta** (Q1c–Q6a: routes langer dan 150 km in stukken zoeken, zie "Zoeken in stukken"; gebouwd 16 dec in de cloud, APK nog te doen).
+**0.34.0-beta** (Q1c–Q6a: routes langer dan 150 km in stukken zoeken, zie "Zoeken in stukken"; gepubliceerd 17 dec) →
+**0.34.1-beta** (S1a scherm aan tijdens zoeken/ophalen, S2a mislukte DeepL-vertaling opnieuw, S3a; gebouwd 17 dec; S1b later als proef).
   Oorzaak bevestigd: Wikipedia geeft thumbnails op thumb.wikimedia.org; het Java-deel van de Poco vindt die naam niet
   ("Unable to resolve host"), de WebView wel. Foto's dus altijd via het browsergedeelte ophalen; Java alleen als terugval.
 APK uit de repo verwijderd (na 0.23.3).

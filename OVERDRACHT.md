@@ -1,9 +1,28 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
+
+- **0.34.1-beta GEBOUWD (17 dec, cloudsessie), akkoord Peter S1a, S2a, S3a; S1b later als proef.** Proef 0.34.0 (Peter,
+  17 dec, simulatie Praag-route): (1) zoeken/samenvattingen stoppen als de telefoon in stand-by gaat (WebView stilgezet);
+  (2) Windmühle Heintrop bleef Duits ondanks DeepL. Analyse: in die simulatie was de molen een eigen POI uit een
+  geëxporteerde CSV (bewust nooit vertaald); maar in de export van de eerste scan stond al Duitse tekst → vertaling
+  toen mislukt (vermoedelijk stand-by) en werd nooit opnieuw geprobeerd (`fetchMissingSummaries` pakt alleen POI's
+  zonder entry). Nieuwe scan: "vertaald (DeepL): 3 POI's", molens in het Nederlands voorgelezen, geen fouten.
+  (3) CSV in Google Spreadsheets (telefoon): "WindmÃ¼hle"/"ï»¿lat" = UTF-8-BOM verkeerd gelezen; bestand goed (bewust zo
+  voor EuroPoi); desc bevat naam + toelichting (cel te smal); mp3 leeg (ElevenLabs-stemmen niet in de export; evt. later
+  een voorstel).
+  | Code | Besluit |
+  |---|---|
+  | **S1a** | Scherm aan (`KeepAwake`) zolang `searchLoading \|\| summaryLoading` (effect in App.jsx) + tekst `alg.schermAan` in stap 4 en 6. |
+  | **S2a** | `deepl.js`: `nogTeVertalen` (vertaalFout ≠ 'taal'), `zonderVertaalFout`; `zet` haalt `vertaalFout` weg. App.jsx: `vertaalOpnieuwIds`, `vertaalMisluktOpnieuw` in `fetchMissingSummaries` (ook als er niets op te halen is) → "Opnieuw proberen" (stap 6, telt mee), "Route starten" en export. |
+  | **S3a** | Handleiding (stap 4, §7.5, 2 vragen in §15), releasetekst `docs/release/0.34.1-beta.md`. |
+  | **S1b** (later, proef) | Eigen Android-onderdeel (voorgronddienst + wake lock, melding "WikiPoi zoekt …") zodat zoeken met het scherm uit doorgaat; onzeker of de WebView dan doorloopt. |
+  Gecontroleerd in de cloud: 39 tests (test-deepl.js +1), oxlint, build. Peter: `git pull`, APK bouwen (zonder `npm version`,
+  versionCode 3401), proef: lange route zoeken en het scherm laten uitgaan (moet aan blijven), daarna publiceren.
+- **0.34.0-beta gepubliceerd (Peter, 17 dec)**: https://github.com/berkelblik/WikiPoi/releases/tag/v0.34.0-beta .
 
 - **0.34.0-beta GEBOUWD (16 dec, cloudsessie), akkoord Peter Q1c, Q2a, Q3a, Q4a, Q5a, Q6a; vastgelegd en gepusht.** Aanleiding: Peter vond voor zijn
   fietstocht Arnhem–Praag (`PRA-hoofd.gpx`, MapSource, 1 track, 10.866 punten, 57 waypoints, 1.096 km) geen enkele POI.

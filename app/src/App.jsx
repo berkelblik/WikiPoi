@@ -64,7 +64,16 @@ import {
   leesEigenMelden,
   bewaarEigenMelden,
 } from './zoekbron.js'
-import { bewaarDeepl, kiesDeeplArtikel, leesDeepl, taalVanUrl, vertaalSamenvattingen } from './deepl.js'
+import {
+  bewaarDeepl,
+  kiesDeeplArtikel,
+  leesDeepl,
+  nogTeVertalen,
+  taalVanUrl,
+  vertaalSamenvattingen,
+  zonderVertaalFout,
+} from './deepl.js'
+import { KeepAwake } from '@capacitor-community/keep-awake'
 import { actieveDeeplSleutel, deeplHttp } from './deeplHttp.js'
 import ElevenStap6 from './ElevenStap6.jsx'
 import { actieveEleven } from './elevenlabsHttp.js'
@@ -428,6 +437,19 @@ function App() {
     }))
     if (uitkomst.soort === 'nieuw') setUpdateMelding(uitkomst)
   }
+
+  // Scherm aan zolang WikiPoi zoekt (stap 4) of toelichtingen ophaalt (stap 6)
+  // (0.34.1-beta, S1a): met het scherm uit zet Android het browsergedeelte stil
+  // en stopt het zoeken (proef Praag-route 17 dec). Daarna mag het weer uit.
+  const bezigMetZoeken = searchLoading || summaryLoading
+  useEffect(() => {
+    if (!bezigMetZoeken) return undefined
+    KeepAwake.keepAwake().catch((err) => console.warn('WikiPoi scherm aan mislukt:', err))
+    return () => {
+      KeepAwake.allowSleep().catch(() => {})
+    }
+  }, [bezigMetZoeken])
+
   // Automatisch: hoogstens één keer per dag, alleen met internet, even na de
   // start zodat het opstarten er geen last van heeft.
   // Niet in de webversie (0.24.4, W3a): die is na herladen altijd de nieuwste.
@@ -723,6 +745,9 @@ function App() {
     const e = summariesById[p.id]
     return Boolean(e && !e.summary && e.summaryError && foutUitleg(e.summaryError, 'Wikipedia').tijdelijk)
   })
+  // Vertaling eerder mislukt (stand-by, geen verbinding, tegoed): bij
+  // "Opnieuw proberen" en "Route starten" opnieuw aan DeepL (0.34.1-beta, S2a).
+  const vertaalOpnieuwIds = actieveDeeplSleutel() ? nogTeVertalen(summariesById, corridorPois.map((p) => p.id)) : []
   const eigenInCorridorCount = corridorPois.filter((p) => p.eigen).length
   const summaryFoundCount = corridorPois.filter(
     (p) => summariesById[p.id] && summariesById[p.id].summary && !summariesById[p.id].summary.viaWikidata
@@ -1371,7 +1396,14 @@ function App() {
   async function fetchMissingSummaries(nogEens = []) {
     const nogEensIds = new Set(nogEens.map((p) => p.id))
     const candidates = summaryMissingPois.filter((p) => !nogEensIds.has(p.id)).concat(nogEens)
-    if (candidates.length === 0) return summariesById
+    const kandidaatIds = new Set(candidates.map((p) => p.id))
+    const vertaalIds = vertaalOpnieuwIds.filter((id) => !kandidaatIds.has(id))
+    if (candidates.length === 0) {
+      if (vertaalIds.length === 0) return summariesById
+      const nu = await vertaalMisluktOpnieuw(summariesById, vertaalIds)
+      setSummariesById((prev) => ({ ...prev, ...nu }))
+      return { ...summariesById, ...nu }
+    }
     if (
       !window.WikiPoiWikipediaSummary ||
       typeof window.WikiPoiWikipediaSummary.fetchSummariesForCandidates !== 'function'
@@ -1464,6 +1496,7 @@ function App() {
         fout: r.fout || (prev ? prev.fout : null),
       }))
     }
+    if (vertaalIds.length > 0) toevoegen = { ...toevoegen, ...(await vertaalMisluktOpnieuw(summariesById, vertaalIds)) }
     await voegFotosToe(candidates, toevoegen, fotoBestanden)
     // Per POI mislukt (0.25.0, F4a): één samenvattende regel voor het logboek.
     noteerFoutRegel(
@@ -1473,11 +1506,31 @@ function App() {
     return { ...summariesById, ...toevoegen }
   }
 
+  // Samenvattingen waarvan de vertaling eerder mislukte opnieuw aan DeepL
+  // vragen (0.34.1-beta, S2a). Geeft de bijgewerkte entries (alleen die ids);
+  // werkt de DeepL-regel van stap 6 bij.
+  async function vertaalMisluktOpnieuw(basisEntries, ids) {
+    const deeplSleutel = actieveDeeplSleutel()
+    if (!deeplSleutel || ids.length === 0) return {}
+    const voorlees1 = (taalInfo ? taalInfo.voorlees : voorlees)[0]
+    const r = await vertaalSamenvattingen(
+      zonderVertaalFout(basisEntries, ids),
+      corridorPois.filter((p) => ids.includes(p.id)),
+      { voorlees1, sleutel: deeplSleutel, http: deeplHttp }
+    )
+    if (r.fout === 'sleutel') bewaarDeepl({ ...leesDeepl(), geldig: false, fout: 'sleutel' })
+    setDeeplUitkomst((prev) => {
+      const zonder = Math.max(0, (prev ? prev.zonder : 0) - ids.length + r.zonder)
+      return { zonder, fout: r.fout || (zonder > 0 && prev ? prev.fout : null) }
+    })
+    return r.entries
+  }
+
   // Ontbrekende samenvattingen ophalen bij "Route starten" (0.20.0, R1a):
   // dezelfde stap als bij stap 6/7. Geeft { opgehaald, zonder } terug.
   async function haalSamenvattingenVoorRit() {
     const ids = summaryMissingPois.map((p) => p.id)
-    if (ids.length === 0) return { opgehaald: 0, zonder: 0 }
+    if (ids.length === 0 && vertaalOpnieuwIds.length === 0) return { opgehaald: 0, zonder: 0 }
     setSummaryError('')
     setSummaryLoading(true)
     try {
@@ -1557,7 +1610,7 @@ function App() {
   async function runSummaries(opnieuw = []) {
     setSummaryError('')
     setExportMessage('')
-    if (summaryMissingPois.length === 0 && opnieuw.length === 0) return
+    if (summaryMissingPois.length === 0 && opnieuw.length === 0 && vertaalOpnieuwIds.length === 0) return
     setSummaryLoading(true)
     try {
       await fetchMissingSummaries(opnieuw)
@@ -1589,7 +1642,7 @@ function App() {
       // Eerst de ontbrekende samenvattingen ophalen, zodat de CSV nooit per
       // ongeluk alleen de korte Wikidata-omschrijvingen bevat.
       let summaries = summariesById
-      if (summaryMissingPois.length > 0) {
+      if (summaryMissingPois.length > 0 || vertaalOpnieuwIds.length > 0) {
         setSummaryError('')
         setSummaryLoading(true)
         try {
@@ -2099,6 +2152,7 @@ function App() {
               {progressSeconds > 0 ? ` — ${progressSeconds} s` : ''}
             </p>
           )}
+          {searchLoading && <p className="muted">{t('alg.schermAan')}</p>}
           {searchDone && (
             <p>
               {tr('stap4.gevonden', { aantal: routeMeasuredPois.length })}
@@ -2407,6 +2461,7 @@ function App() {
                 ? t('stap6.ophalen', { aantal: summaryMissingPois.length })
                 : t('stap6.allesOpgehaald')}
           </button>
+          {summaryLoading && <p className="muted">{t('alg.schermAan')}</p>}
           {deeplUitkomst && deeplUitkomst.zonder > 0 && (
             <p className="muted">
               {t('stap6.deeplFout', {
@@ -2423,10 +2478,10 @@ function App() {
             routePunten={routeInfo ? routeInfo.points : null}
             samenvattingenKlaar={!summaryLoading && summaryMissingPois.length === 0}
           />
-          {!summaryLoading && (summaryError || summaryOpnieuwPois.length > 0) && (
+          {!summaryLoading && (summaryError || summaryOpnieuwPois.length > 0 || vertaalOpnieuwIds.length > 0) && (
             <button type="button" className="btn btn-indigo btn-small" onClick={() => runSummaries(summaryOpnieuwPois)}>
-              {summaryOpnieuwPois.length > 0
-                ? t('fout.opnieuwAantal', { aantal: summaryOpnieuwPois.length })
+              {summaryOpnieuwPois.length + vertaalOpnieuwIds.length > 0
+                ? t('fout.opnieuwAantal', { aantal: summaryOpnieuwPois.length + vertaalOpnieuwIds.length })
                 : t('fout.opnieuw')}
             </button>
           )}

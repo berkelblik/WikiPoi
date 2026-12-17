@@ -29,6 +29,7 @@ export default {
     'alg.eigenPoi': 'POI propio',
     'alg.afstandOnbekend': 'distancia desconocida',
     'alg.nietGeladenKort': '{bestand} no se ha cargado correctamente.',
+    'alg.schermAan': 'Mantén WikiPoi abierto hasta que termine; la pantalla seguirá encendida hasta entonces.',
     'alg.eerstRoute': 'Elige primero una ruta en el paso 1.',
     'alg.eerstZoeken': 'Busca primero POI en el paso 4.',
 

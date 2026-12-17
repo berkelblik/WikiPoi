@@ -29,6 +29,7 @@ export default {
     'alg.eigenPoi': 'POI personnel',
     'alg.afstandOnbekend': 'Distance inconnue',
     'alg.nietGeladenKort': '{bestand} n’a pas été chargé correctement.',
+    'alg.schermAan': 'Gardez WikiPoi ouvert jusqu’à la fin ; l’écran reste allumé jusque-là.',
     'alg.eerstRoute': 'Choisissez d’abord un itinéraire à l’étape 1.',
     'alg.eerstZoeken': 'Recherchez d’abord des POI à l’étape 4.',
 

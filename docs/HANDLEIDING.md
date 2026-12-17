@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.34.0-beta · december 2026 · Nederlands**
+**Voor versie 0.34.1-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -125,6 +125,11 @@ in de nieuwe taal te krijgen.
 
 Lukt het zoeken niet (geen verbinding, server te druk), dan zie je een melding in gewone taal en een knop
 **Opnieuw proberen**.
+
+**Houd WikiPoi open tijdens het zoeken** (sinds 0.34.1-beta). Gaat het scherm uit of open je een andere app,
+dan zet Android WikiPoi stil en stopt het zoeken. Daarom houdt WikiPoi het scherm aan zolang het zoekt (stap 4)
+of samenvattingen ophaalt (stap 6); er staat dan "Houd WikiPoi open tot dit klaar is". Daarna mag het scherm
+weer uit. (Tijdens het fietsen, stap 8, werkt WikiPoi wél met het scherm uit.)
 
 **Lange routes** (sinds 0.34.0-beta). Een route **langer dan 150 km** zoekt WikiPoi **in stukken van ± 25 km**,
 één voor één; de voortgang staat erbij ("stuk 12 van 44"). Wikidata kan een heel grote route niet in één keer
@@ -489,6 +494,9 @@ vertalen, en zoek opnieuw in stap 4.
 
 Bijvoorbeeld bij geen verbinding, tegoed op of een taal die DeepL niet kent: de POI krijgt dan de
 oorspronkelijke tekst, en stap 6 meldt bijvoorbeeld "DeepL: tegoed op — 12 POI's zonder vertaling".
+Sinds 0.34.1-beta probeert WikiPoi zo'n vertaling opnieuw: met de knop **Opnieuw proberen** in stap 6 en
+vanzelf bij **Route starten** (alleen de vertaling, de tekst wordt niet opnieuw opgehaald). Een taal die
+DeepL niet kent, blijft onvertaald.
 
 ### 7.6 Wat gaat er naar DeepL?
 
@@ -727,6 +735,18 @@ Alleen de webversie (https://wikipoi.europoi.nl), met de beperkingen uit hoofdst
 
 **Waar vind ik de broncode?**
 https://github.com/berkelblik/WikiPoi (licentie GPL-3.0).
+
+**De geëxporteerde CSV toont rare tekens ("WindmÃ¼hle", "ï»¿lat") in Google Spreadsheets.**
+Het bestand is goed: het is opgeslagen in UTF-8 (met een onzichtbaar beginteken), zoals EuroPoi het nodig
+heeft. Google Spreadsheets op de telefoon leest het in de verkeerde tekenset. EuroPoi en WikiPoi lezen het
+goed in. Op de computer kun je het in Google Spreadsheets openen via Bestand → Importeren (tekenset UTF-8)
+of in Excel via Gegevens → Uit tekst/CSV (65001: UTF-8). De kolom desc bevat de hele toelichting (begint met
+de naam); de kolom mp3 blijft leeg, want ElevenLabs-stemmen staan alleen in WikiPoi op de telefoon.
+
+**Een toelichting bleef in het Duits, ondanks DeepL.**
+Mislukte de vertaling (bijv. doordat het scherm uitging tijdens het ophalen), dan blijft de oorspronkelijke
+tekst staan. Tik in stap 6 op **Opnieuw proberen** of start de rit: WikiPoi vraagt de vertaling dan opnieuw
+(sinds 0.34.1-beta). Teksten van eigen POI's uit een CSV vertaalt WikiPoi nooit.
 
 **Ik verwijderde de app en mijn DeepL-sleutel is weg.**
 Verwijderen wist alle gegevens. Vul de sleutel opnieuw in (hoofdstuk 7.2) en installeer voortaan over de

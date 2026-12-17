@@ -26,6 +26,7 @@ export default {
     'alg.eigenPoi': 'Eigener POI',
     'alg.afstandOnbekend': 'Entfernung unbekannt',
     'alg.nietGeladenKort': '{bestand} wurde nicht richtig geladen.',
+    'alg.schermAan': 'Lass WikiPoi geöffnet, bis das fertig ist; der Bildschirm bleibt so lange an.',
     'alg.eerstRoute': 'Wähle zuerst in Schritt 1 eine Route.',
     'alg.eerstZoeken': 'Suche zuerst in Schritt 4 nach POIs.',
 

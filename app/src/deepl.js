@@ -336,7 +336,8 @@ export async function vertaalSamenvattingen(entries, pois, opts) {
   let fout = null
 
   const zet = (id, bron, tekst) => {
-    const e = uit[id]
+    // Een eerdere mislukte vertaling (vertaalFout) vervalt (0.34.1-beta, S2a).
+    const { vertaalFout: _oud, ...e } = uit[id]
     uit[id] = {
       ...e,
       summary: {
@@ -390,6 +391,34 @@ export async function vertaalSamenvattingen(entries, pois, opts) {
   }
   if (vertaald > 0 || uitOpslag > 0) bewaarCache(cache, opslag)
   return { entries: uit, vertaald, uitOpslag, zonder, fout }
+}
+
+/**
+ * Samenvattingen waarvan de vertaling eerder mislukte (geen verbinding,
+ * telefoon in stand-by, tegoed, …) en die opnieuw aan DeepL kunnen worden
+ * gevraagd (0.34.1-beta, S2a). Niet bij soort 'taal' (DeepL kent de taal
+ * niet: opnieuw vragen helpt dan niet). Geeft de ids, in de volgorde van ids
+ * (of van entries als ids ontbreekt).
+ */
+export function nogTeVertalen(entries, ids) {
+  const lijst = ids || Object.keys(entries || {})
+  return lijst.filter((id) => {
+    const e = entries && entries[id]
+    return Boolean(e && e.summary && e.vertaalFout && e.vertaalFout !== 'taal' && !e.vertaling)
+  })
+}
+
+/**
+ * Dezelfde samenvattingen zonder het veld vertaalFout, klaar om opnieuw te
+ * vertalen met vertaalSamenvattingen.
+ */
+export function zonderVertaalFout(entries, ids) {
+  const uit = {}
+  ids.forEach((id) => {
+    const { vertaalFout: _oud, ...rest } = entries[id]
+    uit[id] = rest
+  })
+  return uit
 }
 
 /**
