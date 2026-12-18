@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.35.1-beta · december 2026 · Nederlands**
+**Voor versie 0.36.0-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -191,6 +191,10 @@ moet gelijk zijn aan de naam van de route in EuroPoi. Tik op **CSV delen of opsl
   vertaling). Weet WikiPoi de taal niet zeker, dan blijft het veld leeg. EuroPoi (vanaf v1.9.14) leest de
   tekst voor met een stem van die taal; in EuroPoi v1.9.16 kies je de taal ook zelf in het bewerkscherm.
   WikiPoi neemt de kolom bij eigen POI's mee (zie 8.1).
+- **Taal van de naam** staat in de kolom **namelang** (sinds 0.36.0-beta, bijv. `fr` voor
+  "Charleville-Mézières"): de taal waarin WikiPoi de naam zelf uitspreekt. Heeft de naam geen vaste taal, dan
+  staat er de taal van de tekst. EuroPoi (vanaf v1.9.17) zegt de naam met een stem van die taal; de
+  aankondiging ("Op 80 meter") blijft in de taal van EuroPoi. Eigen POI's houden hun namelang uit hun CSV.
 - **Pluscode van 11 tekens** (vakje van ± 3 m). EuroPoi herkent een POI aan zijn pluscode; met 10 tekens
   (± 14 m) werden twee POI's vlak bij elkaar (een kerk en een monument ernaast) in EuroPoi één POI. Let op:
   lees je een oude export van dezelfde route opnieuw in EuroPoi in, dan staan de POI's er dubbel in. Vanaf
@@ -385,6 +389,8 @@ van de POI in Wikipedia. Stap 6 meldt dit als "gevonden via de ligging".
 - Namen worden **nooit vertaald**, ook niet met DeepL: "Burg Altena" blijft "Burg Altena".
 - De naam wordt uitgesproken met de stem van zijn eigen taal, zodat hij verstaanbaar blijft. Heeft een
   naam geen bepaalde taal, dan krijgt hij de stem van de samenvatting.
+- Eigen POI's: staat in de CSV een kolom **namelang** (bijv. `fr`), dan klinkt de naam met die stem; anders
+  met de stem van de telefoontaal (sinds 0.36.0-beta, zie 8.1).
 
 ### 6.6 Wat is het categoriewoord ("Iglesia:")?
 
@@ -530,7 +536,7 @@ logboek of in een export.
 WikiPoi leest CSV-bestanden in het formaat van EuroPoi, met kolommen gescheiden door `;`:
 
 ```
-lat;lng;pluscode;name;desc;category;radius;mp3;lang
+lat;lng;pluscode;name;desc;category;radius;mp3;lang;namelang
 ```
 
 De kolom **lang** (taal van desc) mag ontbreken. Afspraak met EuroPoi: een taalcode in kleine letters
@@ -538,6 +544,11 @@ De kolom **lang** (taal van desc) mag ontbreken. Afspraak met EuroPoi: een taalc
 van de bediening. Geen naam voluit (`Duits`) en geen land (`DE`, `+49`): een land is geen taal (België heeft
 Nederlandse en Franse teksten). WikiPoi maakt `DE` zelf `de` en `pt_br` zelf `pt-BR`; iets ongeldigs wordt
 leeg. De kolom mag ook `language` of `taal` heten.
+
+De kolom **namelang** (taal van de naam, sinds 0.36.0-beta) mag ook ontbreken en volgt dezelfde afspraak.
+Voorbeeld: "Charleville-Mézières" met namelang `fr` klinkt met een Franse stem, ook als de rest Nederlands
+is. Leeg = de stem van de telefoontaal. De kolom mag ook `name_lang` of `naamtaal` heten. EuroPoi gebruikt
+hem vanaf v1.9.17 op dezelfde manier. Bestanden met 8 of 9 kolommen (zonder lang of namelang) werken gewoon.
 
 - **pluscode** of **lat/lng** bepaalt de plek (een volledige pluscode gaat voor).
 - **name** = naam, **desc** = de tekst die wordt voorgelezen.
@@ -778,7 +789,8 @@ of de telefoon een stem voor die taal heeft (Android: Instellingen → Tekst-naa
 Een stem leest een stuk tekst in één taal. Staat "Charleville-Mézières" midden in een Nederlandse zin, dan
 spreekt de Nederlandse stem het uit volgens de Nederlandse regels. De kolom lang (bijv. `nl`) geeft de taal
 van de hele tekst aan en kan daar niets aan veranderen. WikiPoi zelf zegt de **naam** van de POI wel met een
-stem van zijn eigen taal (zie 6.5); EuroPoi zegt de naam met de stem van de taal waarin EuroPoi staat. Tips:
+stem van zijn eigen taal (zie 6.5). EuroPoi doet dat vanaf v1.9.17 ook, met de kolom namelang uit de export
+van WikiPoi 0.36.0-beta of nieuwer (zie stap 7); oudere versies zeggen de naam in de taal van EuroPoi. Tips:
 laat in stap 7 **Zonder accenten** uit voor EuroPoi (met é en è klinkt de naam beter dan met "Mezieres"), of
 maak stemmen met ElevenLabs (zie 6.10): die herkent buitenlandse namen vaak wel.
 

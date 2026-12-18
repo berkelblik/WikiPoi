@@ -10,7 +10,7 @@ import assert from 'node:assert'
 
 Object.defineProperty(globalThis, 'navigator', { value: { language: 'nl-NL' }, configurable: true })
 
-const { bekendeTekstTaal, toelichtingTaal } = await import('./taal.js')
+const { bekendeNaamTaal, bekendeTekstTaal, labelTaal, toelichtingTaal } = await import('./taal.js')
 
 let geslaagd = 0
 function test(naam, fn) {
@@ -35,6 +35,22 @@ test('onbekend of mul: null, geen telefoontaal (toelichtingTaal gokt wel)', () =
   assert.strictEqual(bekendeTekstTaal({ descriptionLanguage: 'mul' }, null), null)
   assert.strictEqual(bekendeTekstTaal({}, null), null)
   assert.strictEqual(toelichtingTaal({}, null), 'nl-NL')
+})
+
+test('naamtaal: taal van het label of de titel', () => {
+  assert.strictEqual(bekendeNaamTaal({ labelLanguage: 'fr' }, 'nl'), 'fr')
+  assert.strictEqual(bekendeNaamTaal({ labelLanguage: 'de' }, null), 'de')
+})
+test('naamtaal mul of onbekend: taal van de tekst (NW2a), anders null', () => {
+  assert.strictEqual(bekendeNaamTaal({ labelLanguage: 'mul' }, 'de'), 'de')
+  assert.strictEqual(bekendeNaamTaal({}, 'cs'), 'cs')
+  assert.strictEqual(bekendeNaamTaal({ labelLanguage: 'mul' }, ''), null)
+  assert.strictEqual(bekendeNaamTaal(null, null), null)
+})
+
+test('eigen POI met namelang: naam met die stem (NW3a), zonder: telefoontaal', () => {
+  assert.strictEqual(labelTaal({ eigen: true, labelLanguage: 'fr' }, 'nl-NL'), 'fr')
+  assert.strictEqual(labelTaal({ eigen: true }, 'de'), 'nl-NL')
 })
 
 console.log(`${geslaagd} tests geslaagd.`)

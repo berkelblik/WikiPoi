@@ -1,10 +1,44 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 18 december: 0.34.1-beta en 0.35.0-beta (CSV-export) gepubliceerd, 0.35.1-beta (taalcodes) gepubliceerd; 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 18 december: 0.34.1-beta en 0.35.0-beta (CSV-export) gepubliceerd, 0.35.1-beta (taalcodes) gepubliceerd, daarna handleiding U1, seintje U2 `namelang` aan EuroPoi (EuroPoi v1.9.17) en 0.36.0-beta (namelang) gebouwd; 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
+- **0.36.0-beta GEBOUWD (18 dec, cloudsessie), akkoord Peter "NW1a, NW2a, NW3a, NW4a".** Aanleiding: bevestiging uit de
+  EuroPoi-chat ("Bevestiging aan WikiPoi v1.9.17"): EuroPoi v1.9.17 (build 65, Lite build 66) leest/bewaart/exporteert
+  `namelang`, NL1a/NL2a/NL3a zonder afwijking; aanvulling: bij samenvoegen zonder kolom namelang blijft een bewaarde
+  waarde staan. Verzoeken EuroPoi beantwoord: (1) namelang = taal van label/titel (`labelLanguage`); (2) DeepL raakt de
+  naam niet (N6a); (3) inlezen op kolomnaam, ongeldig leeg, hoofdletters, 8/9 kolommen werken; (4) export v1.9.17 komt
+  binnen en (vanaf 0.36.0) ongewijzigd terug; in 0.35.1 viel namelang weg.
+  | Code | Besluit |
+  |---|---|
+  | **NW1a** | Export: tiende kolom `namelang` = taal van de naam (`bekendeNaamTaal`), geen gok met de telefoontaal. |
+  | **NW2a** | Naam zonder vaste taal (`mul`/onbekend) → taal van de tekst (kolom lang), zoals WikiPoi onderweg (N5a). (NW2b leeg: niet gekozen.) |
+  | **NW3a** | Eigen POI's: `namelang` (ook `name_lang`/`naamtaal`) inlezen → naam onderweg met die stem (`labelLanguage`), export ongewijzigd. |
+  | **NW4a** | Handleiding (versie 0.36.0-beta, §6.5, §8.1, stap 7, vraag §15), releasetekst `docs/release/0.36.0-beta.md`, CLAUDE.md, OVERDRACHT.md. |
+  Gecontroleerd in de cloud: 40 tests (test-europoi-csv-import + 14a–14j, test-taal + 3), oxlint (geen nieuwe meldingen),
+  build, klikproef web 360 px (CSV als EuroPoi-export met namelang `fr`/`de`/leeg → export byte-voor-byte gelijk, geen
+  fouten). **Niet** getest: APK, uitspraak op de telefoon, Wikidata-route met namelang (alleen in Node getest).
+  Peter: `git pull`, APK bouwen zonder `npm version` (versionCode 3600), proef: (a) eigen CSV met "Charleville-Mézières"
+  namelang `fr` → naam Frans; (b) export van een buitenlandse route → kolom namelang; (c) inlezen in EuroPoi v1.9.17.
+  Bevestiging aan EuroPoi (antwoorden op verzoek 1–4, NW2a, samenvoegregel): https://claude.ai/artifact/4k38UEMYAnmBwK5Qh18jkP
+  (Peter geeft hem door).
+- **Uitspraak van POI-namen (18 dec, na 0.35.1-beta).** Vraag Peter: wordt een Franse naam ("Charleville-Mézières")
+  goed uitgesproken als de kolom lang `nl` is? Antwoord: nee. Eén stem leest een stuk tekst in één taal; een plaatsnaam
+  midden in desc klinkt met de stem van `lang`. WikiPoi zegt de **naam** van de POI wel met de stem van zijn eigen taal
+  (handleiding §6.5); EuroPoi zegt de naam met de stem van zijn bedieningstaal. "Zonder accenten" maakt het erger
+  ("Mezieres").
+  | Code | Besluit |
+  |---|---|
+  | **U1** | Gedaan (commit `688c239`, alleen docs, geen nieuwe versie): handleiding tabel 6.9 (Franse plaatsnaam in Nederlandse tekst) + §15 "Waarom klinkt een Franse plaatsnaam … niet Frans?" + §15 "Na opslaan in Google Spreadsheets staan de POI's op de verkeerde plek" (landinstelling Verenigd Koninkrijk). |
+  | **U2** | Seintje aan EuroPoi, **beantwoord: EuroPoi v1.9.17 bouwde NL1a, NL2a, NL3a** (zie 0.36.0-beta hierboven): optionele kolom `namelang` (achteraan, na `lang`; taal van `name`, zelfde afspraak als `lang`; leeg = zoals nu; geen stem → bedieningstaal). Keuzes voor EuroPoi: NL1a kolom gebruiken (advies), NL1b niets doen, NL2a keuzelijst "Taal van de naam" in het bewerkscherm, NL3a pauze bij stemwissel (testen). Infodocument met verzoek "in lijn brengen met WikiPoi": https://claude.ai/artifact/J79o7atFQ5WmEfPbk91fYS (Peter geeft het door). |
+  | **U3** | Niet gekozen: plaatsnamen in desc herkennen en met een andere stem lezen (te ingewikkeld, haperende zinnen). |
+  Vervolg: gedaan in 0.36.0-beta (NW1a–NW4a; `mul` → taal van de tekst i.p.v. leeg, NW2a).
+  Ook nog na te gaan (overdracht 18 dec): in de proef-CSV van de Praag-route waren Duitse/Tsjechische teksten onvertaald
+  (DeepL uit of mislukt?); twee POI's met dezelfde 11-tekens-pluscode geven meegestuurde stemmen dezelfde bestandsnaam
+  (zeldzaam). Oude branches `claude/wikipoi-0.33.0-beta` en `claude/0.30.7-beta` door Peter te verwijderen
+  (https://github.com/berkelblik/WikiPoi/branches).
 - **Volgende onderwerp (Peter, 18 dec): CSV-export optimaliseren voor de uitwisseling met EuroPoi** (0.35.0-beta).
   Vergeleken met EuroPoi (`src/hooks/useGpx.js` `importCSV`/`exportCSV`, `src/hooks/useTrigger.js`,
   `src/audioEngine.js`, `src/geoUtils.js` `decPlus`), stand EuroPoi `010fdc9` (15 dec). Bevindingen:

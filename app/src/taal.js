@@ -107,6 +107,23 @@ export function bekendeTekstTaal(poi, entry) {
 }
 
 /**
+ * Taal van de naam voor de kolom namelang van de CSV-export (0.36.0-beta,
+ * NW1a/NW2a): de taal waarin de naam staat (labelLanguage: Wikidata-label of
+ * Wikipedia-titel), zonder gok met de telefoontaal. Een naam zonder vaste
+ * taal ('mul' of onbekend) krijgt de taal van de tekst (tekstTaal), net als
+ * onderweg (N5a: zelfde stem als de toelichting); zonder tekst: null.
+ *
+ * @param {object} poi
+ * @param {?string} [tekstTaal] - wat in de kolom lang komt, of leeg
+ * @returns {?string}
+ */
+export function bekendeNaamTaal(poi, tekstTaal = null) {
+  const c = poi && poi.labelLanguage
+  if (c && c !== 'mul') return String(c)
+  return tekstTaal || null
+}
+
+/**
  * Taal van de naam (label) van een POI: de taal die de Wikidata-
  * labelservice meegaf (labelLanguage). Bij 'mul', onbekend of dezelfde
  * basistaal als het toestel: de taal van het toestel (met regio, bijv.

@@ -6,9 +6,10 @@
  * of automatisch via WikiPoi) exact hetzelfde, compatibele CSV-formaat
  * produceert dat de EuroPoi-app verwacht.
  *
- * Uitvoerformaat: lat;lng;pluscode;name;desc;category;radius;mp3;lang
+ * Uitvoerformaat: lat;lng;pluscode;name;desc;category;radius;mp3;lang;namelang
  * (kolom lang sinds WikiPoi 0.35.0-beta, X7a: taal van desc, bijv. "de";
- * EuroPoi slaat een onbekende kolom over).
+ * kolom namelang sinds 0.36.0-beta, NW1a: taal van name, bijv. "fr";
+ * EuroPoi leest beide sinds v1.9.14 / v1.9.17 en slaat onbekende kolommen over).
  * Inlezen ("Eigen POI's" in WikiPoi): fromEuroPoiCsv(), zelfde formaat.
  * Sinds 0.19.2 kan de positie ook uit de pluscode komen (OLC.decode).
  * Bestandseisen (bevestigd tegen EuroPoi's referentie-export):
@@ -173,6 +174,7 @@ function cleanText(value) {
  * @property {string} [mp3]
  * @property {string} [pluscode] - volledige code; anders berekend uit lat/lng (0.19.2)
  * @property {string} [lang] - taal van desc, bijv. "de" (0.35.0-beta, X7a); leeg = onbekend
+ * @property {string} [namelang] - taal van name, bijv. "fr" (0.36.0-beta, NW1a); leeg = onbekend
  */
 
 // Lengte van een berekende pluscode (0.35.0-beta, X5a): 11 tekens = vakje van
@@ -274,7 +276,7 @@ function toEuroPoiCsv(pois, opties) {
   const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
   const tekst = opties && opties.zonderAccenten ? (v) => zonderAccenten(cleanText(v)) : cleanText;
   const CRLF = '\r\n';
-  const lines = ['lat;lng;pluscode;name;desc;category;radius;mp3;lang'];
+  const lines = ['lat;lng;pluscode;name;desc;category;radius;mp3;lang;namelang'];
 
   for (const poi of pois) {
     const lat = Number(poi.lat).toFixed(6);
@@ -282,6 +284,7 @@ function toEuroPoiCsv(pois, opties) {
     const pluscode = exportPluscode(poi);
     const radius = Number.isFinite(poi.radius) ? poi.radius : 0;
     const lang = taalCode(poi.lang);
+    const namelang = taalCode(poi.namelang);
 
     lines.push(
       [
@@ -294,6 +297,7 @@ function toEuroPoiCsv(pois, opties) {
         radius,
         q(poi.mp3 || ''),
         q(lang),
+        q(namelang),
       ].join(';')
     );
   }
@@ -421,13 +425,16 @@ const COORD_PATTERN = /^-?\d+(\.\d+)?$/;
  * - lang (0.35.0-beta, X7a): taal van desc, netjes gemaakt met taalCode
  *   (0.35.1-beta: "DE" → "de", ongeldig → leeg) en zo bij een nieuwe export
  *   doorgegeven. Kolomnaam ook "language" of "taal" (LC4a).
+ * - namelang (0.36.0-beta, NW3a): taal van name, zelfde regels als lang;
+ *   kolomnaam ook "name_lang" of "naamtaal" (zoals EuroPoi v1.9.17). Bij
+ *   dubbele regels blijft hij bij de naam die bewaard blijft (de eerste).
  * - mp3: wordt ongewijzigd doorgegeven (alleen spaties eromheen weg). In
  *   EuroPoi is dit een internetlink; lokale audio koppelt de app apart.
  * - Lege regels tellen niet mee.
  *
  * @param {string} text - inhoud van het bestand
  * @returns {{
- *   pois: Array<{lat:number, lng:number, pluscode:string, name:string, desc:string, radius:number, mp3:string, lang:string, line:number}>,
+ *   pois: Array<{lat:number, lng:number, pluscode:string, name:string, desc:string, radius:number, mp3:string, lang:string, namelang:string, line:number}>,
  *   skipped: Array<{line:number, reason:string}>,
  *   merged: Array<{line:number, metLine:number, name:string}>,
  *   warnings: Array<{line:number, name:string, meters:number}>,
@@ -446,7 +453,7 @@ function fromEuroPoiCsv(text) {
   }
 
   // Standaardvolgorde van EuroPoi.
-  let col = { lat: 0, lng: 1, pluscode: 2, name: 3, desc: 4, radius: 6, mp3: 7, lang: 8 };
+  let col = { lat: 0, lng: 1, pluscode: 2, name: 3, desc: 4, radius: 6, mp3: 7, lang: 8, namelang: 9 };
   let start = 0;
   const first = records[0].fields.map((f) => f.trim().toLowerCase());
   if ((first.includes('lat') && (first.includes('lng') || first.includes('lon'))) || first.includes('pluscode')) {
@@ -461,6 +468,8 @@ function fromEuroPoiCsv(text) {
       mp3: idx('mp3'),
       // LC4a: ook "language" of "taal", zoals EuroPoi.
       lang: idx('lang') >= 0 ? idx('lang') : idx('language') >= 0 ? idx('language') : idx('taal'),
+      // NW3a: taal van de naam; ook "name_lang" of "naamtaal", zoals EuroPoi v1.9.17.
+      namelang: idx('namelang') >= 0 ? idx('namelang') : idx('name_lang') >= 0 ? idx('name_lang') : idx('naamtaal'),
     };
     start = 1;
     if (col.name < 0) {
@@ -525,7 +534,8 @@ function fromEuroPoiCsv(text) {
     const mp3 = get(fields, col.mp3);
     const radius = parseRadius(get(fields, col.radius));
     const lang = taalCode(get(fields, col.lang));
-    const poi = { lat, lng, pluscode, name, desc: cleanText(get(fields, col.desc)), radius, mp3, lang, line, bron };
+    const namelang = taalCode(get(fields, col.namelang));
+    const poi = { lat, lng, pluscode, name, desc: cleanText(get(fields, col.desc)), radius, mp3, lang, namelang, line, bron };
     const eerder = result.pois.find((p) => isDubbel(p, poi));
     if (eerder) {
       if (!eerder.desc && poi.desc) {

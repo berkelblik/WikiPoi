@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 18 december 2026, versie **0.35.1-beta** gepubliceerd 18 dec (taalcodes in de kolom lang volgens de afspraak met EuroPoi: LC1a–LC5a); 0.35.0-beta gepubliceerd 18 dec (CSV-export voor EuroPoi: X4a–X9b; proef geslaagd); 0.34.1-beta gepubliceerd 18 dec (scherm aan tijdens het zoeken, mislukte DeepL-vertaling opnieuw; proef geslaagd); 0.34.0-beta gepubliceerd 17 dec (routes langer dan 150 km in stukken van ± 25 km zoeken; Arnhem–Praag gaf niets); 0.33.3-beta gepubliceerd (mp3 en ElevenLabs-stem met het scherm uit: adres https://localhost herkend; proefrit 9 dec geslaagd); 0.33.2-beta gepubliceerd 8 dec (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 18 december 2026, versie **0.36.0-beta** gebouwd 18 dec in de cloud, nog niet gepubliceerd (kolom `namelang`: NW1a–NW4a; EuroPoi v1.9.17 gebruikt hem); handleiding U1 (uitspraak buitenlandse namen, tip landinstelling Spreadsheets); 0.35.1-beta gepubliceerd 18 dec (taalcodes in de kolom lang volgens de afspraak met EuroPoi: LC1a–LC5a); 0.35.0-beta gepubliceerd 18 dec (CSV-export voor EuroPoi: X4a–X9b; proef geslaagd); 0.34.1-beta gepubliceerd 18 dec (scherm aan tijdens het zoeken, mislukte DeepL-vertaling opnieuw; proef geslaagd); 0.34.0-beta gepubliceerd 17 dec (routes langer dan 150 km in stukken van ± 25 km zoeken; Arnhem–Praag gaf niets); 0.33.3-beta gepubliceerd (mp3 en ElevenLabs-stem met het scherm uit: adres https://localhost herkend; proefrit 9 dec geslaagd); 0.33.2-beta gepubliceerd 8 dec (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -334,6 +334,25 @@ foutmeldingen in gewone taal + Api-User-Agent).
   zh-min-nan, …) en mul/und → leeg); kolomnaam ook `language`/`taal`; export met `bekendeTekstTaal` (taal.js, getest in
   `test-taal.js`): bron-taal zonder terugval op de telefoontaal, onbekend → leeg; alleen de taal (`split('-')[0]`). Teksten `stap7.zonderAccenten*`,
   `stap7.stemmen*`.
+  **Uitspraak van namen** (18 dec, na 0.35.1-beta; vraag Peter: klinkt "Charleville-Mézières" goed met `lang` = `nl`?):
+  nee: één stem leest een stuk tekst in één taal; plaatsnamen **in** desc klinken met de stem van `lang` (niet op te
+  lossen zonder de zin op te knippen, U3 niet gekozen). WikiPoi zegt de **naam** wel met de stem van zijn eigen taal
+  (`labelTaal`, voorleestekst.js); EuroPoi zegt de naam met de stem van de bedieningstaal. U1 (gedaan, commit `688c239`):
+  handleiding tabel 6.9 + twee vragen in §15 (uitspraak; landinstelling Verenigd Koninkrijk in Spreadsheets). U2 (seintje,
+  EuroPoi koos NL1a, NL2a, NL3a): optionele kolom `namelang` achteraan (taal van name, zelfde afspraak als `lang`, leeg = zoals
+  nu), infodocument https://claude.ai/artifact/J79o7atFQ5WmEfPbk91fYS . **EuroPoi v1.9.17** (bevestiging 18 dec): leest,
+  bewaart, exporteert `namelang` (ook `name_lang`/`naamtaal`), zegt de naam met die stem, 0,3 s pauze bij stemwissel,
+  keuzelijst "Taal van de naam"; bij samenvoegen zonder kolom blijft een bewaarde namelang staan.
+  **0.36.0-beta (NW1a–NW4a, akkoord Peter 18 dec):** export tiende kolom `namelang` (europoi-csv.js `toEuroPoiCsv`) =
+  `bekendeNaamTaal(p, lang)` (taal.js, getest in `test-taal.js`): `labelLanguage` (Wikidata-label of Wikipedia-titel,
+  geen telefoontaal); NW2a: `mul`/onbekend → de taal uit de kolom lang (zoals N5a onderweg), zonder tekst leeg; via
+  `taalCode(...).split('-')[0]`. NW3a: `fromEuroPoiCsv` leest `namelang`/`name_lang`/`naamtaal` (taalCode, ongeldig = leeg;
+  zonder kopregel kolom 10; bij dubbele regels blijft die van de eerste); eigen POI krijgt `namelang` + `labelLanguage`
+  (→ `labelTaal` spreekt de naam met die stem; zonder: telefoontaal zoals vroeger) en exporteert `namelang` ongewijzigd.
+  Een nieuwe CSV vervangt alle eigen POI's (geen samenvoegen met eerdere), dus de samenvoegregel van EuroPoi speelt in
+  WikiPoi niet. Kolomnamen worden exact gezocht: "namelang" wordt niet verward met "name"/"lang". Klikproef web: CSV in
+  de vorm van de EuroPoi-export (BOM, 10 kolommen) → "Alleen eigen POI's" → export = byte-voor-byte gelijk.
+  Bevestiging aan EuroPoi: https://claude.ai/artifact/4k38UEMYAnmBwK5Qh18jkP .
 - **Simulatie en track** (0.30.7-beta, S3a): `track.begin(bron, { bewaren: false })` bij de simulatie: alleen in het
   geheugen, de bewaarde track van de laatste echte rit blijft.
 - **Accu** (0.30.2-beta, Z1a): `onderweg/accu.js` (puur: `maakAccuMeter({ meet, noteer, nu })` met `start`/`tik`/
@@ -432,7 +451,9 @@ https://github.com/berkelblik/WikiPoi/releases/tag/v0.33.2-beta; Motorola bijgew
 https://github.com/berkelblik/WikiPoi/releases/tag/v0.35.0-beta). Infodocumenten voor EuroPoi (X8a): kolom lang https://claude.ai/artifact/M4AmEZYENSkgbG7EEJ6d8B , pluscode-positie
 https://claude.ai/artifact/15EWTdsvWY9f6vVqvqjaUw →
 **0.35.1-beta** (LC1a–LC5a: taalcodes kolom lang, zie "CSV-export voor EuroPoi"; proef geslaagd, gepubliceerd 18 dec:
-https://github.com/berkelblik/WikiPoi/releases/tag/v0.35.1-beta).
+https://github.com/berkelblik/WikiPoi/releases/tag/v0.35.1-beta). Daarna (18 dec): handleiding U1 en seintje U2 `namelang`
+(infodocument https://claude.ai/artifact/J79o7atFQ5WmEfPbk91fYS ; zie "Uitspraak van namen") →
+**0.36.0-beta** (NW1a–NW4a: kolom `namelang`, zie "Uitspraak van namen"; gebouwd 18 dec, APK en proef: Peter).
   Oorzaak bevestigd: Wikipedia geeft thumbnails op thumb.wikimedia.org; het Java-deel van de Poco vindt die naam niet
   ("Unable to resolve host"), de WebView wel. Foto's dus altijd via het browsergedeelte ophalen; Java alleen als terugval.
 APK uit de repo verwijderd (na 0.23.3).

@@ -35,7 +35,7 @@ import { version as APP_VERSION } from '../package.json'
 // Logboek, updatecontrole, User-Agent en Instellingen gebruiken het volledige nummer.
 const TOON_VERSIE = APP_VERSION.replace(/-beta$/i, '')
 import { toelichtingVan } from './onderweg/voorleestekst.js'
-import { bekendeTekstTaal } from './taal.js'
+import { bekendeNaamTaal, bekendeTekstTaal } from './taal.js'
 import { alleenBijPoi, overlappendeGekozen } from './onderweg/trigger.js'
 import { VERVOER, STANDAARD_VERVOER } from './onderweg/useOnderweg.js'
 import Welkom from './over/Welkom.jsx'
@@ -943,6 +943,10 @@ function App() {
             mp3: p.mp3,
             // Taal van de beschrijving (0.35.0-beta, X7a): gaat ongewijzigd mee in de export.
             lang: p.lang || '',
+            // Taal van de naam (0.36.0-beta, NW3a): de naam klinkt onderweg met die
+            // stem (labelTaal) en gaat ongewijzigd mee in de export.
+            namelang: p.namelang || '',
+            ...(p.namelang ? { labelLanguage: p.namelang } : {}),
             // Triggerstraal uit de CSV (0.19.1): > 0 gaat voor die van de
             // vervoerwijze; 0 = die van de vervoerwijze.
             radius: p.radius > 0 ? p.radius : 0,
@@ -1711,6 +1715,11 @@ function App() {
           pluscode: p.eigen ? p.pluscode || '' : '',
           mp3: p.eigen ? p.mp3 || '' : '',
           lang,
+          // NW1a/NW2a (0.36.0-beta): taal van de naam, zodat EuroPoi (v1.9.17) de
+          // naam met die stem zegt. Eigen POI's: ongewijzigd uit hun CSV (NW3a).
+          namelang: p.eigen
+            ? p.namelang || ''
+            : window.EuroPoiCsv.taalCode(bekendeNaamTaal(p, lang)).split('-')[0],
         }
       })
       // Met BOM, zodat ook spreadsheetprogramma's (Excel) de tekens goed

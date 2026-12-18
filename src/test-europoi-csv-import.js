@@ -225,8 +225,8 @@ const MP3 = 'https://www.spannendegeschiedenis.nl/wp-content/uploads/2021/05/B-8
   ];
   const gewoon = toEuroPoiCsv(rows);
   const regels = gewoon.split('\r\n');
-  check('12h kopregel met lang', regels[0] === 'lat;lng;pluscode;name;desc;category;radius;mp3;lang', regels[0]);
-  check('12i lang de', regels[1].endsWith(';"de"') && regels[2].endsWith(';"nl-NL"') && regels[3].endsWith(';""'), gewoon);
+  check('12h kopregel met lang en namelang', regels[0] === 'lat;lng;pluscode;name;desc;category;radius;mp3;lang;namelang', regels[0]);
+  check('12i lang de', regels[1].endsWith(';"de";""') && regels[2].endsWith(';"nl-NL";""') && regels[3].endsWith(';"";""'), gewoon);
   check('12j accenten blijven zonder optie', regels[1].includes('"Windmühle Heintrop"'), regels[1]);
   const code1 = regels[1].split(';')[2].replace(/"/g, '');
   const code2 = regels[2].split(';')[2].replace(/"/g, '');
@@ -260,7 +260,42 @@ const MP3 = 'https://www.spannendegeschiedenis.nl/wp-content/uploads/2021/05/B-8
   const r2 = fromEuroPoiCsv('lat;lng;name;desc;language\n52.1;6.3;A;x;fr\n');
   check('13b kolom "language"', r2.pois[0].lang === 'fr', JSON.stringify(r2.pois));
   const csv = toEuroPoiCsv([{ lat: 52.1, lng: 6.3, name: 'A', desc: 'x', lang: 'NL_nl' }]);
-  check('13c export netjes', csv.split('\r\n')[1].endsWith(';"nl-NL"'), csv);
+  check('13c export netjes', csv.split('\r\n')[1].endsWith(';"nl-NL";""'), csv);
+}
+
+// ---- 14. Kolom namelang (0.36.0-beta: NW1a, NW3a; EuroPoi v1.9.17) ----
+{
+  const { toEuroPoiCsv, toEuroPoiCsvWithBom } = require('./europoi-csv.js');
+  // Export van EuroPoi v1.9.17 (proefregels uit de bevestiging van 18 dec).
+  const europoi =
+    '\uFEFFlat;lng;pluscode;name;desc;category;radius;mp3;lang;namelang\r\n' +
+    '49.762500;4.720625;"8FX6QP6C+X7";"Charleville-Mézières";"";"Proef";0;"";"";"fr"\r\n' +
+    '51.734000;4.982000;"9F36PXMJ+JQ";"Burg Altena";"Die Burg Altena war eine mittelalterliche Burg …";"Proef";0;"";"de";"de"\r\n';
+  const r = fromEuroPoiCsv(europoi);
+  check('14a EuroPoi-export: 2 POI\'s, geen fouten', r.pois.length === 2 && r.skipped.length === 0 && !r.error, JSON.stringify(r));
+  check('14b namelang gelezen', r.pois[0].namelang === 'fr' && r.pois[1].namelang === 'de', JSON.stringify(r.pois.map((p) => p.namelang)));
+  check('14c namelang niet verward met name/lang', r.pois[0].name === 'Charleville-Mézières' && r.pois[0].lang === '' && r.pois[1].lang === 'de',
+    JSON.stringify(r.pois.map((p) => [p.name, p.lang])));
+  // Terug naar CSV: lang en namelang ongewijzigd (verzoek 4 van EuroPoi).
+  const uit = toEuroPoiCsvWithBom(r.pois.map((p) => ({ ...p, desc: p.desc, category: 'Proef' }))).split('\r\n');
+  check('14d ongewijzigd terug', uit[1].endsWith(';"";"fr"') && uit[2].endsWith(';"de";"de"') && uit[1].includes('"8FX6QP6C+X7"'), uit.join(' | '));
+  // Andere kolomnamen en netjes maken.
+  const r2 = fromEuroPoiCsv('lat;lng;name;desc;name_lang\n52.1;6.3;A;x;FR\n');
+  check('14e kolom "name_lang" + netjes', r2.pois[0].namelang === 'fr' && r2.pois[0].lang === '', JSON.stringify(r2.pois));
+  const r3 = fromEuroPoiCsv('lat;lng;name;desc;naamtaal;lang\n52.1;6.3;A;x;Duits;de\n');
+  check('14f kolom "naamtaal", ongeldig = leeg', r3.pois[0].namelang === '' && r3.pois[0].lang === 'de', JSON.stringify(r3.pois));
+  // Oude bestanden (8 en 9 kolommen) blijven werken.
+  const oud9 = fromEuroPoiCsv('lat;lng;pluscode;name;desc;category;radius;mp3;lang\n52.1;6.3;"";"A";"x";"";0;"";"de"\n');
+  check('14g 9 kolommen', oud9.pois.length === 1 && oud9.pois[0].namelang === '' && oud9.pois[0].lang === 'de', JSON.stringify(oud9.pois));
+  // Zonder kopregel: tiende kolom = namelang.
+  const zk = fromEuroPoiCsv('52.1;6.3;"";"A";"x";"";0;"";"de";"fr"\n');
+  check('14h zonder kopregel', zk.pois[0].namelang === 'fr', JSON.stringify(zk.pois));
+  // Dubbele regel: namelang blijft bij de eerste naam.
+  const dub = fromEuroPoiCsv('lat;lng;name;desc;namelang\n52.1;6.3;Kerk;;nl\n52.1;6.3;Kerk;Tekst;de\n');
+  check('14i dubbel: namelang van de eerste', dub.pois.length === 1 && dub.pois[0].namelang === 'nl' && dub.pois[0].desc === 'Tekst',
+    JSON.stringify(dub.pois));
+  const leeg = toEuroPoiCsv([{ lat: 52.1, lng: 6.3, name: 'A', desc: 'x', lang: 'de', namelang: 'pt_br' }]);
+  check('14j export namelang netjes', leeg.split('\r\n')[1].endsWith(';"de";"pt-BR"'), leeg);
 }
 
 if (failures > 0) {
