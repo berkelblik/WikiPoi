@@ -1,10 +1,31 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 18 december: 0.34.1-beta en 0.35.0-beta (CSV-export) gepubliceerd, 0.35.1-beta (taalcodes) gepubliceerd, daarna handleiding U1, seintje U2 `namelang` aan EuroPoi (EuroPoi v1.9.17) en 0.36.0-beta (namelang) gebouwd; 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 18 december: 0.34.1-beta en 0.35.0-beta (CSV-export) gepubliceerd, 0.35.1-beta (taalcodes) gepubliceerd, daarna handleiding U1, seintje U2 `namelang` aan EuroPoi (EuroPoi v1.9.17) en 0.36.0-beta (namelang) gebouwd; volgende: 0.37.0-beta LV1a + markering MK1c, MK2a–MK6a; 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
+- **VOLGENDE STAP (Peter, 18 dec): 0.37.0-beta — stem per stuk tekst bij eigen POI's (LV1a + MK1c, MK2a–MK6a).** Voorstel met
+  advies; Peter: "zet het in de overdracht". In de nieuwe chat de keuzes kort bevestigen en dan bouwen.
+  Aanleiding: vraag Peter of een Franse term in desc Frans klinkt als namelang `fr` is → nee (namelang geldt alleen voor de
+  naam). Bij het nakijken gevonden: **eigen POI's gebruiken de kolom `lang` niet voor de stem**: `toelichtingTaal` (taal.js)
+  kijkt naar `entry.summary.lang` / `descriptionLanguage`, eigen POI's hebben geen van beide → altijd de telefoontaal
+  (`lang` gaat alleen mee in de export). EuroPoi gebruikt `lang` wel (v1.9.14). Idee Peter: termen markeren in desc.
+  | Code | Wijziging | Advies |
+  |---|---|---|
+  | **LV1a** | Tekst van een eigen POI met de stem uit de kolom `lang` (bijv. `descriptionLanguage: p.lang` bij het inlezen in App.jsx, of eigen tak in `toelichtingTaal`); leeg = telefoontaal zoals nu. | Ja |
+  | **MK1c** | Markering in desc: `[{fr}Bastogne]`, `[{en}statue of the chief commander]` = die taal (elke code volgens de afspraak, `taalCode`; meerdere talen in één tekst); `[term]` zonder code = taal van `namelang`. Gemarkeerde stukken worden eigen `{tekst, lang}`-delen in `voorleestekst.js` (net als naam/aankondiging); zelfde taal als buren → samenvoegen (bestaande `voegSamen`). Advies aan Peter: altijd de code erbij (zonder code volgt de term de taal van de naam, bijv. Engels bij een Engelse naam). | Ja, gekozen (Peter 18 dec; vervangt MK1a `[fr:term]`: botst met notities als `[NB: …]`, `nb` = Noors) |
+  | **MK2a** | Op het scherm (lijst stap 5/6, eco-scherm, keuzevenster, melding) zonder haakjes en codes. | Ja |
+  | **MK3a** | ElevenLabs-tekst zonder haakjes (let op: verandert de stemsleutel alleen voor teksten met haakjes). | Ja |
+  | **MK4a** | Export naar EuroPoi: haakjes ongewijzigd mee (round trip blijft gelijk) + seintje/infodocument aan EuroPoi om hetzelfde te bouwen. (MK4b weghalen: nee.) | Ja |
+  | **MK5a** | Haakje zonder sluithaakje of onbekende taalcode → gewone tekst, haakjes weg. | Ja |
+  | **MK6a** | Handleiding §8.1 (voorbeelden) + §6.5, releasetekst, CLAUDE.md, OVERDRACHT.md, infodocument EuroPoi. | Ja |
+  Alleen eigen POI's (Wikipedia-teksten hebben geen markering; eigen POI's worden nooit vertaald). Pure logica in een eigen
+  module met `test-*.js` (bijv. `app/src/markering.js`: ontleden, tekst zonder haakjes). Risico: korte pauze bij elke
+  stemwissel kan hakkelig klinken bij losse woorden → proef Peter. Voorbeelden voor de proef:
+  `In deze stad met de naam [Charleville-Mézières] kan je een [{fr}tasse de thé] drinken.` (`lang` `nl`, `namelang` `fr`);
+  `hier in [{fr}Bastogne] staat u voor het [{en}statue of the chief commander] ofwel generaal Patton` (`lang` `nl`).
+  Peter publiceert 0.36.0-beta intussen gewoon (APK bouwen, proef, `gh release create`).
 - **0.36.0-beta GEBOUWD (18 dec, cloudsessie), akkoord Peter "NW1a, NW2a, NW3a, NW4a".** Aanleiding: bevestiging uit de
   EuroPoi-chat ("Bevestiging aan WikiPoi v1.9.17"): EuroPoi v1.9.17 (build 65, Lite build 66) leest/bewaart/exporteert
   `namelang`, NL1a/NL2a/NL3a zonder afwijking; aanvulling: bij samenvoegen zonder kolom namelang blijft een bewaarde

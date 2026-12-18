@@ -459,6 +459,8 @@ https://github.com/berkelblik/WikiPoi/releases/tag/v0.35.1-beta). Daarna (18 dec
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
+0. **Eerstvolgend: 0.37.0-beta** — LV1a (eigen POI's: tekst met de stem uit kolom `lang`; nu altijd telefoontaal) +
+   MK1c, MK2a–MK6a (markering `[{fr}term]`, zonder code = taal van namelang, in desc → stuk met eigen stem); zie OVERDRACHT.md §1.
 1. **Testrit 0.23.1** nog te rijden (Cammock/Twentekanaal met "ook bij de route melden"); daarna
    beslissen over **W1/E1** (kleine POI binnen een grote cirkel belandt vaak in "Later beluisteren").
 2. **Taalrollen 0.24.x** klaar (0.24.0–0.24.7). **ElevenLabs (L1): klaar**, met het scherm uit sinds 0.33.3-beta (proefrit
