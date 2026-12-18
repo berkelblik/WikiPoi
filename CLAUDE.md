@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 18 december 2026, versie **0.35.0-beta** gepubliceerd 18 dec (CSV-export voor EuroPoi: X4a–X9b; proef geslaagd); 0.34.1-beta gepubliceerd 18 dec (scherm aan tijdens het zoeken, mislukte DeepL-vertaling opnieuw; proef geslaagd); 0.34.0-beta gepubliceerd 17 dec (routes langer dan 150 km in stukken van ± 25 km zoeken; Arnhem–Praag gaf niets); 0.33.3-beta gepubliceerd (mp3 en ElevenLabs-stem met het scherm uit: adres https://localhost herkend; proefrit 9 dec geslaagd); 0.33.2-beta gepubliceerd 8 dec (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 18 december 2026, versie **0.35.1-beta** gebouwd (taalcodes in de kolom lang volgens de afspraak met EuroPoi: LC1a–LC5a); 0.35.0-beta gepubliceerd 18 dec (CSV-export voor EuroPoi: X4a–X9b; proef geslaagd); 0.34.1-beta gepubliceerd 18 dec (scherm aan tijdens het zoeken, mislukte DeepL-vertaling opnieuw; proef geslaagd); 0.34.0-beta gepubliceerd 17 dec (routes langer dan 150 km in stukken van ± 25 km zoeken; Arnhem–Praag gaf niets); 0.33.3-beta gepubliceerd (mp3 en ElevenLabs-stem met het scherm uit: adres https://localhost herkend; proefrit 9 dec geslaagd); 0.33.2-beta gepubliceerd 8 dec (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -326,7 +326,13 @@ foutmeldingen in gewone taal + Api-User-Agent).
   staat) + `kopieerVoorExport` (elevenOpslag.js, Cache `eleven-export/<PLUSCODE>.mp3`) → mee in `Share.share` (vinkje
   `stemmenMee`, alleen in de app en alleen met gemaakte stemmen); X9b vinkje `csvZonderAccenten` (standaard uit):
   `zonderAccenten` (ü → ue, ß → ss, é → e, ’ → '), zonder BOM, bestandsnaam `-zonder-accenten.csv`. X8a: seintjes voor
-  EuroPoi (positie uit lat/lng of midden van het vakje: nog open; kolom lang voor de stem: verwerkt in EuroPoi v1.9.14). Teksten `stap7.zonderAccenten*`,
+  EuroPoi: beide verwerkt (v1.9.14 kolom lang voor de stem; v1.9.15 positie uit lat/lng als die in het vakje ligt, anders het
+  midden; v1.9.16 keuzelijst "Taal van de tekst"). **Afspraak kolom lang** (document uit de EuroPoi-chat, 18 dec): taal van desc,
+  BCP 47, in de praktijk ISO 639-1 in kleine letters (`de`, `no` voor Noors), streek alleen als het uitmaakt (`pt-BR`);
+  leeg = bedieningstaal; ongeldig = leeg; geen landcodes/namen; na DeepL de doeltaal. 0.35.1-beta (LC1a–LC5a): `taalCode`
+  (europoi-csv.js, bij inlezen én exporteren: `DE` → `de`, `pt_br` → `pt-BR`; `simple` → `en`; `WIKI_GEEN_TAAL` (als,
+  zh-min-nan, …) en mul/und → leeg); kolomnaam ook `language`/`taal`; export met `bekendeTekstTaal` (taal.js, getest in
+  `test-taal.js`): bron-taal zonder terugval op de telefoontaal, onbekend → leeg; alleen de taal (`split('-')[0]`). Teksten `stap7.zonderAccenten*`,
   `stap7.stemmen*`.
 - **Simulatie en track** (0.30.7-beta, S3a): `track.begin(bron, { bewaren: false })` bij de simulatie: alleen in het
   geheugen, de bewaarde track van de laatste echte rit blijft.
@@ -353,7 +359,7 @@ Alles in één keer, vanuit de hoofdmap:
 cd src && for t in test-*.js; do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ../app && for t in $(find src -name 'test-*.js' | sort); do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ..
 ```
 
-Verwacht: 39 regels, alle "geslaagd" (13 in `src/`, 26 in `app/src/`). `| tail -1` verbergt de foutcode:
+Verwacht: 40 regels, alle "geslaagd" (13 in `src/`, 27 in `app/src/`). `| tail -1` verbergt de foutcode:
 bij twijfel de volledige uitvoer van die test bekijken. Nieuwe pure logica krijgt een `test-*.js`.
 
 ## Bouwen en controleren (release-APK)
@@ -423,7 +429,9 @@ https://github.com/berkelblik/WikiPoi/releases/tag/v0.33.2-beta; Motorola bijgew
 **0.34.0-beta** (Q1c–Q6a: routes langer dan 150 km in stukken zoeken, zie "Zoeken in stukken"; gepubliceerd 17 dec) →
 **0.34.1-beta** (S1a scherm aan tijdens zoeken/ophalen, S2a mislukte DeepL-vertaling opnieuw, S3a; gepubliceerd 18 dec, proef geslaagd; S1b later als proef) →
 **0.35.0-beta** (X4a–X9b: CSV-export voor EuroPoi, zie "CSV-export voor EuroPoi"; proef geslaagd, gepubliceerd 18 dec:
-https://github.com/berkelblik/WikiPoi/releases/tag/v0.35.0-beta). Infodocument voor EuroPoi over de kolom lang (X8a): https://claude.ai/artifact/M4AmEZYENSkgbG7EEJ6d8B
+https://github.com/berkelblik/WikiPoi/releases/tag/v0.35.0-beta). Infodocumenten voor EuroPoi (X8a): kolom lang https://claude.ai/artifact/M4AmEZYENSkgbG7EEJ6d8B , pluscode-positie
+https://claude.ai/artifact/15EWTdsvWY9f6vVqvqjaUw →
+**0.35.1-beta** (LC1a–LC5a: taalcodes kolom lang, zie "CSV-export voor EuroPoi"; gebouwd 18 dec).
   Oorzaak bevestigd: Wikipedia geeft thumbnails op thumb.wikimedia.org; het Java-deel van de Poco vindt die naam niet
   ("Unable to resolve host"), de WebView wel. Foto's dus altijd via het browsergedeelte ophalen; Java alleen als terugval.
 APK uit de repo verwijderd (na 0.23.3).

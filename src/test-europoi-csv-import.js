@@ -246,6 +246,23 @@ const MP3 = 'https://www.spannendegeschiedenis.nl/wp-content/uploads/2021/05/B-8
   check('12q oud bestand zonder lang', oud.pois.length === 1 && oud.pois[0].lang === '', JSON.stringify(oud));
 }
 
+// ---- 13. Taalcodes volgens de afspraak met EuroPoi (0.35.1-beta: LC1a, LC3a, LC4a) ----
+{
+  const { taalCode, toEuroPoiCsv } = require('./europoi-csv.js');
+  const gevallen = [
+    ['de', 'de'], ['DE', 'de'], [' fr ', 'fr'], ['pt_br', 'pt-BR'], ['nl_NL', 'nl-NL'], ['pt-BR', 'pt-BR'],
+    ['zh-hans', 'zh-Hans'], ['no', 'no'], ['simple', 'en'], ['als', ''], ['zh-min-nan', ''], ['nds-nl', ''],
+    ['Duits', ''], ['German', ''], ['+49', ''], ['DE-', ''], ['mul', ''], ['und', ''], ['', ''], [null, ''],
+  ];
+  for (const [in_, uit] of gevallen) check('13 taalCode ' + JSON.stringify(in_), taalCode(in_) === uit, taalCode(in_));
+  const r = fromEuroPoiCsv('lat;lng;name;desc;taal\n52.1;6.3;A;x;DE\n52.2;6.3;B;y;pt_br\n52.3;6.3;C;z;Duits\n');
+  check('13a kolom "taal" + netjes maken', r.pois.map((p) => p.lang).join(',') === 'de,pt-BR,', JSON.stringify(r.pois.map((p) => p.lang)));
+  const r2 = fromEuroPoiCsv('lat;lng;name;desc;language\n52.1;6.3;A;x;fr\n');
+  check('13b kolom "language"', r2.pois[0].lang === 'fr', JSON.stringify(r2.pois));
+  const csv = toEuroPoiCsv([{ lat: 52.1, lng: 6.3, name: 'A', desc: 'x', lang: 'NL_nl' }]);
+  check('13c export netjes', csv.split('\r\n')[1].endsWith(';"nl-NL"'), csv);
+}
+
 if (failures > 0) {
   console.log('\n' + failures + ' scenario(s) mislukt.');
   process.exit(1);

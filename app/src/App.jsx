@@ -35,7 +35,7 @@ import { version as APP_VERSION } from '../package.json'
 // Logboek, updatecontrole, User-Agent en Instellingen gebruiken het volledige nummer.
 const TOON_VERSIE = APP_VERSION.replace(/-beta$/i, '')
 import { toelichtingVan } from './onderweg/voorleestekst.js'
-import { basisTaal, toelichtingTaal } from './taal.js'
+import { bekendeTekstTaal } from './taal.js'
 import { alleenBijPoi, overlappendeGekozen } from './onderweg/trigger.js'
 import { VERVOER, STANDAARD_VERVOER } from './onderweg/useOnderweg.js'
 import Welkom from './over/Welkom.jsx'
@@ -1692,7 +1692,13 @@ function App() {
       const rows = exportPois.map((p) => {
         const desc = toelichtingVan(p, summaries)
         const entry = summaries[p.id] || null
-        const lang = !desc ? '' : p.eigen ? p.lang || '' : basisTaal(toelichtingTaal(p, entry))
+        // LC1a–LC3a (0.35.1-beta): netjes gemaakte code, alleen de taal ("de"),
+        // leeg als de taal niet bekend is (geen gok met de telefoontaal).
+        const lang = !desc
+          ? ''
+          : p.eigen
+            ? p.lang || ''
+            : window.EuroPoiCsv.taalCode(bekendeTekstTaal(p, entry)).split('-')[0]
         return {
           lat: p.lat,
           lng: p.lng,

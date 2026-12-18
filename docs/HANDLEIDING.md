@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.35.0-beta · december 2026 · Nederlands**
+**Voor versie 0.35.1-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -187,11 +187,14 @@ moet gelijk zijn aan de naam van de route in EuroPoi. Tik op **CSV delen of opsl
 
 - **Tekst zonder naam vooraan.** EuroPoi zegt bij elke POI zelf de naam ("Naam. Op 80 meter. Op 2 uur.") en
   leest daarna de tekst. Daarom staat de naam niet meer vooraan in de kolom desc (sinds 0.35.0-beta).
-- **Taal van de tekst** staat in de kolom **lang** (bijv. `de`). EuroPoi (vanaf v1.9.14) leest de tekst dan
-  voor met een stem van die taal; WikiPoi neemt hem bij eigen POI's ongewijzigd mee.
+- **Taal van de tekst** staat in de kolom **lang** (bijv. `de`; na een vertaling met DeepL de taal van de
+  vertaling). Weet WikiPoi de taal niet zeker, dan blijft het veld leeg. EuroPoi (vanaf v1.9.14) leest de
+  tekst voor met een stem van die taal; in EuroPoi v1.9.16 kies je de taal ook zelf in het bewerkscherm.
+  WikiPoi neemt de kolom bij eigen POI's mee (zie 8.1).
 - **Pluscode van 11 tekens** (vakje van ± 3 m). EuroPoi herkent een POI aan zijn pluscode; met 10 tekens
   (± 14 m) werden twee POI's vlak bij elkaar (een kerk en een monument ernaast) in EuroPoi één POI. Let op:
-  lees je een oude export van dezelfde route opnieuw in EuroPoi in, dan staan de POI's er dubbel in.
+  lees je een oude export van dezelfde route opnieuw in EuroPoi in, dan staan de POI's er dubbel in. Vanaf
+  EuroPoi v1.9.15 komt de plek uit lat/lng (± 0,1 m); eerder zette EuroPoi een POI op de hoek van het vakje.
 - **Gemaakte stemmen meesturen** (alleen in de app, als je met ElevenLabs stemmen hebt gemaakt): de stemmen
   gaan als losse mp3-bestanden mee, met de pluscode als naam (bijv. `9F47357CHJ9.mp3`). Bewaar ze op de
   telefoon en koppel ze in EuroPoi met **Bulk audio**. Wil je alleen de CSV, haal het vinkje dan weg.
@@ -529,7 +532,11 @@ WikiPoi leest CSV-bestanden in het formaat van EuroPoi, met kolommen gescheiden 
 lat;lng;pluscode;name;desc;category;radius;mp3;lang
 ```
 
-De kolom **lang** (taal van desc, bijv. `de`) mag ontbreken.
+De kolom **lang** (taal van desc) mag ontbreken. Afspraak met EuroPoi: een taalcode in kleine letters
+(`nl`, `de`, `fr`, `en`; Noors `no`), alleen met een streek als dat echt uitmaakt (`pt-BR`). Leeg = de taal
+van de bediening. Geen naam voluit (`Duits`) en geen land (`DE`, `+49`): een land is geen taal (België heeft
+Nederlandse en Franse teksten). WikiPoi maakt `DE` zelf `de` en `pt_br` zelf `pt-BR`; iets ongeldigs wordt
+leeg. De kolom mag ook `language` of `taal` heten.
 
 - **pluscode** of **lat/lng** bepaalt de plek (een volledige pluscode gaat voor).
 - **name** = naam, **desc** = de tekst die wordt voorgelezen.

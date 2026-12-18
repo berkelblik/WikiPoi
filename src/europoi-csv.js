@@ -208,6 +208,44 @@ function zonderAccenten(value) {
   return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC');
 }
 
+// Wikipedia-edities waarvan de naam geen gewone taalcode is (0.35.1-beta, LC3a).
+// "simple" (Simple English) wordt "en"; de rest blijft leeg ("als" is bij
+// Wikipedia Alemannisch, als taalcode Albanees).
+const WIKI_GEEN_TAAL = [
+  'als', 'bat-smg', 'be-x-old', 'cbk-zam', 'fiu-vro', 'map-bms', 'nds-nl', 'roa-rup', 'roa-tara',
+  'zh-classical', 'zh-min-nan', 'zh-yue',
+];
+// Codes die geen taal van een tekst zijn: meertalig, onbepaald, geen taal.
+const GEEN_TEKSTTAAL = ['mul', 'und', 'zxx', 'mis'];
+
+/**
+ * Taalcode voor de kolom lang, volgens de afspraak met EuroPoi (0.35.1-beta,
+ * LC1a): BCP 47, de taal in kleine letters, een streek in hoofdletters
+ * ("DE" → "de", "pt_br" → "pt-BR", "nl_NL" → "nl-NL"). Ongeldig, een naam
+ * voluit ("Duits") of een landnummer ("+49") wordt ''.
+ *
+ * @param {string} value
+ * @returns {string}
+ */
+function taalCode(value) {
+  const t = String(value || '').trim().replace(/_/g, '-');
+  if (!t) return '';
+  const klein = t.toLowerCase();
+  if (klein === 'simple') return 'en';
+  if (WIKI_GEEN_TAAL.includes(klein)) return '';
+  if (!/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/.test(klein)) return '';
+  const delen = klein.split('-');
+  if (GEEN_TEKSTTAAL.includes(delen[0])) return '';
+  return delen
+    .map((d, i) => {
+      if (i === 0) return d;
+      if (/^[a-z]{2}$/.test(d)) return d.toUpperCase(); // streek: pt-BR
+      if (/^[a-z]{4}$/.test(d)) return d[0].toUpperCase() + d.slice(1); // schrift: zh-Hans
+      return d;
+    })
+    .join('-');
+}
+
 /**
  * Pluscode zoals hij in de export komt: een eigen volledige pluscode
  * ongewijzigd (0.19.2, PC4); anders berekend uit de op 6 decimalen
@@ -243,7 +281,7 @@ function toEuroPoiCsv(pois, opties) {
     const lng = Number(poi.lng).toFixed(6);
     const pluscode = exportPluscode(poi);
     const radius = Number.isFinite(poi.radius) ? poi.radius : 0;
-    const lang = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(String(poi.lang || '').trim()) ? String(poi.lang).trim() : '';
+    const lang = taalCode(poi.lang);
 
     lines.push(
       [
@@ -380,8 +418,9 @@ const COORD_PATTERN = /^-?\d+(\.\d+)?$/;
  *   eromheen tellen niet) op minder dan DUBBEL_MAX_METERS van een eerdere
  *   regel worden samengevoegd tot de eerste; lege velden (desc, mp3,
  *   pluscode, radius) worden aangevuld uit de dubbele. Zie merged.
- * - lang (0.35.0-beta, X7a): taal van desc, ongewijzigd doorgegeven (alleen
- *   een geldige taalcode, anders leeg), zodat hij bij een nieuwe export meegaat.
+ * - lang (0.35.0-beta, X7a): taal van desc, netjes gemaakt met taalCode
+ *   (0.35.1-beta: "DE" → "de", ongeldig → leeg) en zo bij een nieuwe export
+ *   doorgegeven. Kolomnaam ook "language" of "taal" (LC4a).
  * - mp3: wordt ongewijzigd doorgegeven (alleen spaties eromheen weg). In
  *   EuroPoi is dit een internetlink; lokale audio koppelt de app apart.
  * - Lege regels tellen niet mee.
@@ -420,7 +459,8 @@ function fromEuroPoiCsv(text) {
       desc: idx('desc'),
       radius: idx('radius'),
       mp3: idx('mp3'),
-      lang: idx('lang'),
+      // LC4a: ook "language" of "taal", zoals EuroPoi.
+      lang: idx('lang') >= 0 ? idx('lang') : idx('language') >= 0 ? idx('language') : idx('taal'),
     };
     start = 1;
     if (col.name < 0) {
@@ -484,8 +524,7 @@ function fromEuroPoiCsv(text) {
     }
     const mp3 = get(fields, col.mp3);
     const radius = parseRadius(get(fields, col.radius));
-    const langText = get(fields, col.lang);
-    const lang = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(langText) ? langText : '';
+    const lang = taalCode(get(fields, col.lang));
     const poi = { lat, lng, pluscode, name, desc: cleanText(get(fields, col.desc)), radius, mp3, lang, line, bron };
     const eerder = result.pois.find((p) => isDubbel(p, poi));
     if (eerder) {
@@ -568,8 +607,8 @@ function meters(a, b) {
 // blijft window.EuroPoiCsv undefined in de gebouwde app — precies de bug
 // die deze volgorde voorkomt.
 if (typeof window !== 'undefined') {
-  window.EuroPoiCsv = { OLC, zonderAccenten, exportPluscode, toEuroPoiCsv, toEuroPoiCsvWithBom, toEuroPoiCsvBlob, cleanText, fromEuroPoiCsv };
+  window.EuroPoiCsv = { OLC, zonderAccenten, taalCode, exportPluscode, toEuroPoiCsv, toEuroPoiCsvWithBom, toEuroPoiCsvBlob, cleanText, fromEuroPoiCsv };
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { OLC, zonderAccenten, exportPluscode, toEuroPoiCsv, toEuroPoiCsvWithBom, toEuroPoiCsvBlob, cleanText, fromEuroPoiCsv, splitCsvRecords };
+  module.exports = { OLC, zonderAccenten, taalCode, exportPluscode, toEuroPoiCsv, toEuroPoiCsvWithBom, toEuroPoiCsvBlob, cleanText, fromEuroPoiCsv, splitCsvRecords };
 }

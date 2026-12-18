@@ -1,4 +1,4 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 18 december: 0.34.1-beta en 0.35.0-beta (CSV-export) gepubliceerd; 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 18 december: 0.34.1-beta en 0.35.0-beta (CSV-export) gepubliceerd, 0.35.1-beta (taalcodes) gebouwd; 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
@@ -17,6 +17,20 @@ dit document vult dat aan met de stand van deze chat.
   Nederlandse stem (geen taalkolom). (5) ElevenLabs-stemmen gaan niet mee (mp3 leeg); EuroPoi heeft wél
   "Bulk audio": mp3-bestanden met de pluscode als naam worden aan de POI gekoppeld en offline bewaard.
   (6) Google Spreadsheets op de telefoon leest de BOM verkeerd (bekend; bestand is goed).
+- **0.35.1-beta GEBOUWD (18 dec, cloudsessie), akkoord Peter "akkoord met advies".** Aanleiding: document "Info voor de
+  WikiPoi-chat: taalcodes in de kolom lang" uit de EuroPoi-chat (EuroPoi v1.9.14–v1.9.16; v1.9.15 = positie uit lat/lng,
+  ook het tweede seintje is dus verwerkt). Al goed in 0.35.0: Wikipedia-code, `no`, DeepL-doeltaal.
+  | Code | Besluit |
+  |---|---|
+  | **LC1a** | `taalCode` bij inlezen en exporteren: `DE` → `de`, `pt_br` → `pt-BR`, ongeldig → leeg. |
+  | **LC2a** | Geen gok: `bekendeTekstTaal` (geen terugval op de telefoontaal) → onbekend = leeg. |
+  | **LC3a** | `simple` → `en`; `als`, `zh-min-nan` e.d. → leeg. |
+  | **LC4a** | Kolomnaam bij inlezen ook `language` of `taal`. |
+  | **LC5a** | Handleiding 8.1 + stap 7, releasetekst `docs/release/0.35.1-beta.md`, CLAUDE.md. |
+  Gecontroleerd in de cloud: 40 tests (nieuw `app/src/test-taal.js`; test-europoi-csv-import + 23 controles), oxlint
+  (geen nieuwe meldingen), build, klikproef web (eigen CSV met `DE` en `fr_be` → `de` en `fr-BE`). **Niet** getest: APK.
+  Peter: `git pull`, APK bouwen zonder `npm version` (versionCode 3501), proef: export van een buitenlandse route → kolom
+  lang, inlezen in EuroPoi.
 - **0.35.0-beta GEPUBLICEERD (Peter, 18 dec 09:45), proef geslaagd:** https://github.com/berkelblik/WikiPoi/releases/tag/v0.35.0-beta ·
   APK https://github.com/berkelblik/WikiPoi/releases/download/v0.35.0-beta/WikiPoi-0.35.0-beta-release.apk .
   Infodocument voor EuroPoi (kolom lang, X8a): https://claude.ai/artifact/M4AmEZYENSkgbG7EEJ6d8B .

@@ -87,6 +87,26 @@ export function toelichtingTaal(poi, entry) {
 }
 
 /**
+ * Taal van de toelichting zoals de bron hem opgeeft, zonder gok (0.35.1-beta,
+ * LC2a), voor de kolom lang van de CSV-export: de taal van de samenvatting
+ * (DeepL-vertaling, zin uit Wikidata), anders van het Wikipedia-artikel;
+ * zonder samenvatting de taal van de Wikidata-omschrijving. Onbekend: null
+ * (niet de taal van de telefoon, zoals toelichtingTaal). Ongewijzigd, dus ook
+ * Wikipedia-namen als 'simple'; de export maakt er een taalcode van.
+ *
+ * @param {object} poi
+ * @param {{summary?:object}|null} entry
+ * @returns {?string}
+ */
+export function bekendeTekstTaal(poi, entry) {
+  const goed = (c) => (c && c !== 'mul' ? String(c) : null)
+  if (entry && entry.summary) {
+    return goed(entry.summary.lang) || goed(poi.articleLanguage) || goed(taalVanUrl(poi.wikipediaUrl))
+  }
+  return goed(poi.descriptionLanguage)
+}
+
+/**
  * Taal van de naam (label) van een POI: de taal die de Wikidata-
  * labelservice meegaf (labelLanguage). Bij 'mul', onbekend of dezelfde
  * basistaal als het toestel: de taal van het toestel (met regio, bijv.
