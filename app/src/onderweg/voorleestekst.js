@@ -23,8 +23,15 @@
  * er een categoriewoord in de taal van de aankondigingen aan vooraf:
  * "Iglesia:" (Spaanse stem) "Hervormde kerk." (Nederlandse stem). Een naam die
  * niet in voorleestaal 1 is, krijgt de stem van de toelichting (N5a, taal.js).
+ *
+ * Markering (0.37.0-beta, MK1c): in de beschrijving van een eigen POI klinkt
+ * `[{fr}Bastogne]` met een Franse stem en `[term]` met de stem van de naam
+ * (kolom namelang); zie markering.js. Op het scherm en voor ElevenLabs gaat
+ * de tekst zonder haakjes (leesbareToelichting); de export houdt ze
+ * (toelichtingVan).
  */
-import { afstandZin, basisTaal, klokZin, labelTaal, toelichtingTaal } from '../taal.js'
+import { afstandZin, basisTaal, klokZin, labelTaal, telefoonTaal, toelichtingTaal } from '../taal.js'
+import { markeringDelen, zonderMarkering } from '../markering.js'
 import { aankondigTaal, categorieWoord } from '../aankondigtaal.js'
 
 /** Vanaf deze afstand (m) tot de POI wordt de afstand genoemd (keuze A1). */
@@ -98,6 +105,30 @@ export function toelichtingVan(poi, samenvattingen) {
   return (entry && entry.summary ? entry.summary.extractShort || '' : poi.description || '').trim()
 }
 
+/**
+ * Toelichting zoals hij op het scherm, in de melding en voor ElevenLabs
+ * staat (0.37.0-beta, MK2a/MK3a): bij een eigen POI zonder haakjes en
+ * taalcodes van de markering; anders gelijk aan toelichtingVan.
+ */
+export function leesbareToelichting(poi, samenvattingen) {
+  const t = toelichtingVan(poi, samenvattingen)
+  return poi && poi.eigen ? zonderMarkering(t) : t
+}
+
+// Stem voor een taalcode uit een markering: zelfde taal als het toestel →
+// de stem van het toestel (met regio).
+function stemVoor(code) {
+  return basisTaal(code) === basisTaal(telefoonTaal()) ? telefoonTaal() : code
+}
+
+// Toelichting als delen { tekst, lang }: bij een eigen POI per gemarkeerd
+// stuk een eigen stem (MK1c), anders één deel.
+function toelichtingDelen(poi, tekst, tekstTaal) {
+  if (!poi.eigen) return [{ tekst, lang: tekstTaal }]
+  const naamTaal = poi.namelang ? labelTaal(poi) : null
+  return markeringDelen(tekst, { tekstTaal, naamTaal, stem: stemVoor })
+}
+
 // Opeenvolgende delen met dezelfde basistaal samenvoegen tot één deel (één
 // stem, geen pauze); de taalcode van het laatste deel blijft.
 function voegSamen(delen) {
@@ -133,7 +164,8 @@ function afstandDeel(afstand) {
  * - klokrichting ("Op 3 uur.") in de taal van het toestel, als die richting
  *   bekend is en er een vertaling voor die taal is (taal.js, klokZin);
  * - naam, in de taal van het label, als die niet al in de toelichting staat;
- * - toelichting, in de taal van die tekst.
+ * - toelichting, in de taal van die tekst; bij een eigen POI met markering
+ *   per gemarkeerd stuk de stem van zijn taal (0.37.0-beta, MK1c).
  * Zonder toelichting: naam en dan klokrichting (de bel zegt anders niets).
  * Ligt de POI verder dan AFSTAND_NOEMEN_M weg (0.19.3): afstand in plaats van
  * de klokrichting, dan altijd de naam, dan de toelichting.
@@ -149,21 +181,21 @@ function afstandDeel(afstand) {
 export function voorleesDelen(poi, samenvattingen, klok, afstand = null) {
   const entry = samenvattingen ? samenvattingen[poi.id] || null : null
   const beschrijving = toelichtingVan(poi, samenvattingen)
-  const toelichting = beschrijving ? { tekst: beschrijving, lang: toelichtingTaal(poi, entry) } : null
+  const tekstTaal = beschrijving ? toelichtingTaal(poi, entry) : null
+  const toelichting = beschrijving ? toelichtingDelen(poi, beschrijving, tekstTaal) : []
   const naam = naamZin(poi.label)
-  const naamDelen = naam
-    ? metCategorie(poi, { tekst: naam, lang: labelTaal(poi, toelichting && toelichting.lang) })
-    : []
+  const naamDelen = naam ? metCategorie(poi, { tekst: naam, lang: labelTaal(poi, tekstTaal) }) : []
   const ver = afstandDeel(afstand)
   if (ver) {
-    return voegSamen([ver, ...naamDelen, toelichting].filter(Boolean))
+    return voegSamen([ver, ...naamDelen, ...toelichting].filter(Boolean))
   }
   const richting = klokZin(klok)
-  if (!toelichting) {
+  if (toelichting.length === 0) {
     return voegSamen([...naamDelen, richting].filter(Boolean))
   }
-  const metNaam = naamDelen.length > 0 && !naamInTekst(poi.label, beschrijving) ? naamDelen : []
-  return voegSamen([richting, ...metNaam, toelichting].filter(Boolean))
+  const leesbaar = poi.eigen ? zonderMarkering(beschrijving) : beschrijving
+  const metNaam = naamDelen.length > 0 && !naamInTekst(poi.label, leesbaar) ? naamDelen : []
+  return voegSamen([richting, ...metNaam, ...toelichting].filter(Boolean))
 }
 
 /**

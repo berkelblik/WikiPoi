@@ -21,6 +21,7 @@ const {
   audioOpening,
   naamInTekst,
   naamZin,
+  leesbareToelichting,
   tekstMetNaam,
   toelichtingVan,
   voorleesDelen,
@@ -180,6 +181,75 @@ test('voorleesDelen: eigen POI met beschrijving zonder naam', () => {
   assert.deepStrictEqual(voorleesDelen(eigen, {}, null), [
     { tekst: 'Picknickplaats. Bankjes aan de Berkel.', lang: 'nl-NL' },
   ])
+})
+
+// 0.37.0-beta: LV1a (stem uit kolom lang) en markering MK1c.
+test('LV1a: eigen POI leest de tekst met de stem uit de kolom lang', () => {
+  const eigen = { id: 'e2', eigen: true, label: 'Windmühle', description: 'Eine alte Mühle.', lang: 'de' }
+  assert.deepStrictEqual(voorleesDelen(eigen, {}, null), [
+    { tekst: 'Windmühle.', lang: 'nl-NL' },
+    { tekst: 'Eine alte Mühle.', lang: 'de' },
+  ])
+  // Zelfde taal als het toestel: stem van het toestel; leeg: zoals vroeger.
+  assert.deepStrictEqual(voorleesDelen({ ...eigen, description: 'Een molen.', lang: 'nl' }, {}, null), [
+    { tekst: 'Windmühle. Een molen.', lang: 'nl-NL' },
+  ])
+  assert.deepStrictEqual(voorleesDelen({ ...eigen, description: 'Een molen.', lang: '' }, {}, null), [
+    { tekst: 'Windmühle. Een molen.', lang: 'nl-NL' },
+  ])
+})
+
+test('MK1c: proefzin 1 (lang nl, namelang fr)', () => {
+  const p = {
+    id: 'e3',
+    eigen: true,
+    label: 'Charleville-Mézières',
+    labelLanguage: 'fr',
+    namelang: 'fr',
+    lang: 'nl',
+    description: 'In deze stad met de naam [Charleville-Mézières] kan je een [{fr}tasse de thé] drinken.',
+  }
+  // Naam staat (zonder haakjes) al in de tekst → niet dubbel.
+  assert.deepStrictEqual(voorleesDelen(p, {}, 3), [
+    { tekst: 'Op 3 uur. In deze stad met de naam', lang: 'nl-NL' },
+    { tekst: 'Charleville-Mézières', lang: 'fr' },
+    { tekst: 'kan je een', lang: 'nl-NL' },
+    { tekst: 'tasse de thé', lang: 'fr' },
+    { tekst: 'drinken.', lang: 'nl-NL' },
+  ])
+})
+
+test('MK1c: proefzin 2 (twee talen) en buren in dezelfde taal samen', () => {
+  const p = {
+    id: 'e4',
+    eigen: true,
+    label: 'Patton',
+    lang: 'nl',
+    description: 'hier in [{fr}Bastogne] staat u voor het [{en}statue of the chief commander] ofwel generaal Patton',
+  }
+  assert.deepStrictEqual(voorleesDelen(p, {}, null), [
+    { tekst: 'hier in', lang: 'nl-NL' },
+    { tekst: 'Bastogne', lang: 'fr' },
+    { tekst: 'staat u voor het', lang: 'nl-NL' },
+    { tekst: 'statue of the chief commander', lang: 'en' },
+    { tekst: 'ofwel generaal Patton', lang: 'nl-NL' },
+  ])
+  const samen = { ...p, label: 'Markt', description: '[{fr}Place] [{fr}du Marché] is mooi.' }
+  assert.deepStrictEqual(voorleesDelen(samen, {}, null), [
+    { tekst: 'Markt.', lang: 'nl-NL' },
+    { tekst: 'Place du Marché', lang: 'fr' },
+    { tekst: 'is mooi.', lang: 'nl-NL' },
+  ])
+})
+
+test('markering alleen bij eigen POI\'s; leesbareToelichting zonder haakjes', () => {
+  const wiki = { id: 'w9', label: 'X', description: 'Tekst [{fr}a] b.' }
+  assert.deepStrictEqual(voorleesDelen(wiki, {}, null), [{ tekst: 'X. Tekst [{fr}a] b.', lang: 'nl-NL' }])
+  assert.strictEqual(leesbareToelichting(wiki, {}), 'Tekst [{fr}a] b.')
+  const eigen = { ...wiki, eigen: true }
+  assert.strictEqual(leesbareToelichting(eigen, {}), 'Tekst a b.')
+  // Export (toelichtingVan) houdt de haakjes (MK4a).
+  assert.strictEqual(toelichtingVan(eigen, {}), 'Tekst [{fr}a] b.')
 })
 
 // 0.19.3, T3b: afstand in de aankondiging.

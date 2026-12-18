@@ -20,7 +20,7 @@
  * - Tegoed (E9a): character_count / character_limit; te weinig → alleen de
  *   eerste POI's langs de route die passen (kiesBinnenTegoed), of afzien.
  */
-import { tekstMetNaam, toelichtingVan } from './onderweg/voorleestekst.js'
+import { leesbareToelichting, tekstMetNaam } from './onderweg/voorleestekst.js'
 
 export const ELEVEN_SLEUTEL = 'wikipoi.elevenlabs'
 export const API = 'https://api.elevenlabs.io'
@@ -280,7 +280,7 @@ export async function maakStem(tekst, stem, sleutel, http) {
 /** Wat ElevenLabs bij een POI uitspreekt: naam + toelichting, of '' zonder toelichting. */
 export function elevenTekst(poi, samenvattingen) {
   if (!poi) return ''
-  return tekstMetNaam(poi.label, toelichtingVan(poi, samenvattingen))
+  return tekstMetNaam(poi.label, leesbareToelichting(poi, samenvattingen))
 }
 
 // FNV-1a 32 bits met een eigen beginwaarde, als hex.

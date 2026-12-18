@@ -53,4 +53,12 @@ test('eigen POI met namelang: naam met die stem (NW3a), zonder: telefoontaal', (
   assert.strictEqual(labelTaal({ eigen: true }, 'de'), 'nl-NL')
 })
 
+test('toelichtingTaal: eigen POI met kolom lang (0.37.0-beta, LV1a)', () => {
+  assert.strictEqual(toelichtingTaal({ eigen: true, lang: 'de' }, null), 'de')
+  assert.strictEqual(toelichtingTaal({ eigen: true, lang: 'nl' }, null), 'nl-NL')
+  assert.strictEqual(toelichtingTaal({ eigen: true, lang: '' }, null), 'nl-NL')
+  // Alleen bij eigen POI's.
+  assert.strictEqual(toelichtingTaal({ lang: 'de' }, null), 'nl-NL')
+})
+
 console.log(`${geslaagd} tests geslaagd.`)

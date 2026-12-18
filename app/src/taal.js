@@ -66,6 +66,7 @@ function bruikbaar(code) {
  *   gemeente-terugval): die taal;
  * - met samenvatting: de taal van het Wikipedia-artikel;
  * - anders: de taal van de Wikidata-omschrijving (xml:lang);
+ * - eigen POI: de taal uit de kolom lang van de CSV (0.37.0-beta, LV1a);
  * - onbekend: de taal van de telefoon.
  *
  * @param {object} poi
@@ -82,6 +83,10 @@ export function toelichtingTaal(poi, entry) {
   } else {
     const t = bruikbaar(poi.descriptionLanguage)
     if (t) return t
+    // Eigen POI (0.37.0-beta, LV1a): taal uit de kolom lang van de CSV. Zelfde
+    // taal als het toestel → de stem van het toestel (met regio, bijv. 'nl-NL').
+    const eigen = poi.eigen ? bruikbaar(poi.lang) : null
+    if (eigen) return basisTaal(eigen) === basisTaal(telefoonTaal()) ? telefoonTaal() : eigen
   }
   return telefoonTaal()
 }

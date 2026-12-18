@@ -35,6 +35,7 @@ import { version as APP_VERSION } from '../package.json'
 // Logboek, updatecontrole, User-Agent en Instellingen gebruiken het volledige nummer.
 const TOON_VERSIE = APP_VERSION.replace(/-beta$/i, '')
 import { toelichtingVan } from './onderweg/voorleestekst.js'
+import { zonderMarkering } from './markering.js'
 import { bekendeNaamTaal, bekendeTekstTaal } from './taal.js'
 import { alleenBijPoi, overlappendeGekozen } from './onderweg/trigger.js'
 import { VERVOER, STANDAARD_VERVOER } from './onderweg/useOnderweg.js'
@@ -2609,7 +2610,10 @@ function App() {
                               {!meldtMee(poi)
                                 ? t('stap6.geenTekstNietMee')
                                 : poi.description
-                                ? t('stap6.omschrijving', { tekst: poi.description })
+                                ? t('stap6.omschrijving', {
+                                    // Eigen POI: zonder haakjes van de markering (0.37.0-beta, MK2a).
+                                    tekst: poi.eigen ? zonderMarkering(poi.description) : poi.description,
+                                  })
                                 : t('stap6.geenOmschrijving')}
                             </p>
                           ) : (

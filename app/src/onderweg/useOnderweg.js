@@ -128,7 +128,7 @@ import { maakPositieFilter, MAX_SNELHEID_KMU, tellersTekst } from './positieFilt
 import { track, segmentenVan } from './track.js'
 import { groteCirkel, triggerAfstand, triggerStraalVan, triggerTekst } from './trigger.js'
 import { t, tIn, bedieningsTaal } from '../vertaal.js'
-import { toelichtingVan } from './voorleestekst.js'
+import { leesbareToelichting } from './voorleestekst.js'
 import { Device } from '@capacitor/device'
 import { Haptics } from '@capacitor/haptics'
 import { maakAccuMeter } from './accu.js'
@@ -1098,7 +1098,7 @@ export function useOnderweg(
     (p) =>
       meldingInhoud(p, {
         opUur: (uur) => t('onderweg.opUur', { uur }).replace(/^[,\s]+/, ''),
-        toelichting: toelichtingVan(p, samenvattingenRef.current),
+        toelichting: leesbareToelichting(p, samenvattingenRef.current),
         komma: bedieningsTaal() !== 'en',
       }),
     []

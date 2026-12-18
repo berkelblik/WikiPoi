@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.36.0-beta · december 2026 · Nederlands**
+**Voor versie 0.37.0-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -391,6 +391,9 @@ van de POI in Wikipedia. Stap 6 meldt dit als "gevonden via de ligging".
   naam geen bepaalde taal, dan krijgt hij de stem van de samenvatting.
 - Eigen POI's: staat in de CSV een kolom **namelang** (bijv. `fr`), dan klinkt de naam met die stem; anders
   met de stem van de telefoontaal (sinds 0.36.0-beta, zie 8.1).
+- Eigen POI's, de **tekst**: klinkt sinds 0.37.0-beta met de stem uit de kolom **lang** (bijv. `de` voor een
+  Duitse tekst); leeg = de stem van de telefoontaal. Losse woorden in een andere taal kun je in de tekst
+  **markeren**, bijv. `[{fr}Bastogne]` (zie 8.1, "Woorden in een andere taal").
 
 ### 6.6 Wat is het categoriewoord ("Iglesia:")?
 
@@ -429,6 +432,7 @@ Sinds 0.33.0-beta kan de naam en de samenvatting ook met een natuurlijke stem va
 | Voorleestaal Fries, 2e keus Nederlands | Heeft een POI een Fries artikel, dan dat; anders het Nederlandse. |
 | Eigen POI's uit een CSV | Altijd de tekst of mp3 uit je CSV; nooit vertaald, geen categoriewoord. |
 | Nederlandse tekst met een **Franse plaatsnaam** erin ("… bij Charleville-Mézières …") | De naam van de POI klinkt met een Franse stem, maar plaatsnamen **in** de tekst leest de Nederlandse stem, met Nederlandse uitspraak. Eén stem spreekt per stuk tekst één taal; dat verandert ook niet met een andere taalcode. Een ElevenLabs-stem herkent zulke namen vaak wel (zie 6.10). |
+| **Eigen POI** met een gemarkeerde plaatsnaam ("… bij [{fr}Charleville-Mézières] …", sinds 0.37.0-beta) | Het gemarkeerde stuk klinkt met een Franse stem, de rest met de stem van de kolom lang. Op het scherm staat de tekst zonder haakjes (zie 8.1). |
 
 ### 6.10 Hoe werkt voorlezen met ElevenLabs?
 
@@ -553,6 +557,34 @@ hem vanaf v1.9.17 op dezelfde manier. Bestanden met 8 of 9 kolommen (zonder lang
 - **pluscode** of **lat/lng** bepaalt de plek (een volledige pluscode gaat voor).
 - **name** = naam, **desc** = de tekst die wordt voorgelezen.
 - **mp3** = optioneel een internetlink naar een geluidsbestand.
+
+**Woorden in een andere taal (markering, sinds 0.37.0-beta).** De tekst (desc) klinkt met de stem van de
+kolom lang. Wil je dat een plaatsnaam of een stukje tekst met een andere stem klinkt, zet het dan tussen
+rechte haken, met de taalcode tussen accolades vooraan:
+
+| In desc | Wat je hoort |
+|---|---|
+| `[{fr}Bastogne]` | "Bastogne" met een Franse stem |
+| `[{en}statue of the chief commander]` | dat stuk met een Engelse stem |
+| `[Charleville-Mézières]` (zonder code) | met de stem van de **naam** (kolom namelang); zonder namelang gewoon met de stem van de tekst |
+
+Voorbeelden (kolom lang `nl`):
+
+```
+In deze stad met de naam [Charleville-Mézières] kan je een [{fr}tasse de thé] drinken.
+hier in [{fr}Bastogne] staat u voor het [{en}statue of the chief commander] ofwel generaal Patton
+```
+
+- Meerdere markeringen en meerdere talen in één tekst mogen. De taalcodes volgen dezelfde afspraak als de
+  kolom lang (`fr`, `en`, `de`, `pt-BR`, …).
+- **Advies: zet altijd de code erbij.** Zonder code volgt het stuk de taal van de naam; bij een Engelse naam
+  klinkt `[Bastogne]` dan Engels. Ook een notitie als `[NB: alleen op zondag]` wordt zo met de stem van de naam
+  gelezen; schrijf zulke notities dus liever met gewone haakjes: `(NB: alleen op zondag)`.
+- Op het scherm, in de melding en bij een ElevenLabs-stem staat de tekst **zonder** haken en codes.
+- Een onbekende taalcode (`[{xx}…]`) of een haak zonder sluithaak wordt gewone tekst; de haken vallen weg.
+- Bij elke stemwissel zit een heel korte pauze; bij losse woorden kan dat iets hakkelig klinken.
+- De export (stap 7) houdt de markering, zodat het bestand na inlezen en opnieuw exporteren gelijk blijft.
+  Alleen bij eigen POI's: teksten uit Wikipedia worden nooit zo gelezen.
 
 ### 8.2 Toevoegen
 
@@ -785,6 +817,11 @@ EuroPoi de kolom lang uit de CSV van WikiPoi (0.35.0-beta of later): een Duitse 
 Duitse stem, de aankondiging blijft in de taal van EuroPoi. Hoor je toch de verkeerde stem, controleer dan
 of de telefoon een stem voor die taal heeft (Android: Instellingen → Tekst-naar-spraak).
 
+**Mijn eigen POI met een Duitse tekst klinkt met een Nederlandse stem. Hoe komt dat?**
+Tot en met 0.36.0-beta las WikiPoi de tekst van een eigen POI altijd met de stem van de telefoontaal. Sinds
+0.37.0-beta gebruikt WikiPoi de kolom **lang** uit je CSV: zet daar `de` en de tekst klinkt Duits. Is de
+kolom leeg, dan blijft het de stem van de telefoontaal.
+
 **Waarom klinkt een Franse plaatsnaam in een Nederlandse tekst niet Frans?**
 Een stem leest een stuk tekst in één taal. Staat "Charleville-Mézières" midden in een Nederlandse zin, dan
 spreekt de Nederlandse stem het uit volgens de Nederlandse regels. De kolom lang (bijv. `nl`) geeft de taal
@@ -792,7 +829,8 @@ van de hele tekst aan en kan daar niets aan veranderen. WikiPoi zelf zegt de **n
 stem van zijn eigen taal (zie 6.5). EuroPoi doet dat vanaf v1.9.17 ook, met de kolom namelang uit de export
 van WikiPoi 0.36.0-beta of nieuwer (zie stap 7); oudere versies zeggen de naam in de taal van EuroPoi. Tips:
 laat in stap 7 **Zonder accenten** uit voor EuroPoi (met é en è klinkt de naam beter dan met "Mezieres"), of
-maak stemmen met ElevenLabs (zie 6.10): die herkent buitenlandse namen vaak wel.
+maak stemmen met ElevenLabs (zie 6.10): die herkent buitenlandse namen vaak wel. In je **eigen** POI's kun je
+een plaatsnaam sinds 0.37.0-beta markeren: `[{fr}Charleville-Mézières]` klinkt dan Frans (zie 8.1).
 
 **Na opslaan in Google Spreadsheets staan de POI's op de verkeerde plek.**
 Google Spreadsheets met de Nederlandse landinstelling leest een punt als duizendtal: lat `51.651384` wordt

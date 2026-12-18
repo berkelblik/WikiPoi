@@ -1,12 +1,26 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 18 december: 0.34.1-beta en 0.35.0-beta (CSV-export) gepubliceerd, 0.35.1-beta (taalcodes) gepubliceerd, daarna handleiding U1, seintje U2 `namelang` aan EuroPoi (EuroPoi v1.9.17) en 0.36.0-beta (namelang) gebouwd; volgende: 0.37.0-beta LV1a + markering MK1c, MK2a–MK6a; 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 18 december: 0.34.1-beta en 0.35.0-beta (CSV-export) gepubliceerd, 0.35.1-beta (taalcodes) gepubliceerd, daarna handleiding U1, seintje U2 `namelang` aan EuroPoi (EuroPoi v1.9.17) en 0.36.0-beta (namelang) gebouwd; 0.37.0-beta (LV1a + markering MK1c, MK2a–MK6a) gebouwd; 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
-- **VOLGENDE STAP (Peter, 18 dec): 0.37.0-beta — stem per stuk tekst bij eigen POI's (LV1a + MK1c, MK2a–MK6a).** Voorstel met
-  advies; Peter: "zet het in de overdracht". In de nieuwe chat de keuzes kort bevestigen en dan bouwen.
+- **0.37.0-beta GEBOUWD (18 dec, cloudsessie), akkoord Peter "akkoord met advies" (LV1a, MK1c, MK2a–MK6a).** Nieuw:
+  `app/src/markering.js` + `test-markering.js` (13 controles); taal.js (LV1a), voorleestekst.js (`toelichtingDelen`,
+  `leesbareToelichting`), elevenlabs.js (`elevenTekst` zonder haakjes), useOnderweg.js (melding), App.jsx (stap 6);
+  tests test-taal +1, test-voorleestekst +4, test-elevenlabs +1. Gecontroleerd in de cloud: 41 tests, oxlint (geen nieuwe
+  meldingen), build, klikproef web 360 px (GPX bij Almen + CSV met de proefzinnen, simulatie ×10, nep-speechSynthesis):
+  `Op 12 uur. In deze stad met de naam` nl-NL · `Charleville-Mézières` fr · `kan je een` nl-NL · `tasse de thé` fr ·
+  `drinken.` nl-NL; `hier in` nl-NL · `Bastogne` fr · `staat u voor het` nl-NL · `statue of the chief commander` en ·
+  `ofwel generaal Patton` nl-NL; molen met lang `de`: `Eine alte Mühle in Almen.` de (`[{xx}…]` en los `[` → gewone tekst);
+  geen haakjes op het scherm; export → inlezen → export byte-voor-byte gelijk. **Niet** getest: APK, uitspraak/pauzes op de
+  telefoon, ElevenLabs met markering, melding met het scherm uit. Releasetekst `docs/release/0.37.0-beta.md`; handleiding
+  6.5, 6.9, 8.1 ("Woorden in een andere taal"), §15 (+1 vraag, 1 aangevuld). Peter: `git pull`, APK bouwen zonder
+  `npm version` (versionCode 3700), proef met de proefzinnen hieronder (eigen CSV), let op hakkelen bij stemwissels.
+  Infodocument voor EuroPoi (MK4a/MK6a, verzoek met keuzes EM1a/EM1b, EM2a, EM3a, EM4a; Peter geeft het door):
+  https://claude.ai/artifact/N99LESB9BvsvVBp5hufo8M
+- **Voorstel 0.37.0-beta (Peter, 18 dec): stem per stuk tekst bij eigen POI's (LV1a + MK1c, MK2a–MK6a).** Voorstel met
+  advies; Peter: "zet het in de overdracht"; in de volgende chat bevestigd ("akkoord met advies") en gebouwd.
   Aanleiding: vraag Peter of een Franse term in desc Frans klinkt als namelang `fr` is → nee (namelang geldt alleen voor de
   naam). Bij het nakijken gevonden: **eigen POI's gebruiken de kolom `lang` niet voor de stem**: `toelichtingTaal` (taal.js)
   kijkt naar `entry.summary.lang` / `descriptionLanguage`, eigen POI's hebben geen van beide → altijd de telefoontaal

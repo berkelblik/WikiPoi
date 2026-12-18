@@ -188,6 +188,9 @@ test('tekst per POI (E2a): naam + toelichting zoals de export; eigen mp3 en zond
   assert.strictEqual(E.elevenTekst(pois[0], samenvattingen), 'De Hervormde kerk is een kerk in Almen.')
   assert.strictEqual(E.elevenTekst(pois[2], samenvattingen), 'Molen. Een korenmolen uit 1850.')
   assert.strictEqual(E.elevenTekst(pois[4], samenvattingen), '')
+  // Markering (0.37.0-beta, MK3a): eigen POI zonder haakjes; sleutel verandert alleen met haakjes.
+  const markering = { id: 'm1', eigen: true, label: 'Bastogne', description: 'Hier in [{fr}Bastogne] staat een tank.' }
+  assert.strictEqual(E.elevenTekst(markering, {}), 'Hier in Bastogne staat een tank.')
   const k = E.kandidaten(pois, samenvattingen, 'stem1', new Set())
   assert.deepStrictEqual(
     k.map((x) => x.id),
