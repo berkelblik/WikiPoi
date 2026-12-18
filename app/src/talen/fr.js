@@ -386,6 +386,19 @@ export default {
       meer: '« {bestand} » ({aantal} POI) est prêt à être partagé ou enregistré.',
     },
     'stap7.geannuleerd': 'Partage annulé. Touchez à nouveau le bouton pour partager quand même le fichier.',
+    'stap7.zonderAccenten': 'Sans accents (pour Google Sheets)',
+    'stap7.zonderAccentenUitleg':
+      'À activer uniquement si vous voulez ouvrir ou modifier le fichier dans Google Sheets : les lettres comme ü et é y deviennent illisibles. Windmühle devient Windmuehle, église devient eglise. Laissez désactivé pour EuroPoi.',
+    'stap7.stemmen': {
+      een: 'Joindre la voix générée ({aantal} mp3)',
+      meer: 'Joindre les voix générées ({aantal} mp3)',
+    },
+    'stap7.stemmenUitleg':
+      'Les voix ElevenLabs sont jointes sous forme de fichiers mp3 séparés, nommés d’après le code plus. Dans EuroPoi, associez-les avec « Bulk audio ».',
+    'stap7.stemmenMee': {
+      een: 'Avec {aantal} mp3 (ElevenLabs).',
+      meer: 'Avec {aantal} mp3 (ElevenLabs).',
+    },
 
     // ---- Étape 8 (en-tête) ----
     'stap8.titel': 'En route',

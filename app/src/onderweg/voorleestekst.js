@@ -72,9 +72,10 @@ export function naamZin(naam) {
 }
 
 /**
- * Tekst voor de CSV-export (desc): "Naam. Toelichting" als de naam niet al
- * in de toelichting staat. Zonder toelichting leeg (EuroPoi leest dan zelf
- * de naam).
+ * "Naam. Toelichting" als de naam niet al in de toelichting staat; zonder
+ * toelichting leeg. Tekst van de ElevenLabs-stem (elevenTekst). Tot 0.34.1-beta
+ * ook de kolom desc van de CSV-export; sinds 0.35.0-beta (X4a) alleen de
+ * toelichting, want EuroPoi zegt de naam zelf al.
  *
  * @param {string} naam
  * @param {string} toelichting

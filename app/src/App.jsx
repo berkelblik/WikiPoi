@@ -34,7 +34,8 @@ import { version as APP_VERSION } from '../package.json'
 // Getoonde versie in de kop en bij Over zonder "-beta": daar staat al "· bèta" achter (0.30.0-beta).
 // Logboek, updatecontrole, User-Agent en Instellingen gebruiken het volledige nummer.
 const TOON_VERSIE = APP_VERSION.replace(/-beta$/i, '')
-import { tekstMetNaam, toelichtingVan } from './onderweg/voorleestekst.js'
+import { toelichtingVan } from './onderweg/voorleestekst.js'
+import { basisTaal, toelichtingTaal } from './taal.js'
 import { alleenBijPoi, overlappendeGekozen } from './onderweg/trigger.js'
 import { VERVOER, STANDAARD_VERVOER } from './onderweg/useOnderweg.js'
 import Welkom from './over/Welkom.jsx'
@@ -77,7 +78,8 @@ import { KeepAwake } from '@capacitor-community/keep-awake'
 import { actieveDeeplSleutel, deeplHttp } from './deeplHttp.js'
 import ElevenStap6 from './ElevenStap6.jsx'
 import { actieveEleven } from './elevenlabsHttp.js'
-import { laadStemmen } from './onderweg/elevenOpslag.js'
+import { laadStemmen, luister as luisterStemmen, huidigeStand as stemStand, kopieerVoorExport } from './onderweg/elevenOpslag.js'
+import { leesEleven, stemmenVoorExport, stemBestandsnaam } from './elevenlabs.js'
 // Eigen icoon in de kop (0.26.1, i.p.v. de gele "W"); bron: resources/icoon.svg.
 import appIcoon from './assets/icoon.svg'
 import { basis, taalNaam, voorleesTalen, volgordeVoorPoi, routeVolgorde, volgordeTekst, lijstTekst } from './taalvolgorde.js'
@@ -265,9 +267,11 @@ function routeNameFromFileName(fileName) {
 }
 
 // Bestandsnaam voor de CSV, zonder tekens die Windows/Android weigeren.
-function csvFileName(routeName) {
+// Zonder accenten (0.35.0-beta, X9b) ook de bestandsnaam, met "-zonder-accenten".
+function csvFileName(routeName, zonderAccenten = false) {
   const safe = routeName.replace(/[\\/:*?"<>|]+/g, '-').trim()
-  return (safe || 'wikipoi') + '.csv'
+  if (!zonderAccenten) return (safe || 'wikipoi') + '.csv'
+  return (window.EuroPoiCsv.zonderAccenten(safe) || 'wikipoi') + '-zonder-accenten.csv'
 }
 
 // Rechts in de kop van een in- en uitklapbare lijst (0.25.1, K3b): woord +
@@ -365,6 +369,13 @@ function App() {
   // POI's zonder tekst (alleen naam of korte Wikidata-omschrijving) toch
   // melden en exporteren (0.12.0)? Standaard niet.
   const [ookZonderTekst, setOokZonderTekst] = useState(() => instellingen.ookZonderTekst)
+  // Stap 7 (0.35.0-beta): CSV zonder accenten voor Google Spreadsheets (X9b,
+  // standaard uit) en de ElevenLabs-stemmen als mp3 meesturen (X6a, standaard aan).
+  const [csvZonderAccenten, setCsvZonderAccenten] = useState(false)
+  const [stemmenMee, setStemmenMee] = useState(true)
+  // Bewaarde ElevenLabs-stemmen (voor het aantal bij stap 7).
+  const [stemmenStand, setStemmenStand] = useState(() => stemStand())
+  useEffect(() => luisterStemmen(setStemmenStand), [])
   // Zelf gekozen POI's (0.19.4, S1a–S5a): POI's die vanzelf niet meedoen
   // (buiten de corridor, eigen POI te ver, zonder tekst) en die de gebruiker
   // bij stap 5 toch heeft aangevinkt. { [id]: true }; geldt tot een nieuwe
@@ -687,6 +698,12 @@ function App() {
   // CSV komen (dezelfde keuze als exportCsv), niet alle POI's in de corridor.
   const exportCount = corridorPois.filter(meldtMee).length
   const exportZonderTekst = corridorPois.length - exportCount
+  // Gemaakte ElevenLabs-stemmen die met de CSV mee kunnen (X6a; alleen in de app).
+  const exportStemmen = isNative
+    ? stemmenVoorExport(corridorPois.filter(meldtMee), summariesById, leesEleven(), (k) =>
+        stemmenStand.sleutels.has(k)
+      )
+    : []
   // Doet vanzelf mee (zonder vinkje): binnen de corridor en met tekst (of
   // 'ook zonder tekst'). De rest staat in het kader "Niet opgenomen".
   const meldtVanzelf = (p) => p.inCorridor && (ookZonderTekst || heeftTekst(p, summariesById))
@@ -924,6 +941,8 @@ function App() {
             lng: p.lng,
             description: p.desc,
             mp3: p.mp3,
+            // Taal van de beschrijving (0.35.0-beta, X7a): gaat ongewijzigd mee in de export.
+            lang: p.lang || '',
             // Triggerstraal uit de CSV (0.19.1): > 0 gaat voor die van de
             // vervoerwijze; 0 = die van de vervoerwijze.
             radius: p.radius > 0 ? p.radius : 0,
@@ -1667,8 +1686,13 @@ function App() {
       // POI's hun eigen beschrijving. Staat de naam er niet in, dan komt hij
       // ervóór ("Naam. Toelichting", 0.13.0), zodat ook EuroPoi hem noemt.
       // Leeg blijft leeg: EuroPoi leest dan zelf de naam.
+      // X4a (0.35.0-beta): de naam niet meer vóór de tekst: EuroPoi zegt de
+      // naam zelf al ("Naam. Op 80 meter. Op 2 uur.") en leest dan desc.
+      // X7a: kolom lang = taal van de tekst (eigen POI's: uit hun CSV).
       const rows = exportPois.map((p) => {
-        const desc = tekstMetNaam(p.label, toelichtingVan(p, summaries))
+        const desc = toelichtingVan(p, summaries)
+        const entry = summaries[p.id] || null
+        const lang = !desc ? '' : p.eigen ? p.lang || '' : basisTaal(toelichtingTaal(p, entry))
         return {
           lat: p.lat,
           lng: p.lng,
@@ -1680,14 +1704,32 @@ function App() {
           // Eigen pluscode ongewijzigd mee (0.19.2, PC4); anders berekend.
           pluscode: p.eigen ? p.pluscode || '' : '',
           mp3: p.eigen ? p.mp3 || '' : '',
+          lang,
         }
       })
       // Met BOM, zodat ook spreadsheetprogramma's (Excel) de tekens goed
       // tonen; EuroPoi leest het bestand met of zonder BOM.
-      const csvText = window.EuroPoiCsv.toEuroPoiCsvWithBom(rows)
-      const fileName = csvFileName(category)
+      // X9b: zonder accenten ook zonder BOM (alleen ASCII; Google Spreadsheets
+      // toonde de BOM als "ï»¿" vóór "lat"). De gewone CSV houdt de BOM.
+      const csvText = csvZonderAccenten
+        ? window.EuroPoiCsv.toEuroPoiCsv(rows, { zonderAccenten: true })
+        : window.EuroPoiCsv.toEuroPoiCsvWithBom(rows)
+      const fileName = csvFileName(category, csvZonderAccenten)
       if (isNative) {
-        await shareCsvNative(csvText, fileName, rows.length)
+        // X6a: gemaakte stemmen als <pluscode>.mp3 mee, voor "Bulk audio" in
+        // EuroPoi (zelfde pluscode als in de CSV).
+        let stemmen = []
+        if (stemmenMee) {
+          const rijVan = new Map(exportPois.map((p, i) => [p.id, rows[i]]))
+          const lijst = stemmenVoorExport(exportPois, summaries, leesEleven(), (k) => stemStand().sleutels.has(k))
+            .map((x) => ({
+              sleutel: x.sleutel,
+              naam: stemBestandsnaam(window.EuroPoiCsv.exportPluscode(rijVan.get(x.poi.id))),
+            }))
+            .filter((x) => x.naam)
+          if (lijst.length > 0) stemmen = (await kopieerVoorExport(lijst)).uris
+        }
+        await shareCsvNative(csvText, fileName, rows.length, stemmen)
         return
       }
       const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' })
@@ -1709,7 +1751,7 @@ function App() {
   // Daarom het bestand in de cache van de app zetten en het Android-
   // deelmenu openen; de gebruiker kiest zelf waarheen (Bestanden, Drive,
   // e-mail, WhatsApp, of een app zoals EuroPoi die CSV-bestanden aanneemt).
-  async function shareCsvNative(csvText, fileName, count) {
+  async function shareCsvNative(csvText, fileName, count, stemmen = []) {
     const written = await Filesystem.writeFile({
       path: fileName,
       data: csvText,
@@ -1719,10 +1761,12 @@ function App() {
     try {
       await Share.share({
         title: fileName,
-        files: [written.uri],
+        files: [written.uri, ...stemmen],
         dialogTitle: t('stap7.delenTitel'),
       })
-      setExportMessage(t('stap7.aangeboden', { bestand: fileName, aantal: count }))
+      let melding = t('stap7.aangeboden', { bestand: fileName, aantal: count })
+      if (stemmen.length > 0) melding += ' ' + t('stap7.stemmenMee', { aantal: stemmen.length })
+      setExportMessage(melding)
     } catch (err) {
       const text = err && err.message ? err.message : String(err)
       if (/cancel/i.test(text)) {
@@ -2612,6 +2656,24 @@ function App() {
           )}
           {summaryMissingPois.length > 0 && (
             <p className="muted">{t('stap7.eerstOphalen', { aantal: summaryMissingPois.length })}</p>
+          )}
+          <label className="toggle-row">
+            <input type="checkbox" checked={csvZonderAccenten} onChange={() => setCsvZonderAccenten((v) => !v)} />
+            <span>
+              {t('stap7.zonderAccenten')}
+              <br />
+              <span className="muted">{t('stap7.zonderAccentenUitleg')}</span>
+            </span>
+          </label>
+          {exportStemmen.length > 0 && (
+            <label className="toggle-row">
+              <input type="checkbox" checked={stemmenMee} onChange={() => setStemmenMee((v) => !v)} />
+              <span>
+                {t('stap7.stemmen', { aantal: exportStemmen.length })}
+                <br />
+                <span className="muted">{t('stap7.stemmenUitleg')}</span>
+              </span>
+            </label>
           )}
           <button
             type="button"

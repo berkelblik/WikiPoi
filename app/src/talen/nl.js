@@ -364,6 +364,19 @@ export default {
       meer: "\"{bestand}\" ({aantal} POI's) is aangeboden om te delen of op te slaan.",
     },
     'stap7.geannuleerd': 'Delen geannuleerd. Druk opnieuw op de knop om het bestand alsnog te delen.',
+    'stap7.zonderAccenten': 'Zonder accenten (voor Google Spreadsheets)',
+    'stap7.zonderAccentenUitleg':
+      'Alleen aanzetten als je het bestand in Google Spreadsheets wilt bekijken of bewerken: daar worden letters als ü en é onleesbaar. Windmühle wordt Windmuehle, église wordt eglise. Voor EuroPoi uit laten.',
+    'stap7.stemmen': {
+      een: 'Gemaakte stem meesturen ({aantal} mp3)',
+      meer: "Gemaakte stemmen meesturen ({aantal} mp3's)",
+    },
+    'stap7.stemmenUitleg':
+      'De ElevenLabs-stemmen gaan als losse mp3-bestanden mee, met de pluscode als naam. In EuroPoi koppel je ze met "Bulk audio".',
+    'stap7.stemmenMee': {
+      een: 'Met {aantal} mp3 (ElevenLabs).',
+      meer: "Met {aantal} mp3's (ElevenLabs).",
+    },
 
     // ---- Stap 8 (kop) ----
     'stap8.titel': 'Onderweg',

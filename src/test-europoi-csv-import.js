@@ -202,7 +202,48 @@ const MP3 = 'https://www.spannendegeschiedenis.nl/wp-content/uploads/2021/05/B-8
     { lat: 51.8358125, lng: 5.0328125, name: 'B', desc: '', pluscode: 'R2PM+84' },
   ]);
   check('11l export eigen pluscode', /^52\.169412;6\.275172;"9F48579G\+Q37";/m.test(csv), csv);
-  check('11m export korte code vervangen', /^51\.835813;5\.032813;"9F37R2PM\+84";/m.test(csv), csv);
+  check('11m export korte code vervangen (11 tekens, X5a)', /^51\.835813;5\.032813;"9F37R2PM\+84[23456789CFGHJMPQRVWX]";/m.test(csv), csv);
+}
+
+// ---- 12. Export voor EuroPoi (0.35.0-beta: X5a, X7a, X9b) ----
+{
+  const { zonderAccenten, toEuroPoiCsv, OLC } = require('./europoi-csv.js');
+  // X9b: accenten weg, Duitse schrijfwijze, leestekens.
+  check('12a Windmühle', zonderAccenten('Windmühle') === 'Windmuehle', zonderAccenten('Windmühle'));
+  check('12b Frans', zonderAccenten('Église Saint-Étienne, château') === 'Eglise Saint-Etienne, chateau');
+  check('12c ß en hoofdletters', zonderAccenten('Straße Ölmühle Ärger') === 'Strasse Oelmuehle Aerger');
+  check('12d leestekens', zonderAccenten('l’église “oud” – 1900…') === "l'eglise \"oud\" - 1900...");
+  check('12e overige talen', zonderAccenten('Ærøskøbing, Łódź, Ñandú, Smørrebrød') === 'Aeroskobing, Lodz, Nandu, Smorrebrod',
+    zonderAccenten('Ærøskøbing, Łódź, Ñandú, Smørrebrød'));
+  check('12f ander schrift blijft', zonderAccenten('Αθήνα Москва') === 'Αθηνα Москва', zonderAccenten('Αθήνα Москва'));
+  check('12g leeg', zonderAccenten('') === '' && zonderAccenten(null) === '');
+  // X7a: kolom lang; X5a: 11 tekens; X9b alleen met de optie.
+  const rows = [
+    { lat: 52.15, lng: 6.3, name: 'Windmühle Heintrop', desc: 'Die Mühle „Heintrop“ …', category: 'Prag', lang: 'de' },
+    { lat: 52.150001, lng: 6.300001, name: 'Monument', desc: 'Tekst.', category: 'Prag', lang: 'nl-NL' },
+    { lat: 52.2, lng: 6.2, name: 'Zonder taal', desc: '', lang: 'onzin!' },
+  ];
+  const gewoon = toEuroPoiCsv(rows);
+  const regels = gewoon.split('\r\n');
+  check('12h kopregel met lang', regels[0] === 'lat;lng;pluscode;name;desc;category;radius;mp3;lang', regels[0]);
+  check('12i lang de', regels[1].endsWith(';"de"') && regels[2].endsWith(';"nl-NL"') && regels[3].endsWith(';""'), gewoon);
+  check('12j accenten blijven zonder optie', regels[1].includes('"Windmühle Heintrop"'), regels[1]);
+  const code1 = regels[1].split(';')[2].replace(/"/g, '');
+  const code2 = regels[2].split(';')[2].replace(/"/g, '');
+  check('12k pluscode 11 tekens', /^[23456789CFGHJMPQRVWX]{8}\+[23456789CFGHJMPQRVWX]{3}$/.test(code1), code1);
+  check('12l tweede pluscode ook 11 tekens', code2.length === 12, code2);
+  const kerk = OLC.encode(52.1000, 6.3000, 11);
+  const monument = OLC.encode(52.10006, 6.3000, 11); // ± 7 m noordelijker
+  check('12m kerk en monument 7 m uit elkaar: aparte codes', kerk !== monument && kerk.slice(0, 11) === monument.slice(0, 11), kerk + ' ' + monument);
+  const zonder = toEuroPoiCsv(rows, { zonderAccenten: true }).split('\r\n');
+  check('12n zonder accenten', zonder[1].includes('"Windmuehle Heintrop";"Die Muehle ""Heintrop"" ...";"Prag"'), zonder[1]);
+  // Eigen import leest de eigen export terug, met lang (round trip).
+  const terug = fromEuroPoiCsv(toEuroPoiCsvWithBom(rows));
+  check('12o round trip lang', terug.pois.length === 3 && terug.pois[0].lang === 'de' && terug.pois[2].lang === '', JSON.stringify(terug.pois.map((p) => p.lang)));
+  check('12p round trip positie lat/lng', terug.pois[0].bron === 'beide' && terug.pois[0].lat === 52.15, JSON.stringify(terug.pois[0]));
+  // Oude bestanden zonder lang blijven werken.
+  const oud = fromEuroPoiCsv('lat;lng;pluscode;name;desc;category;radius;mp3\n52.1;6.3;"";"A";"x";"";0;""\n');
+  check('12q oud bestand zonder lang', oud.pois.length === 1 && oud.pois[0].lang === '', JSON.stringify(oud));
 }
 
 if (failures > 0) {

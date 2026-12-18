@@ -384,6 +384,19 @@ export default {
       meer: '«{bestand}» ({aantal} POI) è pronto da condividere o salvare.',
     },
     'stap7.geannuleerd': 'Condivisione annullata. Premi di nuovo il pulsante per condividere il file.',
+    'stap7.zonderAccenten': 'Senza accenti (per Fogli Google)',
+    'stap7.zonderAccentenUitleg':
+      'Attivalo solo se vuoi aprire o modificare il file in Fogli Google: lì lettere come ü ed é diventano illeggibili. Windmühle diventa Windmuehle, église diventa eglise. Lascialo disattivato per EuroPoi.',
+    'stap7.stemmen': {
+      een: 'Allega la voce generata ({aantal} mp3)',
+      meer: 'Allega le voci generate ({aantal} mp3)',
+    },
+    'stap7.stemmenUitleg':
+      'Le voci ElevenLabs vengono allegate come file mp3 separati, con il plus code come nome. In EuroPoi collegale con «Bulk audio».',
+    'stap7.stemmenMee': {
+      een: 'Con {aantal} mp3 (ElevenLabs).',
+      meer: 'Con {aantal} mp3 (ElevenLabs).',
+    },
 
     // ---- Passo 8 (intestazione) ----
     'stap8.titel': 'In viaggio',

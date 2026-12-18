@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 17 december 2026, versie **0.34.1-beta** gebouwd (scherm aan tijdens het zoeken, mislukte DeepL-vertaling opnieuw); 0.34.0-beta gepubliceerd 17 dec (routes langer dan 150 km in stukken van ± 25 km zoeken; Arnhem–Praag gaf niets); 0.33.3-beta gepubliceerd (mp3 en ElevenLabs-stem met het scherm uit: adres https://localhost herkend; proefrit 9 dec geslaagd); 0.33.2-beta gepubliceerd 8 dec (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 18 december 2026, versie **0.35.0-beta** gebouwd (CSV-export voor EuroPoi: X4a–X9b); 0.34.1-beta gepubliceerd 18 dec (scherm aan tijdens het zoeken, mislukte DeepL-vertaling opnieuw; proef geslaagd); 0.34.0-beta gepubliceerd 17 dec (routes langer dan 150 km in stukken van ± 25 km zoeken; Arnhem–Praag gaf niets); 0.33.3-beta gepubliceerd (mp3 en ElevenLabs-stem met het scherm uit: adres https://localhost herkend; proefrit 9 dec geslaagd); 0.33.2-beta gepubliceerd 8 dec (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -314,6 +314,20 @@ foutmeldingen in gewone taal + Api-User-Agent).
 - **Vertaling opnieuw** (0.34.1-beta, S2a): `nogTeVertalen`/`zonderVertaalFout` (deepl.js, getest); `vertaalOpnieuwIds`
   en `vertaalMisluktOpnieuw` in App.jsx; aangeroepen vanuit `fetchMissingSummaries` (stap 6 "Opnieuw proberen", Route
   starten, export). Soort 'taal' niet opnieuw. Eigen POI's uit een CSV worden nooit vertaald.
+- **CSV-export voor EuroPoi** (0.35.0-beta, X4a–X9b; Peter 18 dec; vergeleken met EuroPoi `useGpx.js` `importCSV`,
+  `useTrigger.js`, `audioEngine.js`, `geoUtils.js` `decPlus`): EuroPoi zegt zelf "Naam. Op 80 meter. Op 2 uur." en leest
+  dan desc; sleutel van een POI = genormaliseerde pluscode (zelfde code → samengevoegd, ook met bestaande POI's); positie
+  uit de pluscode (hoekpunt, eerste 10 tekens), lat/lng genegeerd; stem = EuroPoi-bedieningstaal; "Bulk audio" koppelt
+  mp3's op pluscode-bestandsnaam (alleen letters/cijfers vergeleken). WikiPoi: X4a desc = `toelichtingVan` zonder naam
+  (`tekstMetNaam` blijft voor `elevenTekst`: anders veranderen de stemsleutels); X5a `exportPluscode` (europoi-csv.js)
+  11 tekens (`EXPORT_CODE_LENGTH`) uit de afgeronde lat/lng, eigen volledige pluscode ongewijzigd; X7a kolom `lang`
+  (laatste kolom; `basisTaal(toelichtingTaal(p, entry))`, eigen POI's `p.lang` uit hun CSV, leeg zonder tekst),
+  `fromEuroPoiCsv` leest `lang`; X6a `stemmenVoorExport`/`stemBestandsnaam` (elevenlabs.js, ook als ElevenLabs uit
+  staat) + `kopieerVoorExport` (elevenOpslag.js, Cache `eleven-export/<PLUSCODE>.mp3`) → mee in `Share.share` (vinkje
+  `stemmenMee`, alleen in de app en alleen met gemaakte stemmen); X9b vinkje `csvZonderAccenten` (standaard uit):
+  `zonderAccenten` (ü → ue, ß → ss, é → e, ’ → '), zonder BOM, bestandsnaam `-zonder-accenten.csv`. X8a: seintjes voor
+  EuroPoi (positie uit lat/lng of midden van het vakje; kolom lang voor de stem). Teksten `stap7.zonderAccenten*`,
+  `stap7.stemmen*`.
 - **Simulatie en track** (0.30.7-beta, S3a): `track.begin(bron, { bewaren: false })` bij de simulatie: alleen in het
   geheugen, de bewaarde track van de laatste echte rit blijft.
 - **Accu** (0.30.2-beta, Z1a): `onderweg/accu.js` (puur: `maakAccuMeter({ meet, noteer, nu })` met `start`/`tik`/
@@ -407,7 +421,8 @@ https://github.com/berkelblik/WikiPoi/releases/tag/v0.33.2-beta; Motorola bijgew
 **0.33.3-beta** (A1a–A4a: mp3/ElevenLabs met het scherm uit, zie WikiPoiAudio; proefrit 9 dec geslaagd: `mp3-start ElevenLabs …
 [android]` → `mp3-einde`; gepubliceerd: https://github.com/berkelblik/WikiPoi/releases/tag/v0.33.3-beta) →
 **0.34.0-beta** (Q1c–Q6a: routes langer dan 150 km in stukken zoeken, zie "Zoeken in stukken"; gepubliceerd 17 dec) →
-**0.34.1-beta** (S1a scherm aan tijdens zoeken/ophalen, S2a mislukte DeepL-vertaling opnieuw, S3a; gebouwd 17 dec; S1b later als proef).
+**0.34.1-beta** (S1a scherm aan tijdens zoeken/ophalen, S2a mislukte DeepL-vertaling opnieuw, S3a; gepubliceerd 18 dec, proef geslaagd; S1b later als proef) →
+**0.35.0-beta** (X4a–X9b: CSV-export voor EuroPoi, zie "CSV-export voor EuroPoi"; gebouwd 18 dec).
   Oorzaak bevestigd: Wikipedia geeft thumbnails op thumb.wikimedia.org; het Java-deel van de Poco vindt die naam niet
   ("Unable to resolve host"), de WebView wel. Foto's dus altijd via het browsergedeelte ophalen; Java alleen als terugval.
 APK uit de repo verwijderd (na 0.23.3).
@@ -437,7 +452,7 @@ Open / eerstvolgend:
 
 ## Bewust niet veranderen
 
-UTF-8-BOM en CRLF in EuroPoi-CSV; `radius` 0 in export; npm-kwetsbaarheden; geen
+UTF-8-BOM en CRLF in EuroPoi-CSV (uitzondering sinds 0.35.0-beta: de CSV "zonder accenten" heeft geen BOM); `radius` 0 in export; npm-kwetsbaarheden; geen
 `ACCESS_BACKGROUND_LOCATION`; geen `@capacitor/preferences`; geen APK's in de repo.
 
 ## Seintjes voor EuroPoi

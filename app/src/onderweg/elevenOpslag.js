@@ -122,3 +122,39 @@ export async function wisStemmen() {
   }
   await zetStand({}, {})
 }
+
+const EXPORT_MAP = 'eleven-export'
+
+/**
+ * Stemmen kopiëren naar de cache, met de naam voor "Bulk audio" in EuroPoi
+ * (0.35.0-beta, X6a), zodat ze samen met de CSV gedeeld kunnen worden.
+ * Een eerdere export in de cache wordt eerst gewist.
+ *
+ * @param {Array<{sleutel:string, naam:string}>} lijst
+ * @returns {Promise<{uris:string[], mislukt:number}>}
+ */
+export async function kopieerVoorExport(lijst) {
+  try {
+    await Filesystem.rmdir({ path: EXPORT_MAP, directory: Directory.Cache, recursive: true })
+  } catch {
+    // Bestond niet.
+  }
+  // Kopiëren maakt de map niet zelf aan.
+  await Filesystem.mkdir({ path: EXPORT_MAP, directory: Directory.Cache, recursive: true })
+  const uris = []
+  let mislukt = 0
+  for (const { sleutel, naam } of lijst) {
+    try {
+      const { uri } = await Filesystem.copy({
+        from: pad(sleutel),
+        directory: DIR,
+        to: `${EXPORT_MAP}/${naam}`,
+        toDirectory: Directory.Cache,
+      })
+      uris.push(uri)
+    } catch {
+      mislukt += 1
+    }
+  }
+  return { uris, mislukt }
+}

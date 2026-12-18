@@ -330,6 +330,27 @@ test('audioOpening zonder naam (ElevenLabs): alleen de afstand', () => {
   assert.deepStrictEqual(audioOpening(poi, 3, null, { zonderNaam: true }), audioOpening(poi, 3, null))
 })
 
+test('stemmen voor de export naar EuroPoi (X6a)', () => {
+  const sam = { a: { summary: { extractShort: 'Een oude kerk.' } }, b: { summary: { extractShort: 'Een molen.' } } }
+  const pois = [
+    { id: 'a', label: 'Kerk' },
+    { id: 'b', label: 'Molen' },
+    { id: 'c', label: 'Leeg' },
+    { id: 'd', label: 'Eigen', eigen: true, description: 'Tekst', mp3: 'https://x.nl/a.mp3' },
+  ]
+  const e = { stem: 'JBFqnCBsd6RMkjVDRZzb', sleutel: '', geldig: false, uit: true }
+  const kerk = E.stemSleutel(e.stem, E.elevenTekst(pois[0], sam))
+  const uit = E.stemmenVoorExport(pois, sam, e, (k) => k === kerk)
+  assert.deepStrictEqual(
+    uit.map((x) => x.poi.id),
+    ['a']
+  )
+  assert.strictEqual(uit[0].sleutel, kerk)
+  assert.deepStrictEqual(E.stemmenVoorExport(pois, sam, null, () => true), [])
+  assert.strictEqual(E.stemBestandsnaam('9f485822+222'), '9F485822222.mp3')
+  assert.strictEqual(E.stemBestandsnaam(''), '')
+})
+
 for (const [naam, fn] of testen) {
   await fn()
   geslaagd += 1

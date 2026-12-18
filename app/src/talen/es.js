@@ -387,6 +387,19 @@ export default {
       meer: '«{bestand}» ({aantal} POI) está listo para compartir o guardar.',
     },
     'stap7.geannuleerd': 'Se ha cancelado el envío. Pulsa de nuevo el botón para compartir el archivo.',
+    'stap7.zonderAccenten': 'Sin acentos (para Hojas de cálculo de Google)',
+    'stap7.zonderAccentenUitleg':
+      'Actívalo solo si quieres ver o editar el archivo en Hojas de cálculo de Google: allí letras como ü y é se vuelven ilegibles. Windmühle pasa a Windmuehle, église pasa a eglise. Déjalo desactivado para EuroPoi.',
+    'stap7.stemmen': {
+      een: 'Adjuntar la voz generada ({aantal} mp3)',
+      meer: 'Adjuntar las voces generadas ({aantal} mp3)',
+    },
+    'stap7.stemmenUitleg':
+      'Las voces de ElevenLabs se adjuntan como archivos mp3 sueltos, con el código plus como nombre. En EuroPoi, vincúlalas con «Bulk audio».',
+    'stap7.stemmenMee': {
+      een: 'Con {aantal} mp3 (ElevenLabs).',
+      meer: 'Con {aantal} mp3 (ElevenLabs).',
+    },
 
     // ---- Paso 8 (cabecera) ----
     'stap8.titel': 'En camino',

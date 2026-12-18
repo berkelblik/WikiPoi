@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.34.1-beta · december 2026 · Nederlands**
+**Voor versie 0.35.0-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -184,6 +184,20 @@ Zie [6.10](#610-hoe-werkt-voorlezen-met-elevenlabs).
 
 Maakt een CSV-bestand voor de app EuroPoi. Vul de **routenaam** in: die wordt in EuroPoi de categorie en
 moet gelijk zijn aan de naam van de route in EuroPoi. Tik op **CSV delen of opslaan**.
+
+- **Tekst zonder naam vooraan.** EuroPoi zegt bij elke POI zelf de naam ("Naam. Op 80 meter. Op 2 uur.") en
+  leest daarna de tekst. Daarom staat de naam niet meer vooraan in de kolom desc (sinds 0.35.0-beta).
+- **Taal van de tekst** staat in de kolom **lang** (bijv. `de`). EuroPoi slaat die kolom voorlopig over;
+  WikiPoi neemt hem bij eigen POI's ongewijzigd mee.
+- **Pluscode van 11 tekens** (vakje van ± 3 m). EuroPoi herkent een POI aan zijn pluscode; met 10 tekens
+  (± 14 m) werden twee POI's vlak bij elkaar (een kerk en een monument ernaast) in EuroPoi één POI. Let op:
+  lees je een oude export van dezelfde route opnieuw in EuroPoi in, dan staan de POI's er dubbel in.
+- **Gemaakte stemmen meesturen** (alleen in de app, als je met ElevenLabs stemmen hebt gemaakt): de stemmen
+  gaan als losse mp3-bestanden mee, met de pluscode als naam (bijv. `9F47357CHJ9.mp3`). Bewaar ze op de
+  telefoon en koppel ze in EuroPoi met **Bulk audio**. Wil je alleen de CSV, haal het vinkje dan weg.
+- **Zonder accenten (voor Google Spreadsheets)**: alleen aanzetten als je het bestand in Google
+  Spreadsheets wilt bekijken of bewerken. Windmühle wordt dan Windmuehle, église wordt eglise; het bestand
+  krijgt "-zonder-accenten" in de naam. Voor EuroPoi uit laten: daar klinkt de naam met accenten beter.
 
 ---
 
@@ -512,8 +526,10 @@ logboek of in een export.
 WikiPoi leest CSV-bestanden in het formaat van EuroPoi, met kolommen gescheiden door `;`:
 
 ```
-lat;lng;pluscode;name;desc;category;radius;mp3
+lat;lng;pluscode;name;desc;category;radius;mp3;lang
 ```
+
+De kolom **lang** (taal van desc, bijv. `de`) mag ontbreken.
 
 - **pluscode** of **lat/lng** bepaalt de plek (een volledige pluscode gaat voor).
 - **name** = naam, **desc** = de tekst die wordt voorgelezen.
@@ -739,9 +755,15 @@ https://github.com/berkelblik/WikiPoi (licentie GPL-3.0).
 **De geëxporteerde CSV toont rare tekens ("WindmÃ¼hle", "ï»¿lat") in Google Spreadsheets.**
 Het bestand is goed: het is opgeslagen in UTF-8 (met een onzichtbaar beginteken), zoals EuroPoi het nodig
 heeft. Google Spreadsheets op de telefoon leest het in de verkeerde tekenset. EuroPoi en WikiPoi lezen het
-goed in. Op de computer kun je het in Google Spreadsheets openen via Bestand → Importeren (tekenset UTF-8)
-of in Excel via Gegevens → Uit tekst/CSV (65001: UTF-8). De kolom desc bevat de hele toelichting (begint met
-de naam); de kolom mp3 blijft leeg, want ElevenLabs-stemmen staan alleen in WikiPoi op de telefoon.
+goed in. Wil je het bestand in Google Spreadsheets bekijken of bewerken, zet dan in stap 7 **Zonder
+accenten (voor Google Spreadsheets)** aan (Windmühle wordt Windmuehle). Let op: sla je het gewone bestand
+op vanuit Google Spreadsheets, dan blijven de rare tekens er voorgoed in staan, ook in EuroPoi. De kolom mp3
+blijft leeg; gemaakte ElevenLabs-stemmen gaan als losse mp3-bestanden mee (zie stap 7).
+
+**Waarom hoor ik in EuroPoi een Duitse tekst met een Nederlandse stem?**
+EuroPoi leest alles voor in de taal waarin EuroPoi zelf staat. WikiPoi zet de taal van de tekst in de kolom
+lang, maar EuroPoi gebruikt die (nog) niet. Vertaal de teksten in WikiPoi met DeepL (hoofdstuk 7) of maak
+stemmen met ElevenLabs en stuur ze mee.
 
 **Een toelichting bleef in het Duits, ondanks DeepL.**
 Mislukte de vertaling (bijv. doordat het scherm uitging tijdens het ophalen), dan blijft de oorspronkelijke

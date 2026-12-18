@@ -6,7 +6,9 @@
  * of automatisch via WikiPoi) exact hetzelfde, compatibele CSV-formaat
  * produceert dat de EuroPoi-app verwacht.
  *
- * Uitvoerformaat: lat;lng;pluscode;name;desc;category;radius;mp3
+ * Uitvoerformaat: lat;lng;pluscode;name;desc;category;radius;mp3;lang
+ * (kolom lang sinds WikiPoi 0.35.0-beta, X7a: taal van desc, bijv. "de";
+ * EuroPoi slaat een onbekende kolom over).
  * Inlezen ("Eigen POI's" in WikiPoi): fromEuroPoiCsv(), zelfde formaat.
  * Sinds 0.19.2 kan de positie ook uit de pluscode komen (OLC.decode).
  * Bestandseisen (bevestigd tegen EuroPoi's referentie-export):
@@ -170,38 +172,90 @@ function cleanText(value) {
  * @property {number} [radius]
  * @property {string} [mp3]
  * @property {string} [pluscode] - volledige code; anders berekend uit lat/lng (0.19.2)
+ * @property {string} [lang] - taal van desc, bijv. "de" (0.35.0-beta, X7a); leeg = onbekend
  */
+
+// Lengte van een berekende pluscode (0.35.0-beta, X5a): 11 tekens = vakje van
+// ± 3 × 3 m. EuroPoi herkent een POI aan zijn pluscode; met 10 tekens (± 14 m)
+// werden twee POI's in hetzelfde vakje (kerk en monument ernaast) samengevoegd.
+const EXPORT_CODE_LENGTH = 11;
+
+// Vervangingen vóór het weglaten van accenten (X9b): Duitse schrijfwijze
+// zonder umlaut (ü → ue), losse letters die geen accent zijn, en leestekens
+// die een spreadsheet zonder UTF-8 verminkt (’ → ').
+const ZONDER_ACCENTEN = {
+  ä: 'ae', ö: 'oe', ü: 'ue', Ä: 'Ae', Ö: 'Oe', Ü: 'Ue', ß: 'ss', ẞ: 'SS',
+  æ: 'ae', Æ: 'Ae', œ: 'oe', Œ: 'Oe', ø: 'o', Ø: 'O', đ: 'd', Đ: 'D', ł: 'l', Ł: 'L',
+  þ: 'th', Þ: 'Th', ð: 'd', Ð: 'D', ı: 'i',
+  '\u2018': "'", '\u2019': "'", '\u201a': "'", '\u201b': "'", '\u2032': "'",
+  '\u201c': '"', '\u201d': '"', '\u201e': '"', '\u00ab': '"', '\u00bb': '"',
+  '\u2013': '-', '\u2014': '-', '\u2212': '-', '\u2026': '...', '\u00a0': ' ', '\u202f': ' ',
+};
+
+/**
+ * Tekst zonder accenten (0.35.0-beta, X9b), voor een CSV die in Google
+ * Spreadsheets leesbaar moet blijven: "Windmühle" → "Windmuehle",
+ * "Église" → "Eglise", "Château" → "Chateau". Letters uit andere schriften
+ * (Grieks, Cyrillisch) blijven staan.
+ *
+ * @param {string} value
+ * @returns {string}
+ */
+function zonderAccenten(value) {
+  if (!value) return '';
+  let t = '';
+  for (const ch of String(value)) t += Object.prototype.hasOwnProperty.call(ZONDER_ACCENTEN, ch) ? ZONDER_ACCENTEN[ch] : ch;
+  return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC');
+}
+
+/**
+ * Pluscode zoals hij in de export komt: een eigen volledige pluscode
+ * ongewijzigd (0.19.2, PC4); anders berekend uit de op 6 decimalen
+ * afgeronde lat/lng (zodat die altijd in het vakje ligt), 11 tekens (X5a).
+ * Ook de bestandsnaam van een meegestuurde stem (X6a).
+ *
+ * @param {EuroPoiRow} poi
+ * @returns {string}
+ */
+function exportPluscode(poi) {
+  const eigen = String(poi.pluscode || '').trim().toUpperCase();
+  if (OLC.isFull(eigen)) return eigen;
+  return OLC.encode(Number(Number(poi.lat).toFixed(6)), Number(Number(poi.lng).toFixed(6)), EXPORT_CODE_LENGTH);
+}
 
 /**
  * Zet een lijst POI-records om naar EuroPoi's CSV-formaat, inclusief
  * automatisch berekende Plus Codes.
  *
  * @param {EuroPoiRow[]} pois
+ * @param {{zonderAccenten?:boolean}} [opties] - zonderAccenten: naam, tekst en
+ *   categorie zonder accenten (X9b)
  * @returns {string} CSV-tekst (nog zonder BOM — zie writeEuroPoiCsvFile/toEuroPoiCsvBlob)
  */
-function toEuroPoiCsv(pois) {
+function toEuroPoiCsv(pois, opties) {
   const q = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const tekst = opties && opties.zonderAccenten ? (v) => zonderAccenten(cleanText(v)) : cleanText;
   const CRLF = '\r\n';
-  const lines = ['lat;lng;pluscode;name;desc;category;radius;mp3'];
+  const lines = ['lat;lng;pluscode;name;desc;category;radius;mp3;lang'];
 
   for (const poi of pois) {
     const lat = Number(poi.lat).toFixed(6);
     const lng = Number(poi.lng).toFixed(6);
-    // Eigen pluscode ongewijzigd laten (0.19.2, PC4); anders berekenen.
-    const eigen = String(poi.pluscode || '').trim().toUpperCase();
-    const pluscode = OLC.isFull(eigen) ? eigen : OLC.encode(Number(poi.lat), Number(poi.lng), 10);
+    const pluscode = exportPluscode(poi);
     const radius = Number.isFinite(poi.radius) ? poi.radius : 0;
+    const lang = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(String(poi.lang || '').trim()) ? String(poi.lang).trim() : '';
 
     lines.push(
       [
         lat,
         lng,
         q(pluscode),
-        q(cleanText(poi.name)),
-        q(cleanText(poi.desc)),
-        q(cleanText(poi.category || '')),
+        q(tekst(poi.name)),
+        q(tekst(poi.desc)),
+        q(tekst(poi.category || '')),
         radius,
         q(poi.mp3 || ''),
+        q(lang),
       ].join(';')
     );
   }
@@ -216,9 +270,9 @@ function toEuroPoiCsv(pois) {
  * @param {EuroPoiRow[]} pois
  * @returns {string}
  */
-function toEuroPoiCsvWithBom(pois) {
+function toEuroPoiCsvWithBom(pois, opties) {
   const BOM = '\uFEFF';
-  return BOM + toEuroPoiCsv(pois);
+  return BOM + toEuroPoiCsv(pois, opties);
 }
 
 /**
@@ -326,13 +380,15 @@ const COORD_PATTERN = /^-?\d+(\.\d+)?$/;
  *   eromheen tellen niet) op minder dan DUBBEL_MAX_METERS van een eerdere
  *   regel worden samengevoegd tot de eerste; lege velden (desc, mp3,
  *   pluscode, radius) worden aangevuld uit de dubbele. Zie merged.
+ * - lang (0.35.0-beta, X7a): taal van desc, ongewijzigd doorgegeven (alleen
+ *   een geldige taalcode, anders leeg), zodat hij bij een nieuwe export meegaat.
  * - mp3: wordt ongewijzigd doorgegeven (alleen spaties eromheen weg). In
  *   EuroPoi is dit een internetlink; lokale audio koppelt de app apart.
  * - Lege regels tellen niet mee.
  *
  * @param {string} text - inhoud van het bestand
  * @returns {{
- *   pois: Array<{lat:number, lng:number, pluscode:string, name:string, desc:string, radius:number, mp3:string, line:number}>,
+ *   pois: Array<{lat:number, lng:number, pluscode:string, name:string, desc:string, radius:number, mp3:string, lang:string, line:number}>,
  *   skipped: Array<{line:number, reason:string}>,
  *   merged: Array<{line:number, metLine:number, name:string}>,
  *   warnings: Array<{line:number, name:string, meters:number}>,
@@ -351,7 +407,7 @@ function fromEuroPoiCsv(text) {
   }
 
   // Standaardvolgorde van EuroPoi.
-  let col = { lat: 0, lng: 1, pluscode: 2, name: 3, desc: 4, radius: 6, mp3: 7 };
+  let col = { lat: 0, lng: 1, pluscode: 2, name: 3, desc: 4, radius: 6, mp3: 7, lang: 8 };
   let start = 0;
   const first = records[0].fields.map((f) => f.trim().toLowerCase());
   if ((first.includes('lat') && (first.includes('lng') || first.includes('lon'))) || first.includes('pluscode')) {
@@ -364,6 +420,7 @@ function fromEuroPoiCsv(text) {
       desc: idx('desc'),
       radius: idx('radius'),
       mp3: idx('mp3'),
+      lang: idx('lang'),
     };
     start = 1;
     if (col.name < 0) {
@@ -427,10 +484,15 @@ function fromEuroPoiCsv(text) {
     }
     const mp3 = get(fields, col.mp3);
     const radius = parseRadius(get(fields, col.radius));
-    const poi = { lat, lng, pluscode, name, desc: cleanText(get(fields, col.desc)), radius, mp3, line, bron };
+    const langText = get(fields, col.lang);
+    const lang = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(langText) ? langText : '';
+    const poi = { lat, lng, pluscode, name, desc: cleanText(get(fields, col.desc)), radius, mp3, lang, line, bron };
     const eerder = result.pois.find((p) => isDubbel(p, poi));
     if (eerder) {
-      if (!eerder.desc && poi.desc) eerder.desc = poi.desc;
+      if (!eerder.desc && poi.desc) {
+        eerder.desc = poi.desc;
+        eerder.lang = poi.lang;
+      }
       if (!eerder.mp3 && poi.mp3) eerder.mp3 = poi.mp3;
       if (!eerder.pluscode && poi.pluscode) eerder.pluscode = poi.pluscode;
       if (!(eerder.radius > 0) && poi.radius > 0) eerder.radius = poi.radius;
@@ -506,8 +568,8 @@ function meters(a, b) {
 // blijft window.EuroPoiCsv undefined in de gebouwde app — precies de bug
 // die deze volgorde voorkomt.
 if (typeof window !== 'undefined') {
-  window.EuroPoiCsv = { OLC, toEuroPoiCsv, toEuroPoiCsvWithBom, toEuroPoiCsvBlob, cleanText, fromEuroPoiCsv };
+  window.EuroPoiCsv = { OLC, zonderAccenten, exportPluscode, toEuroPoiCsv, toEuroPoiCsvWithBom, toEuroPoiCsvBlob, cleanText, fromEuroPoiCsv };
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { OLC, toEuroPoiCsv, toEuroPoiCsvWithBom, toEuroPoiCsvBlob, cleanText, fromEuroPoiCsv, splitCsvRecords };
+  module.exports = { OLC, zonderAccenten, exportPluscode, toEuroPoiCsv, toEuroPoiCsvWithBom, toEuroPoiCsvBlob, cleanText, fromEuroPoiCsv, splitCsvRecords };
 }

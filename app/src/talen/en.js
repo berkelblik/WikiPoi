@@ -368,6 +368,19 @@ export default {
       meer: '"{bestand}" ({aantal} POIs) is ready to share or save.',
     },
     'stap7.geannuleerd': 'Sharing cancelled. Press the button again to share the file after all.',
+    'stap7.zonderAccenten': 'Without accents (for Google Sheets)',
+    'stap7.zonderAccentenUitleg':
+      'Only switch this on if you want to view or edit the file in Google Sheets: letters such as ü and é become unreadable there. Windmühle becomes Windmuehle, église becomes eglise. Leave it off for EuroPoi.',
+    'stap7.stemmen': {
+      een: 'Include the generated voice ({aantal} mp3)',
+      meer: 'Include the generated voices ({aantal} mp3s)',
+    },
+    'stap7.stemmenUitleg':
+      'The ElevenLabs voices are included as separate mp3 files, named after the plus code. In EuroPoi, link them with "Bulk audio".',
+    'stap7.stemmenMee': {
+      een: 'With {aantal} mp3 (ElevenLabs).',
+      meer: 'With {aantal} mp3s (ElevenLabs).',
+    },
 
     // ---- Step 8 (header) ----
     'stap8.titel': 'On the way',

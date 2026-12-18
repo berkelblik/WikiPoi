@@ -377,6 +377,19 @@ export default {
       meer: '„{bestand}“ ({aantal} POIs) ist bereit zum Teilen oder Speichern.',
     },
     'stap7.geannuleerd': 'Teilen abgebrochen. Tippe erneut auf die Schaltfläche, um die Datei doch zu teilen.',
+    'stap7.zonderAccenten': 'Ohne Akzente (für Google Tabellen)',
+    'stap7.zonderAccentenUitleg':
+      'Nur einschalten, wenn du die Datei in Google Tabellen ansehen oder bearbeiten willst: Dort werden Buchstaben wie ü und é unleserlich. Windmühle wird Windmuehle, église wird eglise. Für EuroPoi ausgeschaltet lassen.',
+    'stap7.stemmen': {
+      een: 'Erzeugte Stimme mitsenden ({aantal} MP3)',
+      meer: 'Erzeugte Stimmen mitsenden ({aantal} MP3s)',
+    },
+    'stap7.stemmenUitleg':
+      'Die ElevenLabs-Stimmen werden als einzelne MP3-Dateien mitgeschickt, mit dem Plus Code als Namen. In EuroPoi verknüpfst du sie mit „Bulk audio“.',
+    'stap7.stemmenMee': {
+      een: 'Mit {aantal} MP3 (ElevenLabs).',
+      meer: 'Mit {aantal} MP3s (ElevenLabs).',
+    },
 
     // ---- Schritt 8 (Kopf) ----
     'stap8.titel': 'Unterwegs',

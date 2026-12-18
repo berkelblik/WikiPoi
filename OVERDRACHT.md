@@ -1,9 +1,37 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 18 december: 0.34.1-beta gepubliceerd, 0.35.0-beta CSV-export gebouwd; 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
+
+- **Volgende onderwerp (Peter, 18 dec): CSV-export optimaliseren voor de uitwisseling met EuroPoi** (0.35.0-beta).
+  Vergeleken met EuroPoi (`src/hooks/useGpx.js` `importCSV`/`exportCSV`, `src/hooks/useTrigger.js`,
+  `src/audioEngine.js`, `src/geoUtils.js` `decPlus`), stand EuroPoi `010fdc9` (15 dec). Bevindingen:
+  (1) EuroPoi zegt bij elke POI zelf al de naam ("Naam. Op 80 meter. Op 2 uur.") en leest dan `desc`; WikiPoi zet
+  de naam vóór de toelichting ("Naam. Toelichting") → naam twee keer. (2) EuroPoi voegt rijen met dezelfde
+  pluscode samen (sleutel = pluscode, 10 tekens ≈ 14 × 14 m): twee POI's in hetzelfde vakje → één POI, de tweede
+  naam/tekst gaat verloren; bestaande EuroPoi-POI's met die code worden overschreven. (3) EuroPoi zet de positie
+  uit de pluscode (hoekpunt van het vakje, niet het midden) en negeert lat/lng → tot ± 14 m verschoven. (4) EuroPoi
+  leest `desc` met de stem van de EuroPoi-bedieningstaal; een niet-vertaalde Duitse tekst klinkt met een
+  Nederlandse stem (geen taalkolom). (5) ElevenLabs-stemmen gaan niet mee (mp3 leeg); EuroPoi heeft wél
+  "Bulk audio": mp3-bestanden met de pluscode als naam worden aan de POI gekoppeld en offline bewaard.
+  (6) Google Spreadsheets op de telefoon leest de BOM verkeerd (bekend; bestand is goed).
+- **0.35.0-beta GEBOUWD (18 dec, cloudsessie), akkoord Peter "akkoord met advies":**
+  | Code | Besluit |
+  |---|---|
+  | **X4a** | Kolom desc zonder naam vooraan (EuroPoi zegt de naam zelf). ElevenLabs-tekst blijft "Naam. Toelichting". |
+  | **X5a** | Berekende pluscode 11 tekens (± 3 m); eigen pluscode ongewijzigd. Oude export opnieuw in EuroPoi → dubbel. |
+  | **X6a** | Gemaakte ElevenLabs-stemmen als `<PLUSCODE zonder +>.mp3` mee in het deelmenu (vinkje, standaard aan), voor "Bulk audio" in EuroPoi. |
+  | **X7a** | Kolom `lang` (taal van desc) achteraan; WikiPoi leest hem bij eigen POI's in en geeft hem door. |
+  | **X8a** | Seintjes EuroPoi (Peter): positie uit lat/lng of midden van het vakje (nu hoekpunt, tot ± 14 m ernaast); kolom `lang` gebruiken voor de stem. |
+  | **X9b** | Vinkje "Zonder accenten (voor Google Spreadsheets)", standaard uit: ü → ue, ß → ss, é → e; zonder BOM; `-zonder-accenten.csv`. (X9a alleen tip, X9c Peters "Windmuhle" altijd: niet gekozen.) |
+  Gecontroleerd in de cloud: 39 tests (test-europoi-csv-import + 18 controles, test-elevenlabs + 1), oxlint (geen
+  nieuwe meldingen), build, klikproef web 360 px (eigen CSV met accenten: kerk en molen 7 m uit elkaar → …+HJ9 en
+  …+HJQ; kolom lang; zonder accenten zonder BOM; geen fouten). **Niet** getest: APK, delen van de mp3's op de
+  telefoon (Filesystem.copy + Share met meerdere bestanden) en de import in EuroPoi. Peter: `git pull`, `npm ci`
+  niet nodig, APK bouwen zonder `npm version` (versionCode 3500), proef: stap 7 met stemmen → bestanden in EuroPoi
+  inlezen (CSV + Bulk audio), en "Zonder accenten" in Google Spreadsheets openen.
 
 - **0.34.1-beta GEBOUWD (17 dec, cloudsessie), akkoord Peter S1a, S2a, S3a; S1b later als proef.** Proef 0.34.0 (Peter,
   17 dec, simulatie Praag-route): (1) zoeken/samenvattingen stoppen als de telefoon in stand-by gaat (WebView stilgezet);
@@ -22,6 +50,11 @@ dit document vult dat aan met de stand van deze chat.
   | **S1b** (later, proef) | Eigen Android-onderdeel (voorgronddienst + wake lock, melding "WikiPoi zoekt …") zodat zoeken met het scherm uit doorgaat; onzeker of de WebView dan doorloopt. |
   Gecontroleerd in de cloud: 39 tests (test-deepl.js +1), oxlint, build. Peter: `git pull`, APK bouwen (zonder `npm version`,
   versionCode 3401), proef: lange route zoeken en het scherm laten uitgaan (moet aan blijven), daarna publiceren.
+- **0.34.1-beta gepubliceerd (Peter, 18 dec 08:30)**: https://github.com/berkelblik/WikiPoi/releases/tag/v0.34.1-beta
+  (APK 4,6 MB: https://github.com/berkelblik/WikiPoi/releases/download/v0.34.1-beta/WikiPoi-0.34.1-beta-release.apk).
+  Proef S1a geslaagd (Peter, 18 dec): het scherm bleef aan tot het zoeken klaar was.
+  Peter (18 dec) over punt 6: diakrieten in Google Spreadsheets onleesbaar; naam moet herkenbaar blijven
+  (bijv. "Windmuhle") → keuze X9 uitgebreid (X9a–X9c).
 - **0.34.0-beta gepubliceerd (Peter, 17 dec)**: https://github.com/berkelblik/WikiPoi/releases/tag/v0.34.0-beta .
 
 - **0.34.0-beta GEBOUWD (16 dec, cloudsessie), akkoord Peter Q1c, Q2a, Q3a, Q4a, Q5a, Q6a; vastgelegd en gepusht.** Aanleiding: Peter vond voor zijn

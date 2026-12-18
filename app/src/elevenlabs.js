@@ -539,6 +539,39 @@ export function stemVoorPoi(poi, samenvattingen, e, map = urls) {
   return url ? { url } : { reden: 'geen stem gemaakt' }
 }
 
+/**
+ * Bewaarde stemmen die met de CSV naar EuroPoi mee kunnen (0.35.0-beta, X6a):
+ * per POI zonder eigen mp3 met een gemaakte stem { poi, sleutel }. Ook als
+ * ElevenLabs uit staat: de stemmen zijn al gemaakt en kosten niets meer.
+ *
+ * @param {object[]} pois
+ * @param {object} samenvattingen
+ * @param {{stem?:string}|null} e - leesEleven()
+ * @param {(sleutel:string)=>boolean} heeft - is deze stem bewaard?
+ */
+export function stemmenVoorExport(pois, samenvattingen, e, heeft) {
+  if (!e || !e.stem || typeof heeft !== 'function') return []
+  const uit = []
+  for (const poi of pois || []) {
+    if (heeftEigenAudio(poi)) continue
+    const tekst = elevenTekst(poi, samenvattingen)
+    if (!tekst) continue
+    const sleutel = stemSleutel(e.stem, tekst)
+    if (heeft(sleutel)) uit.push({ poi, sleutel })
+  }
+  return uit
+}
+
+/**
+ * Bestandsnaam van een stem voor "Bulk audio" in EuroPoi (X6a): de pluscode
+ * zonder '+' (EuroPoi vergelijkt alleen letters en cijfers), bijv.
+ * "9F485822222.mp3".
+ */
+export function stemBestandsnaam(pluscode) {
+  const code = String(pluscode || '').toUpperCase().replace(/[^A-Z0-9]/g, '')
+  return code ? code + '.mp3' : ''
+}
+
 /** Logregel bij de start: "ElevenLabs: stem voor 10 van 12 POI's". */
 export function ritRegel(pois, samenvattingen, e, map = urls) {
   if (!elevenActief(e)) return null
