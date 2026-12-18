@@ -187,8 +187,8 @@ moet gelijk zijn aan de naam van de route in EuroPoi. Tik op **CSV delen of opsl
 
 - **Tekst zonder naam vooraan.** EuroPoi zegt bij elke POI zelf de naam ("Naam. Op 80 meter. Op 2 uur.") en
   leest daarna de tekst. Daarom staat de naam niet meer vooraan in de kolom desc (sinds 0.35.0-beta).
-- **Taal van de tekst** staat in de kolom **lang** (bijv. `de`). EuroPoi slaat die kolom voorlopig over;
-  WikiPoi neemt hem bij eigen POI's ongewijzigd mee.
+- **Taal van de tekst** staat in de kolom **lang** (bijv. `de`). EuroPoi (vanaf v1.9.14) leest de tekst dan
+  voor met een stem van die taal; WikiPoi neemt hem bij eigen POI's ongewijzigd mee.
 - **Pluscode van 11 tekens** (vakje van ± 3 m). EuroPoi herkent een POI aan zijn pluscode; met 10 tekens
   (± 14 m) werden twee POI's vlak bij elkaar (een kerk en een monument ernaast) in EuroPoi één POI. Let op:
   lees je een oude export van dezelfde route opnieuw in EuroPoi in, dan staan de POI's er dubbel in.
@@ -761,9 +761,10 @@ op vanuit Google Spreadsheets, dan blijven de rare tekens er voorgoed in staan, 
 blijft leeg; gemaakte ElevenLabs-stemmen gaan als losse mp3-bestanden mee (zie stap 7).
 
 **Waarom hoor ik in EuroPoi een Duitse tekst met een Nederlandse stem?**
-EuroPoi leest alles voor in de taal waarin EuroPoi zelf staat. WikiPoi zet de taal van de tekst in de kolom
-lang, maar EuroPoi gebruikt die (nog) niet. Vertaal de teksten in WikiPoi met DeepL (hoofdstuk 7) of maak
-stemmen met ElevenLabs en stuur ze mee.
+EuroPoi tot en met v1.9.13 leest alles voor in de taal waarin EuroPoi zelf staat. Vanaf v1.9.14 gebruikt
+EuroPoi de kolom lang uit de CSV van WikiPoi (0.35.0-beta of later): een Duitse tekst klinkt dan met een
+Duitse stem, de aankondiging blijft in de taal van EuroPoi. Hoor je toch de verkeerde stem, controleer dan
+of de telefoon een stem voor die taal heeft (Android: Instellingen → Tekst-naar-spraak).
 
 **Een toelichting bleef in het Duits, ondanks DeepL.**
 Mislukte de vertaling (bijv. doordat het scherm uitging tijdens het ophalen), dan blijft de oorspronkelijke

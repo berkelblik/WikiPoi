@@ -20,6 +20,9 @@ dit document vult dat aan met de stand van deze chat.
 - **0.35.0-beta GEPUBLICEERD (Peter, 18 dec 09:45), proef geslaagd:** https://github.com/berkelblik/WikiPoi/releases/tag/v0.35.0-beta ·
   APK https://github.com/berkelblik/WikiPoi/releases/download/v0.35.0-beta/WikiPoi-0.35.0-beta-release.apk .
   Infodocument voor EuroPoi (kolom lang, X8a): https://claude.ai/artifact/M4AmEZYENSkgbG7EEJ6d8B .
+  **EuroPoi v1.9.14 (18 dec) leest, bewaart en exporteert `lang`** en leest desc met die stem (aankondiging in de
+  bedieningstaal); gezien in `berkelblik/EuroPoi` commit `dc39902` (chatbotkennis; app-code in de privé-repo, niet
+  nagekeken). Nog open seintje X8a: positie uit lat/lng of het midden van het pluscodevakje.
 - **0.35.0-beta GEBOUWD (18 dec, cloudsessie), akkoord Peter "akkoord met advies":**
   | Code | Besluit |
   |---|---|

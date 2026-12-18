@@ -326,7 +326,7 @@ foutmeldingen in gewone taal + Api-User-Agent).
   staat) + `kopieerVoorExport` (elevenOpslag.js, Cache `eleven-export/<PLUSCODE>.mp3`) → mee in `Share.share` (vinkje
   `stemmenMee`, alleen in de app en alleen met gemaakte stemmen); X9b vinkje `csvZonderAccenten` (standaard uit):
   `zonderAccenten` (ü → ue, ß → ss, é → e, ’ → '), zonder BOM, bestandsnaam `-zonder-accenten.csv`. X8a: seintjes voor
-  EuroPoi (positie uit lat/lng of midden van het vakje; kolom lang voor de stem). Teksten `stap7.zonderAccenten*`,
+  EuroPoi (positie uit lat/lng of midden van het vakje: nog open; kolom lang voor de stem: verwerkt in EuroPoi v1.9.14). Teksten `stap7.zonderAccenten*`,
   `stap7.stemmen*`.
 - **Simulatie en track** (0.30.7-beta, S3a): `track.begin(bron, { bewaren: false })` bij de simulatie: alleen in het
   geheugen, de bewaarde track van de laatste echte rit blijft.
