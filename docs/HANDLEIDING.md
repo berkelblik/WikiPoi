@@ -422,6 +422,7 @@ Sinds 0.33.0-beta kan de naam en de samenvatting ook met een natuurlijke stem va
 | Telefoon in het Spaans, bediening Nederlands, route in Nederland | Knoppen Nederlands; aankondiging Spaans ("a las 2"), met het categoriewoord ("Iglesia: …"); samenvatting volgens de voorleestaal. |
 | Voorleestaal Fries, 2e keus Nederlands | Heeft een POI een Fries artikel, dan dat; anders het Nederlandse. |
 | Eigen POI's uit een CSV | Altijd de tekst of mp3 uit je CSV; nooit vertaald, geen categoriewoord. |
+| Nederlandse tekst met een **Franse plaatsnaam** erin ("… bij Charleville-Mézières …") | De naam van de POI klinkt met een Franse stem, maar plaatsnamen **in** de tekst leest de Nederlandse stem, met Nederlandse uitspraak. Eén stem spreekt per stuk tekst één taal; dat verandert ook niet met een andere taalcode. Een ElevenLabs-stem herkent zulke namen vaak wel (zie 6.10). |
 
 ### 6.10 Hoe werkt voorlezen met ElevenLabs?
 
@@ -772,6 +773,20 @@ EuroPoi tot en met v1.9.13 leest alles voor in de taal waarin EuroPoi zelf staat
 EuroPoi de kolom lang uit de CSV van WikiPoi (0.35.0-beta of later): een Duitse tekst klinkt dan met een
 Duitse stem, de aankondiging blijft in de taal van EuroPoi. Hoor je toch de verkeerde stem, controleer dan
 of de telefoon een stem voor die taal heeft (Android: Instellingen → Tekst-naar-spraak).
+
+**Waarom klinkt een Franse plaatsnaam in een Nederlandse tekst niet Frans?**
+Een stem leest een stuk tekst in één taal. Staat "Charleville-Mézières" midden in een Nederlandse zin, dan
+spreekt de Nederlandse stem het uit volgens de Nederlandse regels. De kolom lang (bijv. `nl`) geeft de taal
+van de hele tekst aan en kan daar niets aan veranderen. WikiPoi zelf zegt de **naam** van de POI wel met een
+stem van zijn eigen taal (zie 6.5); EuroPoi zegt de naam met de stem van de taal waarin EuroPoi staat. Tips:
+laat in stap 7 **Zonder accenten** uit voor EuroPoi (met é en è klinkt de naam beter dan met "Mezieres"), of
+maak stemmen met ElevenLabs (zie 6.10): die herkent buitenlandse namen vaak wel.
+
+**Na opslaan in Google Spreadsheets staan de POI's op de verkeerde plek.**
+Google Spreadsheets met de Nederlandse landinstelling leest een punt als duizendtal: lat `51.651384` wordt
+51.651.384. Sla je het bestand op vanuit Spreadsheets, dan zijn lat en lng fout; WikiPoi en EuroPoi gebruiken
+dan de pluscode (op een paar meter nauwkeurig), zolang die nog goed is. Zet daarom vóór het openen de landinstelling van
+het spreadsheet op **Verenigd Koninkrijk** (Bestand → Instellingen → Landinstelling).
 
 **Een toelichting bleef in het Duits, ondanks DeepL.**
 Mislukte de vertaling (bijv. doordat het scherm uitging tijdens het ophalen), dan blijft de oorspronkelijke
