@@ -1,4 +1,4 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 18 december: 0.34.1-beta gepubliceerd, 0.35.0-beta CSV-export gebouwd; 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 18 december: 0.34.1-beta en 0.35.0-beta (CSV-export) gepubliceerd; 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
@@ -17,6 +17,9 @@ dit document vult dat aan met de stand van deze chat.
   Nederlandse stem (geen taalkolom). (5) ElevenLabs-stemmen gaan niet mee (mp3 leeg); EuroPoi heeft wél
   "Bulk audio": mp3-bestanden met de pluscode als naam worden aan de POI gekoppeld en offline bewaard.
   (6) Google Spreadsheets op de telefoon leest de BOM verkeerd (bekend; bestand is goed).
+- **0.35.0-beta GEPUBLICEERD (Peter, 18 dec 09:45), proef geslaagd:** https://github.com/berkelblik/WikiPoi/releases/tag/v0.35.0-beta ·
+  APK https://github.com/berkelblik/WikiPoi/releases/download/v0.35.0-beta/WikiPoi-0.35.0-beta-release.apk .
+  Infodocument voor EuroPoi (kolom lang, X8a): https://claude.ai/artifact/M4AmEZYENSkgbG7EEJ6d8B .
 - **0.35.0-beta GEBOUWD (18 dec, cloudsessie), akkoord Peter "akkoord met advies":**
   | Code | Besluit |
   |---|---|
