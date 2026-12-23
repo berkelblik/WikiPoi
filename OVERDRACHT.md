@@ -5,6 +5,10 @@ dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
+- **0.39.1-beta GEPUBLICEERD (Peter, 23 dec), kaartproef geslaagd:** https://github.com/berkelblik/WikiPoi/releases/tag/v0.39.1-beta ·
+  APK https://github.com/berkelblik/WikiPoi/releases/download/v0.39.1-beta/WikiPoi-0.39.1-beta-release.apk .
+  Poco: OSM en SAT zichtbaar, straten op een nieuwe plek, vermelding naast de Legenda. Nog te doen: echte rit (V1a: scherm uit,
+  eigen mp3, Soort stem Man), daarna 1.0.0 (V4a: zonder `--prerelease`).
 - **0.39.1-beta GEBOUWD (23 dec, cloudsessie), akkoord Peter OK1a–OK4a, SAT houden (ES1c):** kaart volgens het OSM-beleid; bevat
   0.39.0-beta. Zie CLAUDE.md "Op weg naar 1.0.0". Releasetekst `docs/release/0.39.1-beta.md`.
 - **0.39.0-beta GEBOUWD (23 dec, cloudsessie), akkoord Peter SI1a, SI2a, BE1a, DO1a, KA1a:** blok "Testen" heet Simulatie
