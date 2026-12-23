@@ -34,7 +34,7 @@ import { version as APP_VERSION } from '../package.json'
 // Getoonde versie in de kop en bij Over zonder "-beta": daar staat al "· bèta" achter (0.30.0-beta).
 // Logboek, updatecontrole, User-Agent en Instellingen gebruiken het volledige nummer.
 const TOON_VERSIE = APP_VERSION.replace(/-beta$/i, '')
-import { toelichtingVan } from './onderweg/voorleestekst.js'
+import { talenVanPois, toelichtingVan } from './onderweg/voorleestekst.js'
 import { zonderMarkering } from './markering.js'
 import { bekendeNaamTaal, bekendeTekstTaal } from './taal.js'
 import { alleenBijPoi, overlappendeGekozen } from './onderweg/trigger.js'
@@ -1891,6 +1891,7 @@ function App() {
         <Instellingen
           instellingen={instellingen}
           versie={APP_VERSION}
+          routeTalen={talenVanPois(meldPois, summariesById)}
           update={update}
           onWijzig={wijzigInstellingen}
           onStandaard={() => pasInstellingenToe(standaardTerug())}

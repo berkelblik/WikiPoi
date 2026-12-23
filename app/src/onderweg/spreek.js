@@ -50,8 +50,10 @@
  * (logboek.js).
  */
 import { TextToSpeech } from '@capacitor-community/text-to-speech'
-import { appTaal } from '../taal.js'
-import { leesStemKeuze, stemIndex, stemLijst } from '../stemKeuze.js'
+import { appTaal, telefoonTaal } from '../taal.js'
+import { kiesStem, leesStemKeuze, stemLijst, stemLogNaam } from '../stemKeuze.js'
+import { leesInstellingen } from '../instellingen.js'
+import { isWeb } from '../platform.js'
 import belUrl from './fietsbel.mp3'
 import { maakTijdgrenzen } from './tijdgrens.js'
 import { BEL_MELDING_MS } from './poiMelding.js'
@@ -134,17 +136,27 @@ function foutBericht(err) {
   return err && err.message ? err.message : String(err)
 }
 
-// Stem per taal (0.38.0-beta, ST1a): stemmenlijst (laadStemLijst in stemmen.js) en keuze uit
-// stemKeuze.js. Opties voor TextToSpeech.speak: met { voice } als er voor deze taal een stem gekozen is.
+// Stem voor een taal (0.38.0-beta, ST1a; 0.38.1-beta, GV1a): zelf gekozen, anders een stem van de
+// ingestelde soort (man/vrouw), anders null = de standaardstem. Stemmenlijst: laadStemLijst (stemmen.js).
+function stemVoorTaal(lang) {
+  return kiesStem(stemLijst(), leesStemKeuze(), lang, {
+    web: isWeb,
+    soort: leesInstellingen().stemSoort,
+    telefoon: telefoonTaal(),
+  }).stem
+}
+
+// Opties voor TextToSpeech.speak: met { voice } (nummer in de lijst) als er een stem gekozen is.
 export function spreekOpties(tekst, lang) {
   const opties = { text: tekst, lang, rate: TEMPO }
-  const voice = stemIndex(stemLijst(), leesStemKeuze(), lang)
-  if (voice !== null) opties.voice = voice
+  const stem = stemVoorTaal(lang)
+  if (stem) opties.voice = stem.index
   return opties
 }
 
 async function spreekUit(tekst, lang, gen) {
-  meld('spreek-start', `${lang}, ${tekst.length} tekens`)
+  const stem = stemVoorTaal(lang)
+  meld('spreek-start', `${lang}, ${tekst.length} tekens, ${stem ? stemLogNaam(stem.uri) : 'standaardstem'}`)
   try {
     await TextToSpeech.speak(spreekOpties(tekst, lang))
     meld('spreek-einde', lang)
@@ -152,6 +164,18 @@ async function spreekUit(tekst, lang, gen) {
   } catch (err) {
     if (gen !== generatie) return
     meld('spreek-fout', `${lang}: ${foutBericht(err)}`)
+    // GV1a (0.38.1-beta): lukt het niet met de gekozen stem (bijv. nog niet gedownload), dan eerst
+    // dezelfde taal met de standaardstem, pas daarna de bedieningstaal.
+    if (stem) {
+      try {
+        await TextToSpeech.speak({ text: tekst, lang, rate: TEMPO })
+        meld('spreek-einde', `${lang} (standaardstem)`)
+        return
+      } catch (err2) {
+        if (gen !== generatie) return
+        meld('spreek-fout', `${lang} (standaardstem): ${foutBericht(err2)}`)
+      }
+    }
     const terug = appTaal()
     if (lang === terug) {
       console.warn('WikiPoi voorlezen mislukt:', err)

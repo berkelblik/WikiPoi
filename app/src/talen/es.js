@@ -554,16 +554,28 @@ export default {
       'Avisos en ruta: {taal}. El teléfono no tiene voz para este idioma ({telefoon}).',
     'inst.aankondigingNietInLijst':
       'Avisos en ruta: {taal}. No hay avisos en el idioma del teléfono ({telefoon}).',
+    'inst.stemSoort': 'Tipo de voz',
+    'inst.stemSoortUitleg':
+      'Elige Hombre o Mujer y WikiPoi toma por sí sola una voz así en cada idioma: para el aviso, el nombre, el texto y las palabras marcadas. Si no se conoce una voz adecuada en un idioma, se usa la voz predeterminada del teléfono.',
+    'inst.stemSoort.man': 'Hombre',
+    'inst.stemSoort.vrouw': 'Mujer',
+    'inst.stemSoort.android': 'Como Android',
+    'inst.stemSoortGeen':
+      'No se sabe si las voces de este dispositivo son de hombre o de mujer (solo es posible con el motor de voz de Google).',
+    'inst.stemIs.man': 'hombre',
+    'inst.stemIs.vrouw': 'mujer',
+    'inst.stemVanzelf': 'Automática: {stem}',
+    'inst.stemInRoute': '{taal} (en la ruta)',
     'inst.stem': 'Voz por idioma',
     'inst.stemUitleg':
-      'Elige para cada idioma una voz fija del teléfono, para que el aviso, el nombre y el texto encajen (por ejemplo, una voz masculina en todo). Escúchala con Probar. Solo voces que funcionan sin internet.',
+      'Solo si quieres otra cosa para un idioma: elige aquí una voz fija. Tiene prioridad sobre Tipo de voz. Escúchala con Probar. Solo voces que funcionan sin internet; el signo de interrogación indica que no se sabe si es hombre o mujer.',
     'inst.stemTaal': 'Idioma',
     'inst.stemKeuze': 'Voz',
     'inst.stemStandaard': 'Predeterminada',
     'inst.stemNr': 'Voz {nr}',
     'inst.stemProberen': 'Probar',
     'inst.stemGeen': 'No se han encontrado voces en este dispositivo.',
-    'inst.stemWeg': 'La voz elegida ya no existe; se usa la voz predeterminada.',
+    'inst.stemWeg': 'La voz elegida ya no existe; WikiPoi vuelve a elegir automáticamente.',
     'inst.grens': 'Límite para POI propios',
     'inst.grensUitleg':
       'Los POI propios participan hasta esta distancia de la ruta (con «anunciar siempre»). Fuera del ' +

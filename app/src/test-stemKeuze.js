@@ -86,14 +86,59 @@ test('talenMetStemmen', () => {
   assert.deepStrictEqual(S.talenMetStemmen([]), [])
 })
 
-test('stemIndex: nummer in de hele lijst, null zonder keuze of als de stem weg is', () => {
+test('basis: Noors no → nb', () => {
+  assert.strictEqual(S.basis('no'), 'nb')
+  assert.strictEqual(S.basis('nb-NO'), 'nb')
+})
+
+test('kiesStem: zelf gekozen stem gaat voor; index in de hele lijst', () => {
   const keuze = { fr: 'fr-fr-x-frd-local', de: 'de-de-x-weg-local' }
-  assert.strictEqual(S.stemIndex(STEMMEN, keuze, 'fr-FR'), 5)
-  assert.strictEqual(S.stemIndex(STEMMEN, keuze, 'fr'), 5)
-  assert.strictEqual(S.stemIndex(STEMMEN, keuze, 'de-DE'), null)
-  assert.strictEqual(S.stemIndex(STEMMEN, keuze, 'nl-NL'), null)
-  assert.strictEqual(S.stemIndex(null, keuze, 'fr'), null)
-  assert.strictEqual(S.stemIndex(STEMMEN, null, 'fr'), null)
+  const k = S.kiesStem(STEMMEN, keuze, 'fr-FR', { soort: 'vrouw' })
+  assert.deepStrictEqual([k.stem.index, k.bron], [5, 'zelf'])
+  assert.strictEqual(S.kiesStem(STEMMEN, keuze, 'fr').stem.index, 5)
+  // Gekozen stem weg: zonder soort de standaardstem, met soort een stem van die soort.
+  assert.deepStrictEqual(S.kiesStem(STEMMEN, keuze, 'de-DE'), {
+    stem: null,
+    bron: 'standaard',
+    weg: 'de-de-x-weg-local',
+  })
+  assert.strictEqual(S.kiesStem(STEMMEN, keuze, 'de', { soort: 'man' }).stem.uri, 'de-de-x-deb-local')
+})
+
+test('kiesStem: soort android of niets bekend → standaard', () => {
+  assert.strictEqual(S.kiesStem(STEMMEN, {}, 'nl').stem, null)
+  assert.strictEqual(S.kiesStem(STEMMEN, {}, 'nl', { soort: 'vrouw' }).stem, null)
+  assert.strictEqual(S.kiesStem(STEMMEN, {}, 'pl', { soort: 'man' }).stem, null)
+  assert.strictEqual(S.kiesStem(null, null, 'fr', { soort: 'man' }).stem, null)
+})
+
+test('kiesStem (GV1a): in elke taal dezelfde soort, liefst de juiste streek', () => {
+  const uri = (taal, soort, extra = {}) => {
+    const { stem } = S.kiesStem(STEMMEN, {}, taal, { soort, ...extra })
+    return stem && stem.uri
+  }
+  assert.strictEqual(uri('nl-NL', 'man'), 'nl-nl-x-bmh-local')
+  assert.strictEqual(uri('de', 'man'), 'de-de-x-deb-local')
+  // fr zonder streek → Frankrijk, niet de eerste in de lijst (Canada).
+  assert.strictEqual(uri('fr', 'man'), 'fr-fr-x-frd-local')
+  assert.strictEqual(uri('fr-CA', 'man'), 'fr-ca-x-cab-local')
+  assert.strictEqual(uri('fr', 'man', { telefoon: 'fr-CA' }), 'fr-ca-x-cab-local')
+  assert.strictEqual(uri('fr', 'man', { telefoon: 'nl-NL' }), 'fr-fr-x-frd-local')
+  assert.strictEqual(uri('fr', 'vrouw'), 'fr-fr-x-fra-local')
+  // Geen stem in de gevraagde streek → een andere streek van die taal.
+  assert.strictEqual(uri('nl-BE', 'man'), 'nl-nl-x-bmh-local')
+})
+
+test('kiesStem: Engels zonder streek → Brits; netwerkstem nooit in de app', () => {
+  const l = [
+    { voiceURI: 'en-gb-x-gbb-network', lang: 'en-GB', localService: false },
+    { voiceURI: 'en-gb-x-gbd-local', lang: 'en-GB', localService: true },
+    { voiceURI: 'en-us-x-iom-local', lang: 'en-US', localService: true },
+    { voiceURI: 'nb-no-x-cmj-local', lang: 'nb-NO', localService: true },
+  ]
+  assert.strictEqual(S.kiesStem(l, {}, 'en', { soort: 'man' }).stem.uri, 'en-gb-x-gbd-local')
+  assert.strictEqual(S.kiesStem(l, {}, 'en-US', { soort: 'man' }).stem.uri, 'en-us-x-iom-local')
+  assert.strictEqual(S.kiesStem(l, {}, 'no', { soort: 'man' }).stem.uri, 'nb-no-x-cmj-local')
 })
 
 test('proefZin', () => {
@@ -102,15 +147,17 @@ test('proefZin', () => {
   assert.ok(/^WikiPoi/.test(S.proefZin('pl')))
 })
 
-test('stemLogTekst (ST2a)', () => {
-  assert.strictEqual(S.stemLogTekst(STEMMEN, {}), 'stemmen: standaard')
+test('stemLogTekst (ST2a, GV3a)', () => {
+  assert.strictEqual(S.stemLogTekst(STEMMEN, {}), 'stemmen (soort: zoals Android): standaard')
   assert.strictEqual(
-    S.stemLogTekst(STEMMEN, { nl: 'nl-nl-x-bmh-local', fr: 'fr-fr-x-frd-local' }),
-    'stemmen: fr = stem 3 (fr-fr-x-frd-local), nl = stem 1 (nl-nl-x-bmh-local)'
+    S.stemLogTekst(STEMMEN, { fr: 'fr-fr-x-fra-local' }, { soort: 'man', talen: ['nl', 'fr', 'cs'] }),
+    'stemmen (soort: man): cs = standaard (geen mannenstem bekend), ' +
+      'fr = stem 2 (fr-fr-x-fra-local, vrouw, zelf gekozen), nl = stem 1 (nl-nl-x-bmh-local, man)'
   )
   assert.strictEqual(
-    S.stemLogTekst(STEMMEN, { de: 'de-de-x-weg-local' }),
-    'stemmen: de = standaard (gekozen stem niet gevonden: de-de-x-weg-local)'
+    S.stemLogTekst(STEMMEN, { de: 'de-de-x-weg-local' }, { talen: ['de', 'nl'] }),
+    'stemmen (soort: zoals Android): de = standaard (gekozen stem niet gevonden: de-de-x-weg-local), ' +
+      'nl = standaard'
   )
 })
 

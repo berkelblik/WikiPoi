@@ -5,6 +5,11 @@ dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
+- **0.38.1-beta GEBOUWD (23 dec, cloudsessie), GV1a–GV3a soort stem man/vrouw** (akkoord Peter "Akkoord GV1a, GV2a, GV3a"):
+  proef 0.38.0 deels geslaagd: per taal kiezen is gokken. Nu Instellingen → Soort stem (Man / Vrouw / Zoals Android) voor elke
+  taal, man/vrouw/"?" achter elke stem, talen "(in route)" bovenaan, logboek per taal en per voorgelezen stuk. Gecontroleerd: 43
+  tests, oxlint, build, klikproef. Peter: APK (versionCode 3801), Soort stem → Man, eerder gekozen stemmen (✓) terug op
+  "Vanzelf", rit en logboek. Zie CLAUDE.md "Soort stem man/vrouw".
 - **0.38.0-beta GEBOUWD (23 dec, cloudsessie), ST1a/ST2a stem per taal:** Instellingen → Stem per taal (taal, Standaard /
   Stem N · streek, Proberen), bewaard op stemnaam, gebruikt bij elke telefoonstem; logboek `stemmen: …`. Gecontroleerd: 42
   tests, oxlint, build, klikproef (Proberen met de gekozen stem; rit: nl/fr met gekozen stem, en/de standaard). Peter: APK

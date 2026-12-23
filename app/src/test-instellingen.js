@@ -60,6 +60,7 @@ test('standaard: 2 km, zonder tekst uit, 250 m, fietser, 10 s, update aan, taal 
     voorlees1: 'bediening',
     voorlees2: 'en',
     herhaalMin: 10,
+    stemSoort: 'android',
   })
   assert.strictEqual(STANDAARD_INSTELLINGEN.eigenMaxM, EIGEN_MAX_METERS)
 })
@@ -77,6 +78,7 @@ test('bewaren en teruglezen', () => {
     voorlees1: 'es',
     voorlees2: 'geen',
     herhaalMin: 30,
+    stemSoort: 'man',
   }
   assert.deepStrictEqual(bewaarInstellingen(inst, o), inst)
   assert.deepStrictEqual(leesInstellingen(o), inst)
@@ -173,6 +175,11 @@ test('grensMeters volgt de ingestelde grens eigen POI\'s', () => {
   assert.strictEqual(grensMeters(true, 'altijd', 250), EIGEN_MAX_METERS)
   assert.strictEqual(grensMeters(true, 'corridor', 250, 1000), 250)
   assert.strictEqual(grensMeters(false, 'altijd', 300, 5000), 300)
+})
+
+test('soort stem (GV1a): ongeldig → android', () => {
+  assert.strictEqual(normaliseer({ stemSoort: 'vrouw' }).stemSoort, 'vrouw')
+  assert.strictEqual(normaliseer({ stemSoort: 'robot' }).stemSoort, 'android')
 })
 
 console.log(`Alle ${geslaagd} controles geslaagd.`)

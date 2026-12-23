@@ -221,3 +221,20 @@ export function audioOpening(poi, klok, afstand = null, { zonderNaam = false } =
   const richting = klokZin(klok)
   return richting ? [richting] : []
 }
+
+/**
+ * Talen die bij deze POI's te horen zijn (0.38.1-beta, GV2a/GV3a): de
+ * aankondiging, de naam, de toelichting en gemarkeerde woorden, als
+ * basiscodes ('nl', 'fr', …) zonder dubbele.
+ *
+ * @param {object[]} pois
+ * @param {object|null} samenvattingen
+ * @returns {string[]}
+ */
+export function talenVanPois(pois, samenvattingen) {
+  const talen = new Set()
+  ;(pois || []).forEach((poi) =>
+    voorleesDelen(poi, samenvattingen, 12).forEach((deel) => talen.add(basisTaal(deel.lang)))
+  )
+  return [...talen].filter(Boolean)
+}

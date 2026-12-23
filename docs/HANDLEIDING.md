@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.38.0-beta · december 2026 · Nederlands**
+**Voor versie 0.38.1-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -419,23 +419,37 @@ niet, installeer dan de stem voor die taal in de Android-instellingen (zoek in I
 Sinds 0.33.0-beta kan de naam en de samenvatting ook met een natuurlijke stem van **ElevenLabs** klinken
 (zie 6.10).
 
-**Stem per taal** (sinds 0.38.0-beta). Een telefoon heeft per taal vaak meer stemmen, bijvoorbeeld een
-mannen- en een vrouwenstem. Zonder keuze neemt Android de standaardstem van elke taal, en dan kan een
-Nederlandse mannenstem worden afgewisseld met een Franse vrouwenstem. In ⚙ Instellingen → **Stem per taal**
-kies je per taal een vaste stem:
+**Soort stem: man of vrouw** (sinds 0.38.1-beta). Zonder keuze neemt Android in elke taal zijn eigen
+standaardstem, en dan kan een Nederlandse mannenstem worden afgewisseld met een Franse vrouwenstem. Kies in
+⚙ Instellingen → **Soort stem**:
 
-1. Kies bij **Taal** de taal (bijvoorbeeld Frans).
-2. Kies bij **Stem** "Stem 1", "Stem 2", … (achter het nummer staat het land van de stem, zoals Frankrijk of
-   Canada), of **Standaard**.
-3. Tik op **Proberen**: je hoort een korte zin in die taal. Bevalt hij niet, kies dan een ander nummer.
+- **Man** of **Vrouw**: WikiPoi neemt in **elke** taal vanzelf een stem van dat soort, voor de aankondiging, de
+  naam, de tekst en gemarkeerde woorden (8.1). Je hoeft niet te weten welke talen er in je POI's voorkomen.
+- **Zoals Android**: de standaardstemmen van de telefoon (zo staat het in het begin).
 
-Een gekozen taal krijgt een ✓ in de lijst. De stem geldt voor **alles** in die taal: de aankondiging, de naam,
-de tekst en gemarkeerde woorden (8.1). Android zegt niet of een stem een man of een vrouw is; je kiest dus op
-het gehoor. Alleen stemmen die **zonder internet** werken staan in de lijst (onderweg is er niet altijd
-verbinding). Verdwijnt een gekozen stem van de telefoon (bijvoorbeeld na een update van de spraakengine), dan
-gebruikt WikiPoi weer de standaardstem en zegt Instellingen dat. In het logboek staat bij de start van een rit
-een regel als `stemmen: fr = stem 2 (fr-fr-x-frd-local)`. Voor ElevenLabs-stemmen (6.10) en mp3's van eigen
-POI's verandert er niets.
+Android zegt zelf niet of een stem een man of een vrouw is. WikiPoi heeft daarom een ingebouwde lijst van
+de stemmen van de **Google-spraakengine**. Met een andere spraakengine werkt Man/Vrouw niet; Instellingen zegt
+dat dan. Voor sommige talen is geen mannenstem bekend (bijvoorbeeld Tsjechisch, Grieks, Hongaars, Fins,
+Oekraïens en Roemeens): dan blijft het in die taal de standaardstem.
+
+**Stem per taal** (sinds 0.38.0-beta). Wil je voor één taal toch een andere stem, kies die dan bij **Stem per
+taal**. Zo'n vaste stem gaat voor op Soort stem:
+
+1. Kies bij **Taal** de taal. De talen die in de POI's van je huidige route voorkomen staan bovenaan, met
+   "(in route)".
+2. Kies bij **Stem** "Stem 1", "Stem 2", … Achter het nummer staan het land van de stem (zoals Frankrijk of
+   Canada) en **man**, **vrouw** of **?** (niet bekend). De bovenste keuze is wat WikiPoi vanzelf neemt:
+   "Vanzelf: Stem 3 · Frankrijk · man", of **Standaard**.
+3. Tik op **Proberen**: je hoort een korte zin in die taal.
+
+Een taal met een vaste stem krijgt een ✓ in de lijst; kies weer de bovenste keuze om hem los te laten. Alleen
+stemmen die **zonder internet** werken staan in de lijst (onderweg is er niet altijd verbinding). Verdwijnt
+een gekozen stem van de telefoon (bijvoorbeeld na een update van de spraakengine), dan kiest WikiPoi weer
+vanzelf en zegt Instellingen dat.
+
+In het logboek staat bij de start van een rit per taal de stem, bijvoorbeeld
+`stemmen (soort: man): fr = stem 3 (fr-fr-x-frb-local, man), nl = stem 2 (nl-nl-x-bmh-local, man)`, en bij elk
+voorgelezen stuk welke stem er gevraagd is. Voor ElevenLabs-stemmen (6.10) en mp3's van eigen POI's verandert er niets.
 
 ### 6.9 Praktijkvoorbeelden
 
@@ -633,7 +647,8 @@ Alles onder ⚙ **Instellingen**:
 |---|---|---|
 | Taal · Language | bedieningstaal | Automatisch (telefoon) |
 | Voorleestaal 1e en 2e keus | taal van de samenvattingen (hoofdstuk 6) | 1e keus zoals de bediening; 2e keus Engels |
-| Stem per taal | per taal een vaste stem van de telefoon, met Proberen (6.8) | Standaard |
+| Soort stem | man, vrouw of zoals Android, in elke taal (6.8) | Zoals Android |
+| Stem per taal | per taal een vaste stem van de telefoon, met Proberen; gaat voor op Soort stem (6.8) | vanzelf |
 | Vertalen met DeepL | sleutel, controleren, aan/uit (hoofdstuk 7) | geen sleutel |
 | Voorlezen met ElevenLabs | sleutel, Stem-ID, controleren, aan/uit, bewaarde stemmen wissen (6.10) | geen sleutel |
 | Grens eigen POI's | tot welke afstand eigen POI's meedoen bij "Altijd": 0,5, 1, 2 of 5 km | 2 km |
@@ -844,9 +859,14 @@ Tot en met 0.36.0-beta las WikiPoi de tekst van een eigen POI altijd met de stem
 kolom leeg, dan blijft het de stem van de telefoontaal.
 
 **Ik hoor afwisselend een mannen- en een vrouwenstem. Kan dat gelijk?**
-Ja, sinds 0.38.0-beta: kies in ⚙ Instellingen → **Stem per taal** voor elke taal die je hoort een stem die
-erbij past, en luister met **Proberen** (zie 6.8). Je kunt het ook in Android regelen (Instellingen →
-Tekst-naar-spraak → Google-spraakengine → per taal een stem), maar dat geldt dan voor alle apps.
+Ja, sinds 0.38.1-beta: kies in ⚙ Instellingen → **Soort stem** voor **Man** of **Vrouw**. WikiPoi neemt dan in
+elke taal zo'n stem, ook voor gemarkeerde woorden (zie 6.8). Dit werkt met de Google-spraakengine.
+
+**Ik heb Man gekozen, maar hoor in één taal toch een vrouw. Hoe komt dat?**
+Kijk in ⚙ Instellingen → **Stem per taal** of er bij die taal een ✓ staat: een vaste stem gaat voor; kies de
+bovenste keuze ("Vanzelf …") om hem los te laten. Staat er bovenaan **Standaard**, dan is er voor die taal geen
+mannenstem bekend. Klinkt een stem met "man" toch als een vrouw, dan is hij misschien nog niet gedownload:
+open met internet Android-instellingen → Tekst-naar-spraak → Google-spraakengine → Stemgegevens installeren.
 
 **Waarom klinkt een Franse plaatsnaam in een Nederlandse tekst niet Frans?**
 Een stem leest een stuk tekst in één taal. Staat "Charleville-Mézières" midden in een Nederlandse zin, dan

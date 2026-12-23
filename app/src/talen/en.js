@@ -528,16 +528,28 @@ export default {
     'inst.aankondigingNietInLijst':
       'Announcements on the way: {taal}. There are no announcements in the language of the ' +
       'phone ({telefoon}).',
+    'inst.stemSoort': 'Type of voice',
+    'inst.stemSoortUitleg':
+      'Choose Male or Female and WikiPoi picks such a voice in every language: for the announcement, the name, the text and marked words. If no matching voice is known for a language, the phone’s default voice is used.',
+    'inst.stemSoort.man': 'Male',
+    'inst.stemSoort.vrouw': 'Female',
+    'inst.stemSoort.android': 'As in Android',
+    'inst.stemSoortGeen':
+      'For the voices on this device it is not known whether they are male or female (only possible with the Google speech engine).',
+    'inst.stemIs.man': 'male',
+    'inst.stemIs.vrouw': 'female',
+    'inst.stemVanzelf': 'Automatic: {stem}',
+    'inst.stemInRoute': '{taal} (on route)',
     'inst.stem': 'Voice per language',
     'inst.stemUitleg':
-      'Choose a fixed phone voice per language, so that announcement, name and text match (for example a male voice everywhere). Listen with Try. Only voices that work without internet.',
+      'Only if you want something different for one language: choose a fixed voice here. It takes priority over Type of voice. Listen with Try. Only voices that work without internet; “?” = not known whether male or female.',
     'inst.stemTaal': 'Language',
     'inst.stemKeuze': 'Voice',
     'inst.stemStandaard': 'Default',
     'inst.stemNr': 'Voice {nr}',
     'inst.stemProberen': 'Try',
     'inst.stemGeen': 'No voices found on this device.',
-    'inst.stemWeg': 'The chosen voice is no longer there; the default voice is used.',
+    'inst.stemWeg': 'The chosen voice is no longer there; WikiPoi chooses automatically again.',
     'inst.grens': 'Limit for own POIs',
     'inst.grensUitleg':
       'Own POIs take part up to this distance from the route (with "always announce"). Outside the corridor ' +

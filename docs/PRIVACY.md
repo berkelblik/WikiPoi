@@ -35,7 +35,7 @@ heen** gestuurd. Alleen de kaart haalt onderweg nieuwe tegels op als je hem beki
 
 WikiPoi bewaart op je toestel (in de app, of in de browser bij de webversie):
 
-- je **instellingen** (taal, voorleestaal, gekozen stem per taal, vervoerwijze, enz.);
+- je **instellingen** (taal, voorleestaal, soort stem en gekozen stem per taal, vervoerwijze, enz.);
 - je **DeepL-sleutel** (los bewaard; komt nooit in het logboek of in een export) en de **opgeslagen
   vertalingen**;
 - je **ElevenLabs-sleutel en Stem-ID** (los bewaard; de sleutel komt nooit in het logboek of in een export) en

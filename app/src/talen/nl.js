@@ -531,16 +531,28 @@ export default {
       'Aankondigingen onderweg: {taal}. De telefoon heeft geen stem voor {telefoon}.',
     'inst.aankondigingNietInLijst':
       'Aankondigingen onderweg: {taal}. In de taal van de telefoon ({telefoon}) zijn er geen aankondigingen.',
+    'inst.stemSoort': 'Soort stem',
+    'inst.stemSoortUitleg':
+      'Kies Man of Vrouw en WikiPoi neemt in elke taal vanzelf zo’n stem: voor de aankondiging, de naam, de tekst en gemarkeerde woorden. Is er in een taal geen passende stem bekend, dan blijft het de standaardstem van de telefoon.',
+    'inst.stemSoort.man': 'Man',
+    'inst.stemSoort.vrouw': 'Vrouw',
+    'inst.stemSoort.android': 'Zoals Android',
+    'inst.stemSoortGeen':
+      'Van de stemmen op dit toestel is niet bekend of het een man of een vrouw is (dat kan alleen bij de Google-spraakengine).',
+    'inst.stemIs.man': 'man',
+    'inst.stemIs.vrouw': 'vrouw',
+    'inst.stemVanzelf': 'Vanzelf: {stem}',
+    'inst.stemInRoute': '{taal} (in route)',
     'inst.stem': 'Stem per taal',
     'inst.stemUitleg':
-      'Kies per taal een vaste stem van de telefoon, zodat aankondiging, naam en tekst bij elkaar passen (bijvoorbeeld overal een mannenstem). Luister met Proberen. Alleen stemmen die zonder internet werken.',
+      'Alleen als je voor één taal iets anders wilt: kies hier een vaste stem. Die gaat voor op Soort stem. Luister met Proberen. Alleen stemmen die zonder internet werken; “?” = niet bekend of het een man of een vrouw is.',
     'inst.stemTaal': 'Taal',
     'inst.stemKeuze': 'Stem',
     'inst.stemStandaard': 'Standaard',
     'inst.stemNr': 'Stem {nr}',
     'inst.stemProberen': 'Proberen',
     'inst.stemGeen': 'Geen stemmen gevonden op dit toestel.',
-    'inst.stemWeg': 'De gekozen stem is er niet meer; de standaardstem wordt gebruikt.',
+    'inst.stemWeg': 'De gekozen stem is er niet meer; WikiPoi kiest weer vanzelf.',
     'inst.grens': "Grens eigen POI's",
     'inst.grensUitleg':
       'Eigen POI\'s doen mee tot deze afstand van de route (bij "altijd melden"). Buiten de corridor worden ' +

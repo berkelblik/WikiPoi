@@ -555,16 +555,28 @@ export default {
       'Annunci durante il percorso: {taal}. Il telefono non ha una voce per questa lingua ({telefoon}).',
     'inst.aankondigingNietInLijst':
       'Annunci durante il percorso: {taal}. Non ci sono annunci nella lingua del telefono ({telefoon}).',
+    'inst.stemSoort': 'Tipo di voce',
+    'inst.stemSoortUitleg':
+      'Scegli Uomo o Donna e WikiPoi prende da sola una voce di quel tipo in ogni lingua: per l’annuncio, il nome, il testo e le parole marcate. Se per una lingua non è nota una voce adatta, resta la voce predefinita del telefono.',
+    'inst.stemSoort.man': 'Uomo',
+    'inst.stemSoort.vrouw': 'Donna',
+    'inst.stemSoort.android': 'Come Android',
+    'inst.stemSoortGeen':
+      'Per le voci di questo dispositivo non si sa se sono di uomo o di donna (è possibile solo con il motore vocale di Google).',
+    'inst.stemIs.man': 'uomo',
+    'inst.stemIs.vrouw': 'donna',
+    'inst.stemVanzelf': 'Automatica: {stem}',
+    'inst.stemInRoute': '{taal} (nel percorso)',
     'inst.stem': 'Voce per lingua',
     'inst.stemUitleg':
-      'Scegli per ogni lingua una voce fissa del telefono, così che annuncio, nome e testo siano coerenti (per esempio ovunque una voce maschile). Ascolta con Prova. Solo voci che funzionano senza internet.',
+      'Solo se vuoi qualcosa di diverso per una lingua: scegli qui una voce fissa. Ha la precedenza su Tipo di voce. Ascolta con Prova. Solo voci che funzionano senza internet; “?” = non si sa se è un uomo o una donna.',
     'inst.stemTaal': 'Lingua',
     'inst.stemKeuze': 'Voce',
     'inst.stemStandaard': 'Predefinita',
     'inst.stemNr': 'Voce {nr}',
     'inst.stemProberen': 'Prova',
     'inst.stemGeen': 'Nessuna voce trovata su questo dispositivo.',
-    'inst.stemWeg': 'La voce scelta non c’è più; viene usata la voce predefinita.',
+    'inst.stemWeg': 'La voce scelta non c’è più; WikiPoi sceglie di nuovo automaticamente.',
     'inst.grens': 'Limite per i POI personali',
     'inst.grensUitleg':
       'I POI personali partecipano fino a questa distanza dal percorso (con «annuncia sempre»). Fuori dal ' +

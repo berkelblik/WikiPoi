@@ -542,16 +542,28 @@ export default {
     'inst.aankondigingGeenStem': 'Ansagen unterwegs: {taal}. Das Telefon hat keine Stimme für {telefoon}.',
     'inst.aankondigingNietInLijst':
       'Ansagen unterwegs: {taal}. In der Sprache des Telefons ({telefoon}) gibt es keine Ansagen.',
+    'inst.stemSoort': 'Art der Stimme',
+    'inst.stemSoortUitleg':
+      'Wähle Mann oder Frau, dann nimmt WikiPoi in jeder Sprache von selbst eine solche Stimme: für Ansage, Name, Text und markierte Wörter. Ist für eine Sprache keine passende Stimme bekannt, bleibt es die Standardstimme des Telefons.',
+    'inst.stemSoort.man': 'Mann',
+    'inst.stemSoort.vrouw': 'Frau',
+    'inst.stemSoort.android': 'Wie Android',
+    'inst.stemSoortGeen':
+      'Bei den Stimmen auf diesem Gerät ist nicht bekannt, ob es ein Mann oder eine Frau ist (das geht nur mit der Google-Sprachausgabe).',
+    'inst.stemIs.man': 'Mann',
+    'inst.stemIs.vrouw': 'Frau',
+    'inst.stemVanzelf': 'Automatisch: {stem}',
+    'inst.stemInRoute': '{taal} (auf der Route)',
     'inst.stem': 'Stimme pro Sprache',
     'inst.stemUitleg':
-      'Wähle pro Sprache eine feste Stimme des Telefons, damit Ansage, Name und Text zueinander passen (zum Beispiel überall eine Männerstimme). Hör mit Ausprobieren hinein. Nur Stimmen, die ohne Internet funktionieren.',
+      'Nur wenn du für eine Sprache etwas anderes möchtest: Wähle hier eine feste Stimme. Diese Stimme hat Vorrang vor Art der Stimme. Hör mit Ausprobieren hinein. Nur Stimmen, die ohne Internet funktionieren; „?“ = nicht bekannt, ob Mann oder Frau.',
     'inst.stemTaal': 'Sprache',
     'inst.stemKeuze': 'Stimme',
     'inst.stemStandaard': 'Standard',
     'inst.stemNr': 'Stimme {nr}',
     'inst.stemProberen': 'Ausprobieren',
     'inst.stemGeen': 'Keine Stimmen auf diesem Gerät gefunden.',
-    'inst.stemWeg': 'Die gewählte Stimme gibt es nicht mehr; die Standardstimme wird verwendet.',
+    'inst.stemWeg': 'Die gewählte Stimme gibt es nicht mehr; WikiPoi wählt wieder automatisch.',
     'inst.grens': 'Grenze für eigene POIs',
     'inst.grensUitleg':
       'Eigene POIs sind bis zu dieser Entfernung von der Route dabei (mit „immer ansagen“). Außerhalb des ' +

@@ -560,16 +560,28 @@ export default {
       'Annonces en route : {taal}. Le téléphone n’a pas de voix pour cette langue ({telefoon}).',
     'inst.aankondigingNietInLijst':
       'Annonces en route : {taal}. Il n’y a pas d’annonces dans la langue du téléphone ({telefoon}).',
+    'inst.stemSoort': 'Type de voix',
+    'inst.stemSoortUitleg':
+      'Choisissez Homme ou Femme et WikiPoi prend de lui-même une telle voix dans chaque langue : pour l’annonce, le nom, le texte et les mots marqués. Si aucune voix adaptée n’est connue pour une langue, la voix par défaut du téléphone est utilisée.',
+    'inst.stemSoort.man': 'Homme',
+    'inst.stemSoort.vrouw': 'Femme',
+    'inst.stemSoort.android': 'Comme Android',
+    'inst.stemSoortGeen':
+      'Pour les voix de cet appareil, on ne sait pas s’il s’agit d’un homme ou d’une femme (possible seulement avec le moteur vocal de Google).',
+    'inst.stemIs.man': 'homme',
+    'inst.stemIs.vrouw': 'femme',
+    'inst.stemVanzelf': 'Automatique : {stem}',
+    'inst.stemInRoute': '{taal} (sur l’itinéraire)',
     'inst.stem': 'Voix par langue',
     'inst.stemUitleg':
-      'Choisissez pour chaque langue une voix fixe du téléphone, afin que l’annonce, le nom et le texte s’accordent (par exemple partout une voix d’homme). Écoutez avec Essayer. Seulement les voix qui fonctionnent sans Internet.',
+      'Seulement si vous voulez autre chose pour une langue : choisissez ici une voix fixe. Elle est prioritaire sur Type de voix. Écoutez avec Essayer. Seulement les voix qui fonctionnent sans Internet ; « ? » = on ne sait pas si c’est un homme ou une femme.',
     'inst.stemTaal': 'Langue',
     'inst.stemKeuze': 'Voix',
     'inst.stemStandaard': 'Par défaut',
     'inst.stemNr': 'Voix {nr}',
     'inst.stemProberen': 'Essayer',
     'inst.stemGeen': 'Aucune voix trouvée sur cet appareil.',
-    'inst.stemWeg': 'La voix choisie n’existe plus ; la voix par défaut est utilisée.',
+    'inst.stemWeg': 'La voix choisie n’existe plus ; WikiPoi choisit de nouveau automatiquement.',
     'inst.grens': 'Limite pour les POI personnels',
     'inst.grensUitleg':
       'Les POI personnels sont inclus jusqu’à cette distance de l’itinéraire (avec « toujours annoncer »). ' +

@@ -21,6 +21,7 @@ const {
   audioOpening,
   naamInTekst,
   naamZin,
+  talenVanPois,
   leesbareToelichting,
   tekstMetNaam,
   toelichtingVan,
@@ -338,6 +339,19 @@ test('audioOpening: ver weg afstand + naam, anders klokzin', () => {
   ])
   assert.deepStrictEqual(audioOpening(hervormd, 2, 80), [{ tekst: 'Op 2 uur.', lang: 'nl-NL' }])
   assert.deepStrictEqual(audioOpening(hervormd, null, 80), [])
+})
+
+test('talenVanPois (GV2a): aankondiging, naam, tekst en markering, zonder dubbele', () => {
+  const eigen = {
+    id: 'E1',
+    label: 'Bastogne',
+    eigen: true,
+    lang: 'nl',
+    description: 'Slag om [{fr}Bastogne] en [{en}Battle of the Bulge].',
+  }
+  assert.deepStrictEqual(talenVanPois([hervormd, eigen], kerkTekst).sort(), ['en', 'fr', 'nl'])
+  assert.deepStrictEqual(talenVanPois([], {}), [])
+  assert.deepStrictEqual(talenVanPois(null, null), [])
 })
 
 console.log(`\nAlle ${geslaagd} controles geslaagd.`)

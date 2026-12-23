@@ -18,8 +18,16 @@
  * onderweg is er niet altijd verbinding. In de webversie alle stemmen van de
  * browser (daar zijn de goede stemmen vaak online).
  *
+ * Soort stem (0.38.1-beta, GV1a; Peter 23 dec: per taal zelf kiezen is
+ * gokken): instelling stemSoort 'man' / 'vrouw' / 'android'. Bij man of vrouw
+ * kiest WikiPoi in elke taal zelf een stem van dat soort (kiesStem), met de
+ * lijst in stemGeslacht.js. Volgorde: zelf gekozen stem → soort stem →
+ * standaardstem van Android.
+ *
  * Puur (geen React, geen Capacitor): netwerkloos getest in test-stemKeuze.js.
  */
+
+import { geslachtVan } from './stemGeslacht.js'
 
 export const STEM_SLEUTEL = 'wikipoi.stemmen'
 
@@ -43,12 +51,24 @@ function standaardOpslag() {
   }
 }
 
-/** 'fr-BE' → 'fr'; 'pt_BR' → 'pt'. */
+/** 'fr-BE' → 'fr'; 'pt_BR' → 'pt'; Noors 'no' → 'nb' (zo heten de stemmen). */
 export function basis(code) {
-  return String(code || '')
+  const b = String(code || '')
     .toLowerCase()
     .replace(/_/g, '-')
     .split('-')[0]
+  return b === 'no' ? 'nb' : b
+}
+
+/** 'fr-BE' → 'be'; zonder streek ''. */
+function streek(code) {
+  const deel = String(code || '')
+    .toLowerCase()
+    .replace(/_/g, '-')
+    .split('-')
+    .slice(1)
+    .find((d) => /^[a-z]{2}$/.test(d))
+  return deel || ''
 }
 
 /** Bewaarde keuzes: { fr: 'fr-fr-x-frd-local', … }; ongeldig of leeg → {}. */
@@ -101,14 +121,21 @@ function bruikbaar(v, { web = false } = {}) {
  * @param {Array<{voiceURI:string, name?:string, lang:string, localService?:boolean}>} stemmen
  * @param {string} taal
  * @param {{web?:boolean}} [opties]
- * @returns {Array<{index:number, nr:number, uri:string, lang:string, naam:string}>}
+ * @returns {Array<{index:number, nr:number, uri:string, lang:string, naam:string, geslacht:?string}>}
  */
 export function stemmenVoorTaal(stemmen, taal, opties = {}) {
   const b = basis(taal)
   const uit = []
   ;(stemmen || []).forEach((v, index) => {
     if (bruikbaar(v, opties) && basis(v.lang) === b) {
-      uit.push({ index, nr: uit.length + 1, uri: v.voiceURI, lang: v.lang, naam: v.name || '' })
+      uit.push({
+        index,
+        nr: uit.length + 1,
+        uri: v.voiceURI,
+        lang: v.lang,
+        naam: v.name || '',
+        geslacht: geslachtVan(v.voiceURI),
+      })
     }
   })
   return uit
@@ -126,16 +153,46 @@ export function talenMetStemmen(stemmen, opties = {}) {
   return [...gezien].filter(Boolean)
 }
 
+// Streek als de tekst er geen noemt ('en') en de telefoon een andere taal heeft.
+const HOOFDSTREEK = { en: 'gb', bn: 'in' }
+
 /**
- * Nummer van de gekozen stem voor een taal in de hele lijst, voor
- * TextToSpeech.speak({ voice }); null als er niets gekozen is of de stem
- * er niet (meer) is.
+ * Welke stem klinkt er voor een taal? Eerst de zelf gekozen stem, dan een
+ * stem van de gevraagde soort (GV1a), anders de standaardstem (stem: null).
+ *
+ * Bij de soort: liefst de streek van de tekst ('pt-BR'), dan die van de
+ * telefoon, dan het land van de taal zelf (fr → Frankrijk, en → Groot-
+ * Brittannië), dan een andere streek; binnen een streek de eerste.
+ *
+ * @param {Array<object>} stemmen - getSupportedVoices()
+ * @param {object} keuze - leesStemKeuze()
+ * @param {string} taal
+ * @param {{web?:boolean, soort?:string, telefoon?:string}} [opties]
+ * @returns {{stem:?object, bron:'zelf'|'soort'|'standaard', weg:?string}}
+ *   stem zoals in stemmenVoorTaal; weg = zelf gekozen stem die er niet meer is
  */
-export function stemIndex(stemmen, keuze, taal) {
-  const uri = keuze ? keuze[basis(taal)] : null
-  if (!uri || !Array.isArray(stemmen)) return null
-  const i = stemmen.findIndex((v) => v && v.voiceURI === uri)
-  return i >= 0 ? i : null
+export function kiesStem(stemmen, keuze, taal, { web = false, soort = 'android', telefoon = '' } = {}) {
+  const b = basis(taal)
+  const lijstTaal = stemmenVoorTaal(stemmen, b, { web })
+  const uri = keuze ? keuze[b] || null : null
+  const zelf = uri ? lijstTaal.find((s) => s.uri === uri) : null
+  if (zelf) return { stem: zelf, bron: 'zelf', weg: null }
+  if (soort === 'man' || soort === 'vrouw') {
+    const wens = [
+      streek(taal),
+      basis(telefoon) === b ? streek(telefoon) : '',
+      HOOFDSTREEK[b] || (b === 'nb' ? 'no' : b),
+    ]
+    const rang = (s) => {
+      const i = wens.indexOf(streek(s.lang) || '-')
+      return i < 0 ? wens.length : i
+    }
+    const [beste] = lijstTaal
+      .filter((s) => s.geslacht === soort)
+      .sort((x, y) => rang(x) - rang(y) || x.index - y.index)
+    if (beste) return { stem: beste, bron: 'soort', weg: uri }
+  }
+  return { stem: null, bron: 'standaard', weg: uri }
 }
 
 // Korte proefzin in de taal zelf (voor "Proberen").
@@ -163,20 +220,38 @@ export function proefZin(taal) {
 }
 
 /**
- * Regel voor het logboek (altijd Nederlands, ST2a), bij de start van een rit:
- * "stemmen: fr = stem 2 (fr-fr-x-frd-local), nl = stem 1 (nl-nl-x-bmh-local)"
- * of "stemmen: standaard"; een gekozen stem die er niet meer is:
- * "de = standaard (gekozen stem niet gevonden: …)".
+ * Regel voor het logboek (altijd Nederlands; ST2a, GV3a), bij de start van een
+ * rit: per taal de stem en of die man of vrouw is.
+ * "stemmen (soort: man): fr = stem 2 (fr-fr-x-frb-local, man), cs = standaard
+ * (geen mannenstem bekend), nl = stem 1 (nl-nl-x-lfc-local, vrouw, zelf gekozen)".
+ *
+ * @param {Array<object>} stemmen
+ * @param {object} keuze
+ * @param {{web?:boolean, soort?:string, telefoon?:string, talen?:string[]}} [opties]
+ *   talen: talen die in de route voorkomen (talenVanPois); de talen met een
+ *   zelf gekozen stem komen er altijd bij
  */
-export function stemLogTekst(stemmen, keuze, opties = {}) {
-  const talen = Object.keys(keuze || {}).sort()
-  if (talen.length === 0) return 'stemmen: standaard'
-  const delen = talen.map((taal) => {
-    const lijst = stemmenVoorTaal(stemmen, taal, opties)
-    const s = lijst.find((x) => x.uri === keuze[taal])
-    return s
-      ? `${taal} = stem ${s.nr} (${s.uri})`
-      : `${taal} = standaard (gekozen stem niet gevonden: ${keuze[taal]})`
+export function stemLogTekst(stemmen, keuze, { talen = [], ...opties } = {}) {
+  const soort = opties.soort || 'android'
+  const kop = `stemmen (soort: ${soort === 'android' ? 'zoals Android' : soort})`
+  const alle = [...new Set([...talen.map(basis), ...Object.keys(keuze || {})])].filter(Boolean).sort()
+  if (alle.length === 0) return `${kop}: standaard`
+  const delen = alle.map((taal) => {
+    const { stem, bron, weg } = kiesStem(stemmen, keuze, taal, opties)
+    const reden = []
+    if (stem) reden.push(stemLogNaam(stem.uri))
+    if (bron === 'zelf') reden.push('zelf gekozen')
+    if (weg) reden.push(`gekozen stem niet gevonden: ${weg}`)
+    if (!stem && soort !== 'android') {
+      reden.push(soort === 'man' ? 'geen mannenstem bekend' : 'geen vrouwenstem bekend')
+    }
+    const naam = stem ? `stem ${stem.nr}` : 'standaard'
+    return `${taal} = ${naam}${reden.length > 0 ? ` (${reden.join(', ')})` : ''}`
   })
-  return `stemmen: ${delen.join(', ')}`
+  return `${kop}: ${delen.join(', ')}`
+}
+
+/** "fr-fr-x-frd-local, man" of "nl-NL-language, man/vrouw onbekend" (logboek). */
+export function stemLogNaam(uri) {
+  return `${uri}, ${geslachtVan(uri) || 'man/vrouw onbekend'}`
 }

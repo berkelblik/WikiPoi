@@ -122,7 +122,7 @@ import {
 } from '../elevenlabs.js'
 import { elevenBeschikbaar } from '../elevenlabsHttp.js'
 import { luister as luisterStemmen } from './elevenOpslag.js'
-import { afstandNoemen, audioOpening, voorleesDelen } from './voorleestekst.js'
+import { afstandNoemen, audioOpening, talenVanPois, voorleesDelen } from './voorleestekst.js'
 import { maakSimulatie, volgendeDoel, SIM_SNELHEID_KMU, SIM_VOORLOOP_M } from './simulatie.js'
 import { maakPositieFilter, MAX_SNELHEID_KMU, tellersTekst } from './positieFilter.js'
 import { track, segmentenVan } from './track.js'
@@ -147,6 +147,8 @@ import {
 import { aankondigTaal } from '../aankondigtaal.js'
 import { aankondigLogTekst, bepaalAankondigTaal, laadStemLijst } from '../stemmen.js'
 import { leesStemKeuze, stemLogTekst } from '../stemKeuze.js'
+import { leesInstellingen } from '../instellingen.js'
+import { telefoonTaal } from '../taal.js'
 import { isWeb } from '../platform.js'
 import { netwerkFoutRegels, wisNetwerkFouten } from '../foutmelding.js'
 import * as Herhaal from './herhaal.js'
@@ -407,7 +409,16 @@ function beginLogboek(bron, pois, samenvattingen) {
     .catch((err) => console.warn('Taal van de aankondigingen bepalen mislukt:', err))
   // Stem per taal (0.38.0-beta, ST1a/ST2a): stemmenlijst laden (nummers voor speak) en de keuze noteren.
   laadStemLijst()
-    .then((l) => logboek.noteer('info', stemLogTekst(l, leesStemKeuze(), { web: isWeb })))
+    .then((l) => {
+      // Soort stem en talen van de route (0.38.1-beta, GV3a): per taal de stem, man of vrouw.
+      const opties = {
+        web: isWeb,
+        soort: leesInstellingen().stemSoort,
+        telefoon: telefoonTaal(),
+        talen: talenVanPois(pois, samenvattingen),
+      }
+      logboek.noteer('info', stemLogTekst(l, leesStemKeuze(), opties))
+    })
     .catch(() => {})
   return () => {
     zetDiagnose(null)

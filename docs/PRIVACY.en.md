@@ -35,7 +35,7 @@ anywhere**. Only the map fetches new tiles on the road when you look at it.
 
 WikiPoi stores on your device (in the app, or in the browser for the web version):
 
-- your **settings** (language, reading language, chosen voice per language, mode of transport, etc.);
+- your **settings** (language, reading language, type of voice and chosen voice per language, mode of transport, etc.);
 - your **DeepL key** (stored separately; never included in the log or an export) and the **saved
   translations**;
 - your **ElevenLabs key and voice ID** (stored separately; the key is never included in the log or an

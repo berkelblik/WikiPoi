@@ -25,6 +25,9 @@
  *   herhaalMin     Opnieuw voorlezen na de cirkel uit + zoveel minuten (0.25.3, H2b):
  *                  10/30/60, of 0 = nooit (één keer per rit)
  *
+ *   stemSoort      Soort stem (0.38.1-beta, GV1a): 'android' (standaardstem
+ *                  van de telefoon), 'man' of 'vrouw', in elke taal
+ *
  * migreerTaalKeuze() neemt één keer de eigen volgorde uit stap 2 (sleutel
  * wikipoi.taalkeuze, vóór 0.24.0) over als voorleestaal 1/2 (V4b) en wist
  * die oude sleutel.
@@ -48,6 +51,8 @@ export const KEUZE_S_KEUZES = [5, 10, 15, 20]
 // is niet in Node te importeren).
 export const VERVOER_KEUZES = ['wandelaar', 'fietser', 'motorrijder']
 
+export const STEM_SOORTEN = ['man', 'vrouw', 'android']
+
 export const STANDAARD_INSTELLINGEN = Object.freeze({
   eigenMaxM: EIGEN_MAX_METERS,
   ookZonderTekst: false,
@@ -59,6 +64,7 @@ export const STANDAARD_INSTELLINGEN = Object.freeze({
   voorlees1: 'bediening',
   voorlees2: 'en',
   herhaalMin: STANDAARD_HERHAAL_MIN,
+  stemSoort: 'android',
 })
 
 function standaardOpslag() {
@@ -93,6 +99,7 @@ export function normaliseer(ruw) {
     voorlees1: geldigeVoorlees1(r.voorlees1) || s.voorlees1,
     voorlees2: geldigeVoorlees2(r.voorlees2) || s.voorlees2,
     herhaalMin: HERHAAL_KEUZES.includes(r.herhaalMin) ? r.herhaalMin : s.herhaalMin,
+    stemSoort: STEM_SOORTEN.includes(r.stemSoort) ? r.stemSoort : s.stemSoort,
   }
 }
 

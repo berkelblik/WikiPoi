@@ -21,6 +21,8 @@
  * geheugen en "Bewaarde stemmen wissen". Alleen in de app (E7a).
  * 0.38.0-beta (ST1a): blok "Stem per taal" onder Voorleestaal: taal → Standaard / Stem 1, 2, …
  * met Proberen (stemKeuze.js; bewaard op de naam van de stem).
+ * 0.38.1-beta (GV1a, GV2a): blok "Soort stem" (man / vrouw / zoals Android) erboven; achter elke
+ * stem man, vrouw of "?", en de talen van de huidige route bovenaan met "(in route)".
  */
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -30,6 +32,7 @@ import {
   CORRIDOR_STEP_METERS,
   EIGEN_MAX_KEUZES,
   KEUZE_S_KEUZES,
+  STEM_SOORTEN,
   VERVOER_KEUZES,
   kmTekst,
 } from '../instellingen.js'
@@ -37,7 +40,16 @@ import { t, BEDIENINGS_TALEN, EIGEN_NAAM, bedieningsTaal } from '../vertaal.js'
 import { VOORLEES_BEDIENING, VOORLEES_GEEN, taalNaam, voorleesOpties } from '../taalvolgorde.js'
 import { bepaalAankondigTaal, laadStemLijst } from '../stemmen.js'
 import { TextToSpeech } from '@capacitor-community/text-to-speech'
-import { bewaarStemKeuze, leesStemKeuze, proefZin, stemmenVoorTaal, talenMetStemmen } from '../stemKeuze.js'
+import {
+  basis,
+  bewaarStemKeuze,
+  kiesStem,
+  leesStemKeuze,
+  proefZin,
+  stemmenVoorTaal,
+  talenMetStemmen,
+} from '../stemKeuze.js'
+import { geslachtVan } from '../stemGeslacht.js'
 import { telefoonTaal } from '../taal.js'
 import { isWeb, webAchtervoegsel } from '../platform.js'
 import { bewaarDeepl, controleerSleutel, leesDeepl, wisDeepl } from '../deepl.js'
@@ -145,8 +157,8 @@ function streekVan(lang) {
   }
 }
 
-// Stem per taal (0.38.0-beta, ST1a).
-function StemPerTaal() {
+// Soort stem (0.38.1-beta, GV1a) en Stem per taal (0.38.0-beta, ST1a).
+function StemPerTaal({ soort, onSoort, routeTalen }) {
   const [lijst, setLijst] = useState(null)
   const [keuze, setKeuze] = useState(() => leesStemKeuze())
   const [taal, setTaal] = useState('')
@@ -171,20 +183,44 @@ function StemPerTaal() {
   const stemmen = stemmenVoorTaal(lijst, taal, { web: isWeb })
   const gekozen = keuze[taal] || ''
   const weg = gekozen && !stemmen.some((s) => s.uri === gekozen)
+  // Man/vrouw is alleen bekend bij de Google-spraakengine (stemGeslacht.js).
+  const soortBekend = lijst.some((v) => geslachtVan(v.voiceURI))
+  const inRoute = new Set((routeTalen || []).map(basis))
+  const opties = { web: isWeb, soort, telefoon: telefoonTaal() }
+  const vanzelf = kiesStem(lijst, {}, taal, opties).stem
+  const stemTekst = (s) => {
+    const streek = streekVan(s.lang)
+    const wie = s.geslacht ? t(`inst.stemIs.${s.geslacht}`) : '?'
+    return [t('inst.stemNr', { nr: s.nr }), streek, soortBekend ? wie : ''].filter(Boolean).join(' · ')
+  }
   const kies = (uri) => setKeuze({ ...bewaarStemKeuze(taal, uri) })
   async function proberen() {
-    const s = stemmen.find((x) => x.uri === gekozen)
+    const s = kiesStem(lijst, keuze, taal, opties).stem
     try {
       await TextToSpeech.stop()
     } catch {
       // niets aan het spreken
     }
-    const opties = { text: proefZin(taal), lang: s ? s.lang : taal, rate: 1.0 }
-    if (s) opties.voice = s.index
-    TextToSpeech.speak(opties).catch(() => {})
+    const zin = { text: proefZin(taal), lang: s ? s.lang : taal, rate: 1.0 }
+    if (s) zin.voice = s.index
+    TextToSpeech.speak(zin).catch(() => {})
   }
   return (
     <>
+      {/* Webversie: browserstemmen staan niet in de lijst, dan valt er niets te kiezen. */}
+      {(soortBekend || !isWeb) && (
+        <>
+          <h3 className="over-kop">{t('inst.stemSoort')}</h3>
+          <p className="over-klein">{t('inst.stemSoortUitleg')}</p>
+          <Keuzeknoppen
+            waarden={STEM_SOORTEN}
+            waarde={soort}
+            tekst={(w) => t(`inst.stemSoort.${w}`)}
+            onKies={onSoort}
+          />
+          {!soortBekend && <p className="over-klein">{t('inst.stemSoortGeen')}</p>}
+        </>
+      )}
       <h3 className="over-kop">{t('inst.stem')}</h3>
       <p className="over-klein">{t('inst.stemUitleg')}</p>
       {talen.length === 0 ? (
@@ -195,11 +231,11 @@ function StemPerTaal() {
             <span>{t('inst.stemTaal')}</span>
             <select id="inst-stemtaal" value={taal} onChange={(e) => setTaal(e.target.value)}>
               {talen
-                .map((c) => ({ c, naam: naamVanTaal(c) }))
-                .sort((a, b) => a.naam.localeCompare(b.naam))
-                .map(({ c, naam }) => (
+                .map((c) => ({ c, naam: naamVanTaal(c), route: inRoute.has(c) }))
+                .sort((a, b) => Number(b.route) - Number(a.route) || a.naam.localeCompare(b.naam))
+                .map(({ c, naam, route }) => (
                   <option key={c} value={c}>
-                    {keuze[c] ? `${naam} ✓` : naam}
+                    {(route ? t('inst.stemInRoute', { taal: naam }) : naam) + (keuze[c] ? ' ✓' : '')}
                   </option>
                 ))}
             </select>
@@ -207,15 +243,14 @@ function StemPerTaal() {
           <label className="inst-taallijst" htmlFor="inst-stem">
             <span>{t('inst.stemKeuze')}</span>
             <select id="inst-stem" value={weg ? '' : gekozen} onChange={(e) => kies(e.target.value)}>
-              <option value="">{t('inst.stemStandaard')}</option>
-              {stemmen.map((s) => {
-                const streek = streekVan(s.lang)
-                return (
-                  <option key={s.uri} value={s.uri}>
-                    {t('inst.stemNr', { nr: s.nr }) + (streek ? ` · ${streek}` : '')}
-                  </option>
-                )
-              })}
+              <option value="">
+                {vanzelf ? t('inst.stemVanzelf', { stem: stemTekst(vanzelf) }) : t('inst.stemStandaard')}
+              </option>
+              {stemmen.map((s) => (
+                <option key={s.uri} value={s.uri}>
+                  {stemTekst(s)}
+                </option>
+              ))}
             </select>
           </label>
           <div className="inst-knoppen">
@@ -537,7 +572,16 @@ function ElevenSleutel() {
   )
 }
 
-function Instellingen({ instellingen, versie, update, onWijzig, onStandaard, onControleer, onSluiten }) {
+function Instellingen({
+  instellingen,
+  versie,
+  routeTalen,
+  update,
+  onWijzig,
+  onStandaard,
+  onControleer,
+  onSluiten,
+}) {
   const i = instellingen
   // Taal van de aankondigingen (I1); hangt via de terugval af van de bediening.
   const [aankondig, setAankondig] = useState(null)
@@ -594,7 +638,11 @@ function Instellingen({ instellingen, versie, update, onWijzig, onStandaard, onC
         />
         {aankondig && <p className="over-klein">{aankondigRegel(aankondig)}</p>}
 
-        <StemPerTaal />
+        <StemPerTaal
+          soort={i.stemSoort}
+          onSoort={(w) => onWijzig({ stemSoort: w })}
+          routeTalen={routeTalen}
+        />
 
         <DeeplSleutel />
 
