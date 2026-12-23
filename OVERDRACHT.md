@@ -5,6 +5,12 @@ dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
+- **0.38.1-beta GEPUBLICEERD (Peter, 23 dec 14:37 UTC), proef geslaagd:** https://github.com/berkelblik/WikiPoi/releases/tag/v0.38.1-beta ·
+  APK https://github.com/berkelblik/WikiPoi/releases/download/v0.38.1-beta/WikiPoi-0.38.1-beta-release.apk .
+  Simulatie op de Poco (23 dec 15:35, Soort stem = Man): `stemmen (soort: man): de = stem 3 (de-de-x-deb-local, man), en = stem 11
+  (en-gb-x-gbb-local, man), fr = stem 8 (fr-fr-x-frb-local, man), nl = stem 5 (nl-nl-x-bmh-local, man)`; 0 fouten; Peter hoorde
+  nl, de en fr alle drie als man (en kwam niet aan de beurt). Eerdere twee logs die middag tellen niet: 0.38.0-beta (15:22) en
+  Soort stem nog op Zoals Android (15:30). 0.38.0-beta niet apart gepubliceerd.
 - **0.38.1-beta GEBOUWD (23 dec, cloudsessie), GV1a–GV3a soort stem man/vrouw** (akkoord Peter "Akkoord GV1a, GV2a, GV3a"):
   proef 0.38.0 deels geslaagd: per taal kiezen is gokken. Nu Instellingen → Soort stem (Man / Vrouw / Zoals Android) voor elke
   taal, man/vrouw/"?" achter elke stem, talen "(in route)" bovenaan, logboek per taal en per voorgelezen stuk. Gecontroleerd: 43
