@@ -1,10 +1,21 @@
-# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 18 december: 0.34.1-beta en 0.35.0-beta (CSV-export) gepubliceerd, 0.35.1-beta (taalcodes) gepubliceerd, daarna handleiding U1, seintje U2 `namelang` aan EuroPoi (EuroPoi v1.9.17) en 0.36.0-beta (namelang) gebouwd; 0.37.0-beta (LV1a + markering MK1c, MK2a–MK6a) gebouwd; 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
+# Overdracht WikiPoi — 3 december 2026 (bijgewerkt 18 december: 0.34.1-beta en 0.35.0-beta (CSV-export) gepubliceerd, 0.35.1-beta (taalcodes) gepubliceerd, daarna handleiding U1, seintje U2 `namelang` aan EuroPoi (EuroPoi v1.9.17) en 0.36.0-beta (namelang) gebouwd; 0.37.0-beta (LV1a + markering MK1c, MK2a–MK6a) gebouwd en gepubliceerd, proef 22 dec geslaagd; 8 december: 0.32.2-beta gepubliceerd, 0.33.0-beta ElevenLabs gebouwd, 0.33.1-beta getest, 0.33.2-beta gepubliceerd; 9 december: 0.33.3-beta gepubliceerd; 16 december: 0.34.0-beta gebouwd; 17 december: 0.34.0-beta gepubliceerd, 0.34.1-beta gebouwd)
 
 Overdrachtsdocument voor de volgende chat (Claude Code, cloudsessie). Lees eerst `CLAUDE.md` helemaal;
 dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
+- **0.37.0-beta GEPUBLICEERD (Peter, 18 dec 18:40 UTC), proef geslaagd (Peter, 22 dec):**
+  https://github.com/berkelblik/WikiPoi/releases/tag/v0.37.0-beta · APK
+  https://github.com/berkelblik/WikiPoi/releases/download/v0.37.0-beta/WikiPoi-0.37.0-beta-release.apk .
+  0.36.0-beta niet apart gepubliceerd. Opmerking Peter: even wennen dat een Nederlandse mannenstem de tekst leest en een
+  Franse vrouwenstem de plaatsnaam (standaardstem per taal van de Google-spraakengine); tip: per taal een stem kiezen via
+  Spraakgegevens installeren. Idee later (alleen na voorstel): voorkeur man/vrouw in WikiPoi (TextToSpeech `voice`).
+  Vraag Peter 22 dec (Groninger kerken, telefoon/WikiPoi "in het Duits"): toelichting bleef Nederlands → eigen POI's worden
+  bewust nooit met DeepL vertaald, en Android zelf stond nog op Nederlands (alleen de standaardstem van de spraakengine op
+  Duits). Voorstel DV1a–DV5a (eigen POI's optioneel vertalen) **niet gekozen**: Peter vertaalt zo nodig vooraf (een CSV per
+  taal; dan `lang` = doeltaal, `namelang` ongewijzigd). Zijn CSV bevatte de lijst twee keer (tweede kopregel regel 117);
+  WikiPoi slaat die regel over en voegt de dubbele samen (114 POI's).
 - **0.37.0-beta GEBOUWD (18 dec, cloudsessie), akkoord Peter "akkoord met advies" (LV1a, MK1c, MK2a–MK6a).** Nieuw:
   `app/src/markering.js` + `test-markering.js` (13 controles); taal.js (LV1a), voorleestekst.js (`toelichtingDelen`,
   `leesbareToelichting`), elevenlabs.js (`elevenTekst` zonder haakjes), useOnderweg.js (melding), App.jsx (stap 6);
