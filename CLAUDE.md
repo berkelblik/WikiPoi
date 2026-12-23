@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 23 december 2026, versie **0.38.1-beta** gepubliceerd 23 dec, proef geslaagd (GV1a–GV3a: Soort stem man/vrouw in elke taal; https://github.com/berkelblik/WikiPoi/releases/tag/v0.38.1-beta); 0.38.0-beta gebouwd 23 dec (ST1a/ST2a: stem per taal kiezen in Instellingen), proef deels geslaagd; **0.37.1-beta** gepubliceerd 23 dec, proef geslaagd (PT1a: leesteken na een markering niet meer uitgesproken); **0.37.0-beta** gepubliceerd 18 dec, proef geslaagd 22 dec (https://github.com/berkelblik/WikiPoi/releases/tag/v0.37.0-beta; eigen POI's: tekst met de stem van kolom `lang` (LV1a) en markering `[{fr}term]` in desc (MK1c, MK2a–MK6a)); 0.36.0-beta gebouwd 18 dec, niet apart gepubliceerd (zit in 0.37.0-beta) (kolom `namelang`: NW1a–NW4a; EuroPoi v1.9.17 gebruikt hem); handleiding U1 (uitspraak buitenlandse namen, tip landinstelling Spreadsheets); 0.35.1-beta gepubliceerd 18 dec (taalcodes in de kolom lang volgens de afspraak met EuroPoi: LC1a–LC5a); 0.35.0-beta gepubliceerd 18 dec (CSV-export voor EuroPoi: X4a–X9b; proef geslaagd); 0.34.1-beta gepubliceerd 18 dec (scherm aan tijdens het zoeken, mislukte DeepL-vertaling opnieuw; proef geslaagd); 0.34.0-beta gepubliceerd 17 dec (routes langer dan 150 km in stukken van ± 25 km zoeken; Arnhem–Praag gaf niets); 0.33.3-beta gepubliceerd (mp3 en ElevenLabs-stem met het scherm uit: adres https://localhost herkend; proefrit 9 dec geslaagd); 0.33.2-beta gepubliceerd 8 dec (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 23 december 2026, versie **0.39.0-beta** gebouwd 23 dec in de cloud (SI1a, SI2a, BE1a, DO1a, KA1a: Testen heet Simulatie, "bèta" volgt de versie), APK en proef: Peter; **0.38.1-beta** gepubliceerd 23 dec, proef geslaagd (GV1a–GV3a: Soort stem man/vrouw in elke taal; https://github.com/berkelblik/WikiPoi/releases/tag/v0.38.1-beta); 0.38.0-beta gebouwd 23 dec (ST1a/ST2a: stem per taal kiezen in Instellingen), proef deels geslaagd; **0.37.1-beta** gepubliceerd 23 dec, proef geslaagd (PT1a: leesteken na een markering niet meer uitgesproken); **0.37.0-beta** gepubliceerd 18 dec, proef geslaagd 22 dec (https://github.com/berkelblik/WikiPoi/releases/tag/v0.37.0-beta; eigen POI's: tekst met de stem van kolom `lang` (LV1a) en markering `[{fr}term]` in desc (MK1c, MK2a–MK6a)); 0.36.0-beta gebouwd 18 dec, niet apart gepubliceerd (zit in 0.37.0-beta) (kolom `namelang`: NW1a–NW4a; EuroPoi v1.9.17 gebruikt hem); handleiding U1 (uitspraak buitenlandse namen, tip landinstelling Spreadsheets); 0.35.1-beta gepubliceerd 18 dec (taalcodes in de kolom lang volgens de afspraak met EuroPoi: LC1a–LC5a); 0.35.0-beta gepubliceerd 18 dec (CSV-export voor EuroPoi: X4a–X9b; proef geslaagd); 0.34.1-beta gepubliceerd 18 dec (scherm aan tijdens het zoeken, mislukte DeepL-vertaling opnieuw; proef geslaagd); 0.34.0-beta gepubliceerd 17 dec (routes langer dan 150 km in stukken van ± 25 km zoeken; Arnhem–Praag gaf niets); 0.33.3-beta gepubliceerd (mp3 en ElevenLabs-stem met het scherm uit: adres https://localhost herkend; proefrit 9 dec geslaagd); 0.33.2-beta gepubliceerd 8 dec (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -389,6 +389,16 @@ foutmeldingen in gewone taal + Api-User-Agent).
   (`talenVanPois` in voorleestekst.js). Logboek `stemmen (soort: man): fr = stem 3 (fr-fr-x-frb-local, man), …`. Beperking: de
   plugin geeft niet door of een stem al gedownload is (`notInstalled`); Google kan dan tijdelijk een andere stem laten horen.
   Klikproef web met 14 nepstemmen: rit met markeringen fr/en/de alles man, cs standaard.
+- **Op weg naar 1.0.0** (0.39.0-beta; akkoord Peter 23 dec "volgens het advies"): SI1a/SI2a: blok "Testen" heet **Simulatie**
+  (`onderweg.test.titel`, vinkje "Route thuis naspelen, zonder GPS"), functies ongewijzigd en **blijvend, ook in 1.0.0** (Peter);
+  de schakelaars `TEST_SIMULATIE`/`TEST_ACHTERGROND` zijn weg. BE1a: `app/src/versie.js` (puur, getest `test-versie.js`):
+  `toonVersie`, `betaAchtervoegsel` → " · bèta" alleen bij een `-beta`-versie (kop en Over); `welkom.fouten` "Let op: …" (was
+  `welkom.beta`); logboek begint met "WikiPoi-logboek". DO1a: README, handleiding, INSTALLEREN/INSTALL.en bijgewerkt.
+  **KA1a (open):** kaartvoorwaarden bij de bron lezen, daarna keuze voorleggen. Uit zoekresultaten (niet bij de bron gelezen):
+  OSM-tegelserver: een app verspreiden = zwaar gebruik, vooraf toestemming nodig; Esri zonder sleutel: onduidelijk. Hosts
+  daarvoor toestaan: operations.osmfoundation.org, developers.arcgis.com, www.arcgis.com, location.arcgis.com. Nog voor 1.0.0:
+  V1a echte rit (scherm uit, eigen mp3, Soort stem Man), V3a kaart besluiten, V4a publiceren zonder `--prerelease`.
+  V2a ✔ 23 dec: twee kopieën van de `.jks` bij Peter gecontroleerd (md5 klopt), naast die in de Codespace.
 - **Simulatie en track** (0.30.7-beta, S3a): `track.begin(bron, { bewaren: false })` bij de simulatie: alleen in het
   geheugen, de bewaarde track van de laatste echte rit blijft.
 - **Accu** (0.30.2-beta, Z1a): `onderweg/accu.js` (puur: `maakAccuMeter({ meet, noteer, nu })` met `start`/`tik`/
@@ -414,7 +424,7 @@ Alles in één keer, vanuit de hoofdmap:
 cd src && for t in test-*.js; do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ../app && for t in $(find src -name 'test-*.js' | sort); do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ..
 ```
 
-Verwacht: 43 regels, alle "geslaagd" (13 in `src/`, 30 in `app/src/`). `| tail -1` verbergt de foutcode:
+Verwacht: 44 regels, alle "geslaagd" (13 in `src/`, 31 in `app/src/`). `| tail -1` verbergt de foutcode:
 bij twijfel de volledige uitvoer van die test bekijken. Nieuwe pure logica krijgt een `test-*.js`.
 
 ## Bouwen en controleren (release-APK)
@@ -499,7 +509,8 @@ https://github.com/berkelblik/WikiPoi/releases/tag/v0.35.1-beta). Daarna (18 dec
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
-0. **0.38.1-beta gepubliceerd 23 dec, proef geslaagd** (Poco, simulatie 15:35: nl `bmh`, de `deb`, fr `frb` gevraagd en volgens Peter
+0. **0.39.0-beta** (zie "Op weg naar 1.0.0"): Peter bouwt de APK en rijdt een echte rit (V1a); KA1a uitzoeken; daarna 1.0.0.
+   **0.38.1-beta gepubliceerd 23 dec, proef geslaagd** (Poco, simulatie 15:35: nl `bmh`, de `deb`, fr `frb` gevraagd en volgens Peter
    alle drie als man te horen; en `gbb` gekozen maar niet aan de beurt). Peter speelt nog met de instellingen; Vrouw en een echte rit
    nog niet getest. Blijkt de lijst vaak fout → GV4a voorstellen. Eerder: **0.38.0-beta gebouwd** (ST1a/ST2a, zie "Stem per taal"); Peter bouwt de APK en probeert Instellingen → Stem per taal
    (welke nummers zijn man/vrouw op de Poco?) en een rit met zijn oefenbestand. 0.37.1-beta gepubliceerd 23 dec (proef geslaagd).
@@ -518,7 +529,7 @@ Open / eerstvolgend:
 2. **Taalrollen 0.24.x** klaar (0.24.0–0.24.7). **ElevenLabs (L1): klaar**, met het scherm uit sinds 0.33.3-beta (proefrit
    9 dec geslaagd). Nog te testen: mp3 van een eigen POI (Staringkoepel) met het scherm uit; lange route (0.34.0) op de telefoon. Na 0.30.0-beta: Peter test **Achtergrond-GPS** met het scherm
    uit en met een andere app vooraan (Poco/HyperOS: batterijbesparing); gaat dat goed → gewone keuze, standaard
-   aan (B1a). Derde offline kopie van de `.jks` (Peter).
+   aan (B1a).
    Proefrit 2 (3 dec): triggers + voorlezen op de achtergrond werken; fietsbel niet (HTML-audio) →
    **0.30.1-beta: N1a + N2a** + **0.30.2-beta: Z1a** (accu); proefrit 4 dec: GPS, triggers, voorlezen en bel (scherm
    uit) goed, melding hing (→ **0.30.3-beta: M1a/M2a/M5a**), Spotify niet zachter (→ M4, later). Proefrit 0.30.3 (4 dec
@@ -530,7 +541,7 @@ Open / eerstvolgend:
    **0.31.2-beta** (V1a–V5a, T2a): testrit geslaagd op Poco én Motorola (R10a), **gepubliceerd 7 dec**. **0.32.0-beta** (N2d-b, foto in de melding): proefrit 7 dec zonder foto (zie boven) → **0.32.1-beta** (proefrit 8 dec: nog geen foto, zie boven) → **0.32.2-beta** (F7a/F8a): proefrit 8 dec 11:54 geslaagd ("foto's vooraf: 2 van 2 (browser 2, Android 0); adres:
    thumb.wikimedia.org", melding Hervormde kerk "[foto]" met het scherm uit; HyperOS zet het fotootje links); publiceren (P1a, Peter).
    Accu vergelijken → evt. Z2 (GPS zuiniger). Daarna eventueel N3 (zwevende popup), zie OVERDRACHT.md.
-3. Na de bèta: straal per POI/meldingen met knoppen, README, vóór 1.0.0 `TEST_SIMULATIE = false`.
+3. Na de bèta: straal per POI/meldingen met knoppen, zie "Op weg naar 1.0.0".
    Idee (later): categoriewoord ook voor Gebouwd erfgoed (C1b) of het soort gebouw uit Wikidata (P31).
    Idee: Burg Bentheim e.d. ("Schloss" i.p.v. "Burg" in Wikidata) worden door Kastelen gemist.
 4. Geparkeerd: Android Auto (vereist Google Play), native FLP-plugin, offline rijden (O1/O2/O5).

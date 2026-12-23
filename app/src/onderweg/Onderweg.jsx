@@ -14,7 +14,7 @@
  * onderweg kijken?" uit 0.31.0-beta is vervallen). De balk bovenaan (GpsStartBalk.jsx) zegt wanneer het
  * scherm uit mag, of bij simulatie/webversie dat het aan moet blijven, met een knop Eco-scherm.
  *
- * Simulatie (testmodus, TEST_SIMULATIE): rit langs de geladen route zonder
+ * Simulatie (blok "Simulatie" onderaan, tot 0.38 "Testen"; blijft ook in 1.0.0): rit langs de geladen route zonder
  * GPS, om trigger en eco-scherm thuis te testen. Snelheid volgt de
  * vervoerwijze; versnelling ×1/×5/×10, pauze en "Naar volgende POI".
  *
@@ -43,8 +43,8 @@
  *   - Na de rit: samenvatting (afstand, tijd onderweg, pauzes) met "Track
  *     opslaan (GPX)" en "Track weggooien" (met bevestiging).
  *   - Indeling: vervoerwijze → Track opnemen → Route starten → rit → track
- *     van de laatste rit → ingeklapt blok "Testen" (simulatie,
- *     Achtergrond-GPS, filtertellers, logboek).
+ *     van de laatste rit → logboek → ingeklapt blok "Simulatie"
+ *     (simulatie, filtertellers).
  *
  * 0.19.0: keuzevenster bij meerdere POI's tegelijk (KeuzeVenster.jsx,
  * poiKeuze.js) en de lijst "Later beluisteren" (ook na de rit, tot de
@@ -93,13 +93,6 @@ function download(inhoud, naam, type) {
   link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
-
-// Testfase: true = keuze "Proefrit thuis (simulatie)" onder Testen zichtbaar (bèta, B2a).
-// Vóór 1.0.0: false.
-const TEST_SIMULATIE = true
-
-// Testfase: true = regel "Filter laatste rit …" onder Testen (voor de maker).
-const TEST_ACHTERGROND = true
 
 // Hoogte van de kaart in stap 8 (kleiner dan bij stap 5, zodat de lijst
 // met dichtstbijzijnde POI's eronder in beeld blijft).
@@ -206,8 +199,7 @@ function Onderweg({
   const [weggooienVragen, setWeggooienVragen] = useState(false)
   // Na "Track weggooien" de (al gelezen) track niet meer tonen.
   const [weggegooid, setWeggegooid] = useState(false)
-  const simulatieMogelijk =
-    TEST_SIMULATIE && Array.isArray(routePunten) && routePunten.length >= 2
+  const simulatieMogelijk = Array.isArray(routePunten) && routePunten.length >= 2
   const simulatieGekozen = simulatieMogelijk && simAan
   // R3a (0.31.0-beta): een echte rit in de Android-app gebruikt altijd de achtergrond-GPS.
   const achtergrondGekozen = achtergrondMogelijk() && !simulatieGekozen
@@ -438,7 +430,7 @@ function Onderweg({
   // Eigen POI's (CSV) hebben geen samenvatting nodig.
   const zonderSamenvatting = pois.filter((p) => !p.eigen && !(p.id in (summariesById || {}))).length
 
-  const testenZichtbaar = simulatieMogelijk || (TEST_ACHTERGROND && vorigeTrack)
+  const testenZichtbaar = simulatieMogelijk || vorigeTrack
 
   return (
     <>
@@ -672,7 +664,7 @@ function Onderweg({
         </div>
       )}
       {trackMelding && <p className="muted">{trackMelding}</p>}
-      {/* 0.30.0-beta (B3a): logboek van de laatste rit buiten "Testen", altijd zichtbaar. */}
+      {/* 0.30.0-beta (B3a): logboek van de laatste rit buiten "Simulatie", altijd zichtbaar. */}
       {vorigLogboek && (
         <>
           <p className="muted">
@@ -725,7 +717,7 @@ function Onderweg({
                 {t('onderweg.test.simulatie')}
               </label>
             )}
-            {TEST_ACHTERGROND && vorigeTrack && vorigeTrack.ruw && vorigeTrack.ruw.length > 0 && (
+            {vorigeTrack && vorigeTrack.ruw && vorigeTrack.ruw.length > 0 && (
               <p className="muted">
                 {t('onderweg.test.filter', {
                   posities: vorigeTrack.gefilterd.length,

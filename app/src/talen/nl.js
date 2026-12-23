@@ -51,7 +51,7 @@ export default {
 
     // ---- Kopregel en updatemelding ----
     'kop.ondertitel': 'Beziens­waardig­heden langs je route',
-    'kop.versie': 'versie {versie} · bèta',
+    'kop.versie': 'versie {versie}',
     'kop.instellingen': 'Instellingen',
     'kop.over': 'Over WikiPoi',
     'kop.overKort': 'Over',
@@ -450,9 +450,9 @@ export default {
     'gps.opnieuw': 'GPS opnieuw gestart — je kunt het scherm nu uitzetten of een andere app openen.',
     'gps.simulatie': 'Houd het scherm aan: met het scherm uit stopt de simulatie.',
     'gps.web': 'Houd het scherm aan: met het scherm uit stopt WikiPoi met vertellen.',
-    'onderweg.test.titel': 'Testen',
+    'onderweg.test.titel': 'Simulatie',
     'onderweg.test.eerstStoppen': 'Stop eerst de rit om de simulatie te kiezen.',
-    'onderweg.test.simulatie': 'Proefrit thuis (simulatie): rit langs de route zonder GPS',
+    'onderweg.test.simulatie': 'Route thuis naspelen, zonder GPS',
     'onderweg.test.filter':
       'Filter laatste rit: {posities} posities; metingen {metingen}, waarvan weggegooid {nauwkeurigheid} ' +
       '(nauwkeurigheid) en {sprong} (sprong).',
@@ -597,12 +597,12 @@ export default {
       '"Delen" tikt.',
     'welkom.internet':
       '**Internet** is nodig voor het zoeken en de samenvattingen (Wikidata, Wikipedia, OpenStreetMap).',
-    'welkom.beta': '**Bèta:** de teksten komen uit Wikipedia en kunnen fouten bevatten.',
+    'welkom.fouten': '**Let op:** de teksten komen uit Wikipedia en kunnen fouten bevatten.',
     'welkom.meer': 'Meer, zoals licentie en bronnen: tik op ⓘ rechtsboven.',
     'welkom.begrepen': 'Begrepen',
 
     // ---- Over WikiPoi en bronnen (over/bronnen.js) ----
-    'over.versie': '**Versie {versie}** · bèta',
+    'over.versie': '**Versie {versie}**',
     'over.webversie':
       'Webversie: geen GPS-rit met het scherm uit en geen offline mp3\'s. Gebruik daarvoor de app op je ' +
       'Android-telefoon.',

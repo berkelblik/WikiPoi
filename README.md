@@ -2,9 +2,9 @@
 
 **WikiPoi** is een gratis Android-app (met een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook je
-eigen bezienswaardigheden met eigen mp3's toevoegen. Open source, licentie GPL-3.0.
+eigen bezienswaardigheden toevoegen, met eigen tekst of eigen mp3's. Open source, licentie GPL-3.0.
 
-**Status: bèta (0.30.0-beta).** De app werkt en wordt op Android getest; de teksten komen uit Wikipedia en
+**Status: bèta (0.39.0-beta), op weg naar 1.0.0.** De app werkt en wordt op Android getest; de teksten komen uit Wikipedia en
 kunnen fouten bevatten.
 
 ## Downloaden
@@ -29,13 +29,15 @@ haalt de korte Wikipedia-teksten op en leest ze onderweg voor zodra je in de buu
    OpenStreetMap.
 4. **Zoeken** — WikiPoi doorzoekt Wikidata (en desgewenst OpenStreetMap) langs de route.
 5. **Kaart** — route en POI's op de kaart; met een schuifje stel je de breedte van de strook in.
-6. **Samenvattingen** — de korte Wikipedia-tekst per POI, eventueel vertaald met DeepL (eigen sleutel).
+6. **Samenvattingen** — de korte Wikipedia-tekst per POI, eventueel vertaald met DeepL en voorgelezen met een
+   natuurlijke stem van ElevenLabs (allebei met een eigen sleutel, niet verplicht).
 7. **Exporteren** (optioneel) — als CSV voor [EuroPoi](https://github.com/berkelblik/EuroPoi).
 8. **Onderweg** — WikiPoi volgt je positie en leest elke POI voor met een fietsbel, de richting op de klok
-   ("op 2 uur") en de tekst; het zwarte **eco-scherm** spaart de accu.
+   ("op 2 uur") en de tekst, in de Android-app ook met het scherm uit of een andere app vooraan. Het zwarte
+   **eco-scherm** spaart de accu. Met **Simulatie** speel je de route thuis na, zonder GPS.
 
 De bediening is er in zes talen (nl, en, de, fr, es, it). Voorlezen kan in ±30 talen; de aankondigingen
-volgen de taal van je telefoon.
+volgen de taal van je telefoon. Je kiest zelf of je overal een mannen- of vrouwenstem wilt horen.
 
 ## Verhouding tot EuroPoi
 

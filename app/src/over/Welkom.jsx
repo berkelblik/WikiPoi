@@ -24,7 +24,7 @@ function Welkom({ onBegrepen }) {
           <li>{tr('welkom.eco')}</li>
           <li>{tr('welkom.locatie')}</li>
           <li>{tr('welkom.internet')}</li>
-          <li>{tr('welkom.beta')}</li>
+          <li>{tr('welkom.fouten')}</li>
         </ul>
         <p className="over-klein">{t('welkom.meer')}</p>
         <button type="button" className="btn btn-green btn-wide" onClick={onBegrepen}>

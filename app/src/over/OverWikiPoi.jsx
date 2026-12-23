@@ -10,6 +10,7 @@ import { BRONCODE_URL, BRONNEN, HANDLEIDING_URL, LICENTIE, privacyUrl } from './
 import { bedieningsTaal, t } from '../vertaal.js'
 import { tr } from '../rijk.jsx'
 import { isWeb, webAchtervoegsel } from '../platform.js'
+import { betaAchtervoegsel, toonVersie } from '../versie.js'
 import icoon from '../assets/icoon.svg'
 import './Over.css'
 
@@ -28,7 +29,8 @@ function OverWikiPoi({ versie, onSluiten, onWelkomOpnieuw }) {
           {t('kop.over')}
         </h2>
         <p>
-          {tr('over.versie', { versie })}
+          {tr('over.versie', { versie: toonVersie(versie) })}
+          {betaAchtervoegsel(versie, t('alg.beta'))}
           {webAchtervoegsel}
         </p>
         {isWeb && <p className="over-klein">{t('over.webversie')}</p>}

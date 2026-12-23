@@ -5,6 +5,10 @@ dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
+- **0.39.0-beta GEBOUWD (23 dec, cloudsessie), akkoord Peter SI1a, SI2a, BE1a, DO1a, KA1a:** blok "Testen" heet Simulatie
+  (functies blijven, ook in 1.0.0), "bèta" volgt de versie, documenten bijgewerkt; kaartvoorwaarden (KA1a) nog uitzoeken. Zie
+  CLAUDE.md "Op weg naar 1.0.0". Releasetekst `docs/release/0.39.0-beta.md`. Sleutelkopieën (V2a) in orde.
+  Na 1.0.0: W1/E1, gelijke mp3-namen bij dezelfde pluscode, gemiste kastelen, S1b.
 - **0.38.1-beta GEPUBLICEERD (Peter, 23 dec 14:37 UTC), proef geslaagd:** https://github.com/berkelblik/WikiPoi/releases/tag/v0.38.1-beta ·
   APK https://github.com/berkelblik/WikiPoi/releases/download/v0.38.1-beta/WikiPoi-0.38.1-beta-release.apk .
   Simulatie op de Poco (23 dec 15:35, Soort stem = Man): `stemmen (soort: man): de = stem 3 (de-de-x-deb-local, man), en = stem 11

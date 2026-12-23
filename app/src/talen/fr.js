@@ -53,7 +53,7 @@ export default {
 
     // ---- En-tête et avis de mise à jour ----
     'kop.ondertitel': 'Lieux d’intérêt le long de votre itinéraire',
-    'kop.versie': 'Version {versie} · Bêta',
+    'kop.versie': 'Version {versie}',
     'kop.instellingen': 'Paramètres',
     'kop.over': 'À propos de WikiPoi',
     'kop.overKort': 'À propos',
@@ -480,9 +480,9 @@ export default {
     'gps.opnieuw': 'GPS redémarré — vous pouvez maintenant éteindre l’écran ou ouvrir une autre application.',
     'gps.simulatie': 'Gardez l’écran allumé : écran éteint, la simulation s’arrête.',
     'gps.web': 'Gardez l’écran allumé : écran éteint, WikiPoi cesse de raconter.',
-    'onderweg.test.titel': 'Tests',
+    'onderweg.test.titel': 'Simulation',
     'onderweg.test.eerstStoppen': 'Terminez d’abord le trajet pour choisir la simulation.',
-    'onderweg.test.simulatie': 'Essai à la maison (simulation) : parcourir l’itinéraire sans GPS',
+    'onderweg.test.simulatie': 'Rejouer l’itinéraire à la maison, sans GPS',
     'onderweg.test.filter':
       'Filtre du dernier trajet : {posities} positions ; mesures {metingen}, dont rejetées {nauwkeurigheid} ' +
       '(précision) et {sprong} (saut).',
@@ -627,13 +627,13 @@ export default {
       'touchez vous-même « Partager ».',
     'welkom.internet':
       '**Internet** est nécessaire pour la recherche et les résumés (Wikidata, Wikipédia, OpenStreetMap).',
-    'welkom.beta': '**Bêta :** les textes viennent de Wikipédia et peuvent contenir des erreurs.',
+    'welkom.fouten': '**À savoir :** les textes viennent de Wikipédia et peuvent contenir des erreurs.',
     'welkom.meer':
       'Pour en savoir plus, notamment sur la licence et les sources : touchez ⓘ en haut à droite.',
     'welkom.begrepen': 'Compris',
 
     // ---- À propos de WikiPoi et sources (over/bronnen.js) ----
-    'over.versie': '**Version {versie}** · Bêta',
+    'over.versie': '**Version {versie}**',
     'over.webversie':
       'Version web : pas de trajet GPS écran éteint ni de MP3 hors ligne. Pour cela, utilisez l’application ' +
       'sur votre téléphone Android.',

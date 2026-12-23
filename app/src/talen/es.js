@@ -53,7 +53,7 @@ export default {
 
     // ---- Cabecera y aviso de actualización ----
     'kop.ondertitel': 'Lugares de interés a lo largo de tu ruta',
-    'kop.versie': 'versión {versie} · beta',
+    'kop.versie': 'versión {versie}',
     'kop.instellingen': 'Ajustes',
     'kop.over': 'Acerca de WikiPoi',
     'kop.overKort': 'Acerca de',
@@ -474,9 +474,9 @@ export default {
     'gps.opnieuw': 'GPS reiniciado: ya puedes apagar la pantalla o abrir otra aplicación.',
     'gps.simulatie': 'Mantén la pantalla encendida: con la pantalla apagada, la simulación se detiene.',
     'gps.web': 'Mantén la pantalla encendida: con la pantalla apagada, WikiPoi deja de contarte.',
-    'onderweg.test.titel': 'Pruebas',
+    'onderweg.test.titel': 'Simulación',
     'onderweg.test.eerstStoppen': 'Detén primero el trayecto para elegir la simulación.',
-    'onderweg.test.simulatie': 'Prueba en casa (simulación): recorrer la ruta sin GPS',
+    'onderweg.test.simulatie': 'Reproducir la ruta en casa, sin GPS',
     'onderweg.test.filter':
       'Filtro del último trayecto: {posities} posiciones; mediciones {metingen}, de ellas descartadas ' +
       '{nauwkeurigheid} (precisión) y {sprong} (salto).',
@@ -621,12 +621,12 @@ export default {
       'mismo pulsas «Compartir».',
     'welkom.internet':
       '**Internet** es necesario para buscar y para los resúmenes (Wikidata, Wikipedia, OpenStreetMap).',
-    'welkom.beta': '**Beta:** los textos proceden de Wikipedia y pueden contener errores.',
+    'welkom.fouten': '**Aviso:** los textos proceden de Wikipedia y pueden contener errores.',
     'welkom.meer': 'Más información, como la licencia y las fuentes: toca ⓘ arriba a la derecha.',
     'welkom.begrepen': 'Entendido',
 
     // ---- Acerca de WikiPoi y fuentes (over/bronnen.js) ----
-    'over.versie': '**Versión {versie}** · beta',
+    'over.versie': '**Versión {versie}**',
     'over.webversie':
       'Versión web: sin ruta con GPS y la pantalla apagada ni MP3 sin conexión. Para eso, usa la aplicación ' +
       'en tu teléfono Android.',

@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.38.1-beta · december 2026 · Nederlands**
+**Voor versie 0.39.0-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -45,7 +45,7 @@ staan een **lijst met begrippen** en **veelgestelde vragen**.
   mp3-opname.
 - WikiPoi kan de gevonden POI's ook **exporteren** als CSV voor de app EuroPoi.
 
-WikiPoi is een **bèta**: de teksten komen uit Wikipedia en kunnen fouten bevatten.
+**Let op:** de teksten komen uit Wikipedia en kunnen fouten bevatten.
 
 ---
 
@@ -63,7 +63,7 @@ Het belangrijkste in het kort:
   Play Protect: **Meer details → Toch installeren**.
 - Sta **locatie** toe (nauwkeurig, tijdens gebruik van de app).
 - **Bijwerken**: installeer de nieuwe APK **over de oude heen**. Verwijder de oude app **niet** eerst: dat
-  wist je DeepL-sleutel, instellingen, vertalingen en eigen mp3's.
+  wist je sleutels (DeepL, ElevenLabs), instellingen, vertalingen, gemaakte stemmen en eigen mp3's.
 - Bij **"App niet geïnstalleerd"**: niet verwijderen, maar melden bij de maker.
 - WikiPoi kan zelf melden dat er een nieuwe versie is (**Instellingen → Updates**); in die melding staat
   ook de link **"Hoe bijwerken?"**. Bijwerken doe je altijd zelf.
@@ -240,8 +240,8 @@ moet gelijk zijn aan de naam van de route in EuroPoi. Tik op **CSV delen of opsl
 
 **Eco-scherm is niet hetzelfde als "op de achtergrond".** Het eco-scherm ziet er zwart uit, maar het scherm
 staat **aan** en WikiPoi draait gewoon op de voorgrond. Zet je het scherm uit of open je een andere app,
-dan werkt WikiPoi op de achtergrond verder (**Achtergrond-GPS**, zie hieronder). Bij de simulatie ("Proefrit
-thuis") en in de webversie moet het scherm altijd aan blijven; de gele balk bovenaan zegt dat ook (met de
+dan werkt WikiPoi op de achtergrond verder (**Achtergrond-GPS**, zie hieronder). Bij de **simulatie**
+en in de webversie moet het scherm altijd aan blijven; de gele balk bovenaan zegt dat ook (met de
 knop Eco-scherm).
 
 **Scherm uit?** Sinds 0.31.0-beta gebruikt de app bij een echte rit altijd **Achtergrond-GPS**: WikiPoi blijft
@@ -322,14 +322,15 @@ Tik op **Route stoppen**. Heb je een track opgenomen, dan kun je die opslaan als
 Daaronder staat het **logboek van de laatste rit** met **Logboek delen**: handig om een probleem te melden
 (hoofdstuk 11).
 
-### Testen
+### Simulatie: de route thuis naspelen
 
-Onderaan stap 8 staat het inklapbare kopje **Testen**:
+Onderaan stap 8 staat het inklapbare kopje **Simulatie** (tot en met 0.38.1-beta heette dit "Testen"):
 
-- **Proefrit thuis (simulatie)** — WikiPoi rijdt de route na zonder GPS, zodat je thuis kunt horen hoe
-  het werkt. Met ×1/×5/×10 versnel je de rit; met **Naar volgende POI** spring je verder. Sinds
+- **Route thuis naspelen, zonder GPS** — zet dit vinkje aan en tik op **Simulatie starten**. WikiPoi rijdt de
+  route dan na zonder GPS, zodat je thuis kunt horen hoe het werkt. Houd het scherm aan. Met ×1/×5/×10 versnel je de rit; met **Naar volgende POI** spring je verder. Sinds
   0.30.7-beta bewaart de simulatie geen track: "Track laatste rit …" blijft de laatste echte rit.
-- Na een rit de regels "Track laatste rit …" en "Filter laatste rit …" (voor de maker).
+- Na een echte rit staat hier ook de regel "Filter laatste rit …": hoeveel GPS-metingen zijn gebruikt. Die is
+  vooral handig bij een foutmelding.
 
 ---
 
@@ -689,9 +690,9 @@ Het logboek wordt in de webversie als bestand gedownload. Gebruik voor echte rit
   per uur)". Zo kun je zien hoeveel een rit kost, bijvoorbeeld met het eco-scherm of met Achtergrond-GPS en
   het scherm uit.
 - **Track**: na het stoppen → **Track opslaan (GPX)**.
-- Het logboek staat in stap 8 na een rit, onder de knoppen. Onder **Testen** (onderaan stap 8) staan
-  daarnaast de regels "Track laatste rit …" en "Filter laatste rit …". Die zijn handig bij een
-  foutmelding.
+- Het logboek staat in stap 8 na een rit, onder de knoppen, net als de regel "Track laatste rit …". Onder
+  **Simulatie** (onderaan stap 8) staat na een echte rit ook "Filter laatste rit …". Die regels zijn handig
+  bij een foutmelding.
 
 ---
 

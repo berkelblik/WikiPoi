@@ -31,9 +31,7 @@ import {
 import * as AudioOpslag from './onderweg/audioOpslag.js'
 import './App.css'
 import { version as APP_VERSION } from '../package.json'
-// Getoonde versie in de kop en bij Over zonder "-beta": daar staat al "· bèta" achter (0.30.0-beta).
-// Logboek, updatecontrole, User-Agent en Instellingen gebruiken het volledige nummer.
-const TOON_VERSIE = APP_VERSION.replace(/-beta$/i, '')
+import { betaAchtervoegsel, toonVersie } from './versie.js'
 import { talenVanPois, toelichtingVan } from './onderweg/voorleestekst.js'
 import { zonderMarkering } from './markering.js'
 import { bekendeNaamTaal, bekendeTekstTaal } from './taal.js'
@@ -1827,7 +1825,11 @@ function App() {
         <div className="app-kopteksten">
           <div className="app-title">WikiPoi</div>
           <div className="app-subtitle">{t('kop.ondertitel')}</div>
-          <div className="app-versieregel">{t('kop.versie', { versie: TOON_VERSIE }) + webAchtervoegsel}</div>
+          <div className="app-versieregel">
+            {t('kop.versie', { versie: toonVersie(APP_VERSION) }) +
+              betaAchtervoegsel(APP_VERSION, t('alg.beta')) +
+              webAchtervoegsel}
+          </div>
         </div>
         <div className="app-kopknoppen">
           <button
@@ -1909,7 +1911,7 @@ function App() {
       )}
       {toonOver && (
         <OverWikiPoi
-          versie={TOON_VERSIE}
+          versie={APP_VERSION}
           onSluiten={() => setToonOver(false)}
           onWelkomOpnieuw={() => {
             welkomVergeten()

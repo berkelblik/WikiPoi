@@ -1,6 +1,6 @@
 # WikiPoi installeren en bijwerken
 
-**Voor versie 0.27.2 (bèta) · 2 december 2026 · Nederlands** · [English version](INSTALL.en.md)
+**Voor versie 0.39.0-beta · 23 december 2026 · Nederlands** · [English version](INSTALL.en.md)
 
 WikiPoi staat **niet** in de Google Play Store. Je installeert de app als **APK-bestand** vanaf GitHub.
 Dat is veilig, maar Android stelt een paar extra vragen. Deze pagina loopt ze stap voor stap met je door.
@@ -25,7 +25,12 @@ Geen Android-telefoon? Kijk bij [Geen Android?](#geen-android-gebruik-de-webvers
    [hieronder](#waarschuwing-van-google-play-protect).
 6. Tik op **Openen**. Bij de eerste start verschijnt een welkomstmelding; tik op **Begrepen**.
 7. Sta **locatie** toe wanneer WikiPoi daarom vraagt (nodig voor stap 8 "Onderweg"). Kies
-   **Nauwkeurig** en **Tijdens gebruik van de app**.
+   **Nauwkeurig** en **Tijdens gebruik van de app**; dat is ook genoeg voor een rit met het scherm uit.
+8. Sta bij de eerste rit ook **meldingen** toe. WikiPoi toont dan "WikiPoi volgt uw route" zolang de rit loopt en
+   een melding met fietsbel bij elke POI als het scherm uit is.
+
+**Xiaomi / Poco / Redmi**: zet bij de app-instellingen van WikiPoi de batterijbesparing op **Geen beperkingen**,
+anders kan de telefoon WikiPoi stoppen met het scherm uit.
 
 Tip: zet "Onbekende apps installeren" voor je browser daarna gerust weer uit. Bij een volgende update vraagt
 Android er dan opnieuw om.
@@ -49,8 +54,8 @@ wordt en tik op **Doorgaan** / **Installeren**.
   bij **⚙ Instellingen → Updates**. Bijwerken doe je altijd zelf.
 - Download de nieuwe APK zoals bij de eerste installatie (stap 1–3) en installeer hem **over de oude
   heen**. Verwijder de oude app **niet** eerst.
-- Waarom niet? **Verwijderen wist alle bewaarde gegevens**: je **DeepL-sleutel**, je **instellingen**,
-  bewaarde **vertalingen** en je **eigen mp3's**.
+- Waarom niet? **Verwijderen wist alle bewaarde gegevens**: je **sleutels** voor DeepL en
+  ElevenLabs, je **instellingen**, bewaarde **vertalingen**, gemaakte **stemmen** en je **eigen mp3's**.
 - Android vraagt dan "Wil je deze app updaten?": tik op **Updaten** (of **Installeren**).
 - De nieuwe versie moet een **hoger versienummer** hebben dan de geïnstalleerde. Welke versie je hebt,
   staat bij **ⓘ Over**.
@@ -67,12 +72,13 @@ Verwijder de oude app dan **niet**, maar meld het bij de maker (via
 ## Verwijderen
 
 Android-instellingen → **Apps** → **WikiPoi** → **Verwijderen**. Daarmee verdwijnen ook al je
-instellingen, de DeepL-sleutel, vertalingen en eigen mp3's.
+instellingen, de sleutels voor DeepL en ElevenLabs, vertalingen, gemaakte stemmen en eigen mp3's.
 
 ## Geen Android? Gebruik de webversie
 
 Op een iPhone, iPad of computer kun je de **webversie** gebruiken: https://wikipoi.europoi.nl. Je hoeft
-niets te installeren. Wel zijn er beperkingen: geen rit met het scherm uit en geen offline mp3's. Je kunt
+niets te installeren. Wel zijn er beperkingen: geen rit met het scherm uit, geen offline mp3's en geen
+DeepL of ElevenLabs. Je kunt
 de webversie op je beginscherm zetten via het deelmenu van de browser ("Zet op beginscherm").
 
 ## Voor gevorderden: is de APK echt?

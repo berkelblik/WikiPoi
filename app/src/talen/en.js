@@ -48,7 +48,7 @@ export default {
 
     // ---- Header and update notice ----
     'kop.ondertitel': 'Sights along your route',
-    'kop.versie': 'version {versie} · beta',
+    'kop.versie': 'version {versie}',
     'kop.instellingen': 'Settings',
     'kop.over': 'About WikiPoi',
     'kop.overKort': 'About',
@@ -451,9 +451,9 @@ export default {
     'gps.opnieuw': 'GPS restarted — you can turn off the screen now or open another app.',
     'gps.simulatie': 'Keep the screen on: the simulation stops when the screen is off.',
     'gps.web': 'Keep the screen on: with the screen off WikiPoi stops telling you.',
-    'onderweg.test.titel': 'Testing',
+    'onderweg.test.titel': 'Simulation',
     'onderweg.test.eerstStoppen': 'First stop the ride to choose the simulation.',
-    'onderweg.test.simulatie': 'Test ride at home (simulation): ride along the route without GPS',
+    'onderweg.test.simulatie': 'Play the route at home, without GPS',
     'onderweg.test.filter':
       'Filter last ride: {posities} positions; measurements {metingen}, of which discarded {nauwkeurigheid} ' +
       '(accuracy) and {sprong} (jump).',
@@ -593,12 +593,12 @@ export default {
       '**Location:** stays on your phone. Your route, track and log only leave it when you tap "Share" yourself.',
     'welkom.internet':
       '**Internet** is needed for searching and for the summaries (Wikidata, Wikipedia, OpenStreetMap).',
-    'welkom.beta': '**Beta:** the texts come from Wikipedia and may contain errors.',
+    'welkom.fouten': '**Please note:** the texts come from Wikipedia and may contain errors.',
     'welkom.meer': 'More, such as licence and sources: tap ⓘ at the top right.',
     'welkom.begrepen': 'Got it',
 
     // ---- About WikiPoi and sources (over/bronnen.js) ----
-    'over.versie': '**Version {versie}** · beta',
+    'over.versie': '**Version {versie}**',
     'over.webversie':
       'Web version: no GPS ride with the screen off and no offline MP3s. Use the app on your Android phone ' +
       'for that.',

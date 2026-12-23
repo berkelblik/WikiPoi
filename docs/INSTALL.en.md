@@ -1,6 +1,6 @@
 # Installing and updating WikiPoi
 
-**For version 0.27.2 (beta) · 2 December 2026 · English** · [Nederlandse versie](INSTALLEREN.md)
+**For version 0.39.0-beta · 23 December 2026 · English** · [Nederlandse versie](INSTALLEREN.md)
 
 WikiPoi is **not** in the Google Play Store. You install the app as an **APK file** from GitHub. That is
 safe, but Android asks a few extra questions. This page takes you through them step by step.
@@ -26,7 +26,12 @@ No Android phone? See [No Android?](#no-android-use-the-web-version).
    [below](#warning-from-google-play-protect).
 6. Tap **Open**. On first start a welcome message appears; tap **Got it**.
 7. Allow **location** when WikiPoi asks for it (needed for step 8 "On the way"). Choose **Precise** and
-   **While using the app**.
+   **While using the app**; that is also enough for a trip with the screen off.
+8. On your first trip, also allow **notifications**. WikiPoi then shows a permanent notification while the trip is
+   running, and a notification with a bicycle bell at each POI when the screen is off.
+
+**Xiaomi / Poco / Redmi**: in the app settings for WikiPoi, set battery saver to **No restrictions**; otherwise
+the phone may stop WikiPoi when the screen is off.
 
 Tip: you can switch "Install unknown apps" for your browser off again afterwards. Android will ask again
 with the next update.
@@ -50,8 +55,8 @@ tap **Continue** / **Install**.
   on or off in **⚙ Settings → Updates**. You always update yourself.
 - Download the new APK as for the first installation (steps 1–3) and install it **over the old one**.
   Do **not** uninstall the old app first.
-- Why not? **Uninstalling deletes all saved data**: your **DeepL key**, your **settings**, saved
-  **translations** and your **own mp3 files**.
+- Why not? **Uninstalling deletes all saved data**: your **keys** for DeepL and ElevenLabs, your
+  **settings**, saved **translations**, generated **voices** and your **own mp3 files**.
 - Android then asks "Do you want to update this app?": tap **Update** (or **Install**).
 - The new version must have a **higher version number** than the installed one. You can see which
   version you have under **ⓘ About WikiPoi**.
@@ -68,13 +73,13 @@ Do **not** uninstall the old app, but report it to the maker (via
 ## Uninstalling
 
 Android settings → **Apps** → **WikiPoi** → **Uninstall**. This also removes all your settings, the
-DeepL key, translations and own mp3 files.
+keys for DeepL and ElevenLabs, translations, generated voices and own mp3 files.
 
 ## No Android? Use the web version
 
 On an iPhone, iPad or computer you can use the **web version**: https://wikipoi.europoi.nl. Nothing
-needs to be installed. There are limitations, though: no trip with the screen off and no offline mp3
-files. You can add the web version to your home screen via the browser's share menu ("Add to Home
+needs to be installed. There are limitations, though: no trip with the screen off, no offline mp3
+files and no DeepL or ElevenLabs. You can add the web version to your home screen via the browser's share menu ("Add to Home
 Screen").
 
 ## For advanced users: is the APK genuine?

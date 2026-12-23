@@ -227,7 +227,7 @@ export function alsTekst(data) {
   const a = analyseer(data)
   if (!a) return ''
   const regels = []
-  regels.push('WikiPoi-logboek (proef achtergrond-GPS)')
+  regels.push('WikiPoi-logboek')
   if (data.app) regels.push(`WikiPoi-versie: ${data.app}`)
   regels.push(
     `Rit: ${datumTekst(data.start)} ${tijdTekst(data.start)} – ` +

@@ -148,7 +148,7 @@ test('analyse: per minuut posities, hartslagen en schermstand', () => {
 test('tekst: kopregels, per minuut en gebeurtenissen', () => {
   const tekst = alsTekst(voorbeeldRit())
   const regels = tekst.split('\n')
-  assert.strictEqual(regels[0], 'WikiPoi-logboek (proef achtergrond-GPS)')
+  assert.strictEqual(regels[0], 'WikiPoi-logboek')
   assert.strictEqual(regels[1], 'Rit: 29-09-2026 14:03:00 – 14:05:30 (2,5 min), bron: achtergrond')
   assert.strictEqual(regels[2], 'Toestel: Android 16; 25053PC47G')
   assert.ok(regels[3].startsWith('Posities: 109, grootste gat 42,0 s (na 14:04:19)'))

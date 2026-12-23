@@ -50,7 +50,7 @@ export default {
 
     // ---- Kopfzeile und Update-Hinweis ----
     'kop.ondertitel': 'Sehens­würdig­keiten entlang deiner Route',
-    'kop.versie': 'Version {versie} · Beta',
+    'kop.versie': 'Version {versie}',
     'kop.instellingen': 'Einstellungen',
     'kop.over': 'Über WikiPoi',
     'kop.overKort': 'Über',
@@ -464,9 +464,9 @@ export default {
     'gps.opnieuw': 'GPS neu gestartet – du kannst den Bildschirm jetzt ausschalten oder eine andere App öffnen.',
     'gps.simulatie': 'Lass den Bildschirm an: Bei ausgeschaltetem Bildschirm stoppt die Simulation.',
     'gps.web': 'Lass den Bildschirm an: Bei ausgeschaltetem Bildschirm erzählt WikiPoi nicht weiter.',
-    'onderweg.test.titel': 'Testen',
+    'onderweg.test.titel': 'Simulation',
     'onderweg.test.eerstStoppen': 'Beende zuerst die Fahrt, um die Simulation zu wählen.',
-    'onderweg.test.simulatie': 'Probefahrt zu Hause (Simulation): die Route ohne GPS abfahren',
+    'onderweg.test.simulatie': 'Route zu Hause durchspielen, ohne GPS',
     'onderweg.test.filter':
       'Filter letzte Fahrt: {posities} Positionen; Messungen {metingen}, davon verworfen {nauwkeurigheid} ' +
       '(Genauigkeit) und {sprong} (Sprung).',
@@ -607,12 +607,12 @@ export default {
       '**Standort:** bleibt auf deinem Telefon. Route, Track und Protokoll verlassen es nur, wenn du selbst auf „Teilen“ tippst.',
     'welkom.internet':
       '**Internet** brauchst du für die Suche und die Zusammenfassungen (Wikidata, Wikipedia, OpenStreetMap).',
-    'welkom.beta': '**Beta:** Die Texte stammen aus Wikipedia und können Fehler enthalten.',
+    'welkom.fouten': '**Hinweis:** Die Texte stammen aus Wikipedia und können Fehler enthalten.',
     'welkom.meer': 'Mehr, etwa Lizenz und Quellen: Tippe oben rechts auf ⓘ.',
     'welkom.begrepen': 'Verstanden',
 
     // ---- Über WikiPoi und Quellen (over/bronnen.js) ----
-    'over.versie': '**Version {versie}** · Beta',
+    'over.versie': '**Version {versie}**',
     'over.webversie':
       'Webversion: keine GPS-Fahrt bei ausgeschaltetem Bildschirm und keine Offline-MP3s. Nutze dafür die ' +
       'App auf deinem Android-Telefon.',

@@ -52,7 +52,7 @@ export default {
 
     // ---- Intestazione e avviso di aggiornamento ----
     'kop.ondertitel': 'Luoghi di interesse lungo il tuo percorso',
-    'kop.versie': 'versione {versie} · beta',
+    'kop.versie': 'versione {versie}',
     'kop.instellingen': 'Impostazioni',
     'kop.over': 'Informazioni su WikiPoi',
     'kop.overKort': 'Info',
@@ -473,9 +473,9 @@ export default {
     'gps.opnieuw': 'GPS riavviato: ora puoi spegnere lo schermo o aprire un’altra app.',
     'gps.simulatie': 'Tieni lo schermo acceso: a schermo spento la simulazione si ferma.',
     'gps.web': 'Tieni lo schermo acceso: a schermo spento WikiPoi smette di raccontare.',
-    'onderweg.test.titel': 'Test',
+    'onderweg.test.titel': 'Simulazione',
     'onderweg.test.eerstStoppen': 'Ferma prima il giro per scegliere la simulazione.',
-    'onderweg.test.simulatie': 'Prova a casa (simulazione): percorri il percorso senza GPS',
+    'onderweg.test.simulatie': 'Riproduci il percorso a casa, senza GPS',
     'onderweg.test.filter':
       'Filtro dell’ultimo giro: {posities} posizioni; misurazioni {metingen}, di cui scartate ' +
       '{nauwkeurigheid} (precisione) e {sprong} (salto).',
@@ -622,12 +622,12 @@ export default {
       '«Condividi».',
     'welkom.internet':
       '**Internet** serve per la ricerca e per i riassunti (Wikidata, Wikipedia, OpenStreetMap).',
-    'welkom.beta': '**Beta:** i testi provengono da Wikipedia e possono contenere errori.',
+    'welkom.fouten': '**Nota:** i testi provengono da Wikipedia e possono contenere errori.',
     'welkom.meer': 'Altre informazioni, come licenza e fonti: tocca ⓘ in alto a destra.',
     'welkom.begrepen': 'Ho capito',
 
     // ---- Informazioni su WikiPoi e fonti (over/bronnen.js) ----
-    'over.versie': '**Versione {versie}** · beta',
+    'over.versie': '**Versione {versie}**',
     'over.webversie':
       'Versione web: niente percorso GPS a schermo spento né MP3 offline. Per questo usa l’app sul tuo ' +
       'telefono Android.',
