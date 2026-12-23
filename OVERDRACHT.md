@@ -5,7 +5,11 @@ dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
-- **0.37.1-beta GEBOUWD (23 dec, cloudsessie), akkoord Peter "akkoord met advies" (PT1a; daarna ST1a/ST2a in 0.38.0-beta).**
+- **0.38.0-beta GEBOUWD (23 dec, cloudsessie), ST1a/ST2a stem per taal:** Instellingen → Stem per taal (taal, Standaard /
+  Stem N · streek, Proberen), bewaard op stemnaam, gebruikt bij elke telefoonstem; logboek `stemmen: …`. Gecontroleerd: 42
+  tests, oxlint, build, klikproef (Proberen met de gekozen stem; rit: nl/fr met gekozen stem, en/de standaard). Peter: APK
+  (versionCode 3800), uitproberen welke stemnummers op de Poco man/vrouw zijn. Zie CLAUDE.md "Stem per taal".
+- **0.37.1-beta GEPUBLICEERD (Peter, 23 dec 12:37 UTC), proef geslaagd.** Eerder: GEBOUWD (23 dec, cloudsessie), akkoord Peter "akkoord met advies" (PT1a; daarna ST1a/ST2a in 0.38.0-beta).**
   Aanleiding: oefenbestand Peter `20261222_WikiPoiV37d.csv` (4 POI's, alleen pluscodes, markeringen de/fr/en): werkt, maar
   na `…Saint-Ouen]. Ondanks` zei de Nederlandse stem "punt". PT1a: `markeringDelen` (markering.js) zet leestekens vooraan
   een stuk achter het stuk ervoor ("Saint-Ouen." in de Franse stem); test-markering +1 (14). Gecontroleerd: 41 tests,

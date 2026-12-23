@@ -16,6 +16,7 @@ import { TextToSpeech } from '@capacitor-community/text-to-speech'
 import { kiesAankondigTaal, zetAankondigTaal } from './aankondigtaal.js'
 import { telefoonTaal } from './taal.js'
 import { stemTaal } from './vertaal.js'
+import { zetStemLijst } from './stemKeuze.js'
 
 // Zo lang wachten op de stemmenlijst van de browser.
 const WACHT_OP_STEMMEN_MS = 1500
@@ -40,6 +41,30 @@ function browserStemmen() {
     }
     synth.addEventListener('voiceschanged', bij)
   })
+}
+
+/**
+ * Alle stemmen van de telefoon (0.38.0-beta, ST1a), in de volgorde waarin
+ * TextToSpeech.speak({ voice }) ze nummert; null als het niet lukt. Zet de
+ * lijst ook in spreek.js (zetStemLijst), zodat een gekozen stem gebruikt wordt.
+ */
+export async function laadStemLijst() {
+  const haal = async () => {
+    try {
+      const r = await TextToSpeech.getSupportedVoices()
+      return r && Array.isArray(r.voices) ? r.voices : null
+    } catch {
+      return null
+    }
+  }
+  let lijst = await haal()
+  // Browser: de lijst komt soms pas na 'voiceschanged' (zie browserStemmen).
+  if ((!lijst || lijst.length === 0) && typeof window !== 'undefined' && window.speechSynthesis) {
+    await browserStemmen()
+    lijst = await haal()
+  }
+  zetStemLijst(lijst)
+  return lijst
 }
 
 /** Talen waarvoor de telefoon een stem heeft, of null (onbekend). */

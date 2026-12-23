@@ -51,6 +51,7 @@
  */
 import { TextToSpeech } from '@capacitor-community/text-to-speech'
 import { appTaal } from '../taal.js'
+import { leesStemKeuze, stemIndex, stemLijst } from '../stemKeuze.js'
 import belUrl from './fietsbel.mp3'
 import { maakTijdgrenzen } from './tijdgrens.js'
 import { BEL_MELDING_MS } from './poiMelding.js'
@@ -133,10 +134,19 @@ function foutBericht(err) {
   return err && err.message ? err.message : String(err)
 }
 
+// Stem per taal (0.38.0-beta, ST1a): stemmenlijst (laadStemLijst in stemmen.js) en keuze uit
+// stemKeuze.js. Opties voor TextToSpeech.speak: met { voice } als er voor deze taal een stem gekozen is.
+export function spreekOpties(tekst, lang) {
+  const opties = { text: tekst, lang, rate: TEMPO }
+  const voice = stemIndex(stemLijst(), leesStemKeuze(), lang)
+  if (voice !== null) opties.voice = voice
+  return opties
+}
+
 async function spreekUit(tekst, lang, gen) {
   meld('spreek-start', `${lang}, ${tekst.length} tekens`)
   try {
-    await TextToSpeech.speak({ text: tekst, lang, rate: TEMPO })
+    await TextToSpeech.speak(spreekOpties(tekst, lang))
     meld('spreek-einde', lang)
     return
   } catch (err) {
@@ -151,7 +161,7 @@ async function spreekUit(tekst, lang, gen) {
   }
   const terug = appTaal()
   try {
-    await TextToSpeech.speak({ text: tekst, lang: terug, rate: TEMPO })
+    await TextToSpeech.speak(spreekOpties(tekst, terug))
     meld('spreek-einde', terug)
   } catch (err) {
     meld('spreek-fout', `${terug}: ${foutBericht(err)}`)
@@ -333,7 +343,8 @@ function speelBronHtml(bron) {
         einde(gestart, 'mp3-fout', `${omschrijving}: ${gestart ? 'onderbroken' : 'laadfout'} (code ${code})`)
       })
       timer = tijd.na(AUDIO_START_MS, () => {
-        if (!gestart) einde(false, 'mp3-fout', `${omschrijving}: begon niet binnen ${AUDIO_START_MS / 1000} s`)
+        if (!gestart)
+          einde(false, 'mp3-fout', `${omschrijving}: begon niet binnen ${AUDIO_START_MS / 1000} s`)
       })
       audio.src = bron.src
       const p = audio.play()
@@ -381,10 +392,7 @@ async function speelDubbeleBel(tussenpozeMs, gen) {
 async function belViaMelding(fn) {
   let geplaatst = false
   try {
-    const r = await Promise.race([
-      Promise.resolve(fn()),
-      wacht(MELDING_ANTWOORD_MS).then(() => 'tijd'),
-    ])
+    const r = await Promise.race([Promise.resolve(fn()), wacht(MELDING_ANTWOORD_MS).then(() => 'tijd')])
     if (r === 'tijd') {
       meld('melding-fout', 'geen antwoord binnen ' + MELDING_ANTWOORD_MS / 1000 + ' s')
       geplaatst = true

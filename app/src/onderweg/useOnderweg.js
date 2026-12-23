@@ -145,7 +145,9 @@ import {
   bijPositie as meldingenBijPositie,
 } from './poiMelding.js'
 import { aankondigTaal } from '../aankondigtaal.js'
-import { aankondigLogTekst, bepaalAankondigTaal } from '../stemmen.js'
+import { aankondigLogTekst, bepaalAankondigTaal, laadStemLijst } from '../stemmen.js'
+import { leesStemKeuze, stemLogTekst } from '../stemKeuze.js'
+import { isWeb } from '../platform.js'
 import { netwerkFoutRegels, wisNetwerkFouten } from '../foutmelding.js'
 import * as Herhaal from './herhaal.js'
 import { version as APP_VERSIE } from '../../package.json'
@@ -403,6 +405,10 @@ function beginLogboek(bron, pois, samenvattingen) {
   bepaalAankondigTaal()
     .then((k) => logboek.noteer('info', aankondigLogTekst(k)))
     .catch((err) => console.warn('Taal van de aankondigingen bepalen mislukt:', err))
+  // Stem per taal (0.38.0-beta, ST1a/ST2a): stemmenlijst laden (nummers voor speak) en de keuze noteren.
+  laadStemLijst()
+    .then((l) => logboek.noteer('info', stemLogTekst(l, leesStemKeuze(), { web: isWeb })))
+    .catch(() => {})
   return () => {
     zetDiagnose(null)
     logboek.stop()

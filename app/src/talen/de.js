@@ -542,6 +542,16 @@ export default {
     'inst.aankondigingGeenStem': 'Ansagen unterwegs: {taal}. Das Telefon hat keine Stimme für {telefoon}.',
     'inst.aankondigingNietInLijst':
       'Ansagen unterwegs: {taal}. In der Sprache des Telefons ({telefoon}) gibt es keine Ansagen.',
+    'inst.stem': 'Stimme pro Sprache',
+    'inst.stemUitleg':
+      'Wähle pro Sprache eine feste Stimme des Telefons, damit Ansage, Name und Text zueinander passen (zum Beispiel überall eine Männerstimme). Hör mit Ausprobieren hinein. Nur Stimmen, die ohne Internet funktionieren.',
+    'inst.stemTaal': 'Sprache',
+    'inst.stemKeuze': 'Stimme',
+    'inst.stemStandaard': 'Standard',
+    'inst.stemNr': 'Stimme {nr}',
+    'inst.stemProberen': 'Ausprobieren',
+    'inst.stemGeen': 'Keine Stimmen auf diesem Gerät gefunden.',
+    'inst.stemWeg': 'Die gewählte Stimme gibt es nicht mehr; die Standardstimme wird verwendet.',
     'inst.grens': 'Grenze für eigene POIs',
     'inst.grensUitleg':
       'Eigene POIs sind bis zu dieser Entfernung von der Route dabei (mit „immer ansagen“). Außerhalb des ' +

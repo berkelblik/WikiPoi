@@ -528,6 +528,16 @@ export default {
     'inst.aankondigingNietInLijst':
       'Announcements on the way: {taal}. There are no announcements in the language of the ' +
       'phone ({telefoon}).',
+    'inst.stem': 'Voice per language',
+    'inst.stemUitleg':
+      'Choose a fixed phone voice per language, so that announcement, name and text match (for example a male voice everywhere). Listen with Try. Only voices that work without internet.',
+    'inst.stemTaal': 'Language',
+    'inst.stemKeuze': 'Voice',
+    'inst.stemStandaard': 'Default',
+    'inst.stemNr': 'Voice {nr}',
+    'inst.stemProberen': 'Try',
+    'inst.stemGeen': 'No voices found on this device.',
+    'inst.stemWeg': 'The chosen voice is no longer there; the default voice is used.',
     'inst.grens': 'Limit for own POIs',
     'inst.grensUitleg':
       'Own POIs take part up to this distance from the route (with "always announce"). Outside the corridor ' +

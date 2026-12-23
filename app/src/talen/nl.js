@@ -531,6 +531,16 @@ export default {
       'Aankondigingen onderweg: {taal}. De telefoon heeft geen stem voor {telefoon}.',
     'inst.aankondigingNietInLijst':
       'Aankondigingen onderweg: {taal}. In de taal van de telefoon ({telefoon}) zijn er geen aankondigingen.',
+    'inst.stem': 'Stem per taal',
+    'inst.stemUitleg':
+      'Kies per taal een vaste stem van de telefoon, zodat aankondiging, naam en tekst bij elkaar passen (bijvoorbeeld overal een mannenstem). Luister met Proberen. Alleen stemmen die zonder internet werken.',
+    'inst.stemTaal': 'Taal',
+    'inst.stemKeuze': 'Stem',
+    'inst.stemStandaard': 'Standaard',
+    'inst.stemNr': 'Stem {nr}',
+    'inst.stemProberen': 'Proberen',
+    'inst.stemGeen': 'Geen stemmen gevonden op dit toestel.',
+    'inst.stemWeg': 'De gekozen stem is er niet meer; de standaardstem wordt gebruikt.',
     'inst.grens': "Grens eigen POI's",
     'inst.grensUitleg':
       'Eigen POI\'s doen mee tot deze afstand van de route (bij "altijd melden"). Buiten de corridor worden ' +

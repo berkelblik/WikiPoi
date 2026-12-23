@@ -555,6 +555,16 @@ export default {
       'Annunci durante il percorso: {taal}. Il telefono non ha una voce per questa lingua ({telefoon}).',
     'inst.aankondigingNietInLijst':
       'Annunci durante il percorso: {taal}. Non ci sono annunci nella lingua del telefono ({telefoon}).',
+    'inst.stem': 'Voce per lingua',
+    'inst.stemUitleg':
+      'Scegli per ogni lingua una voce fissa del telefono, così che annuncio, nome e testo siano coerenti (per esempio ovunque una voce maschile). Ascolta con Prova. Solo voci che funzionano senza internet.',
+    'inst.stemTaal': 'Lingua',
+    'inst.stemKeuze': 'Voce',
+    'inst.stemStandaard': 'Predefinita',
+    'inst.stemNr': 'Voce {nr}',
+    'inst.stemProberen': 'Prova',
+    'inst.stemGeen': 'Nessuna voce trovata su questo dispositivo.',
+    'inst.stemWeg': 'La voce scelta non c’è più; viene usata la voce predefinita.',
     'inst.grens': 'Limite per i POI personali',
     'inst.grensUitleg':
       'I POI personali partecipano fino a questa distanza dal percorso (con «annuncia sempre»). Fuori dal ' +

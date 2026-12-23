@@ -19,6 +19,8 @@
  * 0.33.0-beta (E1a, E4a, E9a): blok "Voorlezen met ElevenLabs" onder DeepL, zelfde
  * opzet: sleutel + Stem-ID, Controleren (tegoed en stem), aan/uit, gebruikt
  * geheugen en "Bewaarde stemmen wissen". Alleen in de app (E7a).
+ * 0.38.0-beta (ST1a): blok "Stem per taal" onder Voorleestaal: taal → Standaard / Stem 1, 2, …
+ * met Proberen (stemKeuze.js; bewaard op de naam van de stem).
  */
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -33,7 +35,10 @@ import {
 } from '../instellingen.js'
 import { t, BEDIENINGS_TALEN, EIGEN_NAAM, bedieningsTaal } from '../vertaal.js'
 import { VOORLEES_BEDIENING, VOORLEES_GEEN, taalNaam, voorleesOpties } from '../taalvolgorde.js'
-import { bepaalAankondigTaal } from '../stemmen.js'
+import { bepaalAankondigTaal, laadStemLijst } from '../stemmen.js'
+import { TextToSpeech } from '@capacitor-community/text-to-speech'
+import { bewaarStemKeuze, leesStemKeuze, proefZin, stemmenVoorTaal, talenMetStemmen } from '../stemKeuze.js'
+import { telefoonTaal } from '../taal.js'
 import { isWeb, webAchtervoegsel } from '../platform.js'
 import { bewaarDeepl, controleerSleutel, leesDeepl, wisDeepl } from '../deepl.js'
 import { deeplBeschikbaar, deeplHttp } from '../deeplHttp.js'
@@ -126,6 +131,102 @@ function Taallijst({ id, label, eerste, waarde, onKies }) {
         ))}
       </select>
     </label>
+  )
+}
+
+// Streek van een stem: 'fr-CA' → "Canada" (in de bedieningstaal); '' zonder streek.
+function streekVan(lang) {
+  const regio = String(lang || '').split('-')[1]
+  if (!regio || !/^[A-Za-z]{2}$/.test(regio)) return ''
+  try {
+    return new Intl.DisplayNames([bedieningsTaal()], { type: 'region' }).of(regio.toUpperCase()) || ''
+  } catch {
+    return ''
+  }
+}
+
+// Stem per taal (0.38.0-beta, ST1a).
+function StemPerTaal() {
+  const [lijst, setLijst] = useState(null)
+  const [keuze, setKeuze] = useState(() => leesStemKeuze())
+  const [taal, setTaal] = useState('')
+  useEffect(() => {
+    let actief = true
+    laadStemLijst()
+      .then((l) => {
+        if (!actief) return
+        const ls = l || []
+        setLijst(ls)
+        const talen = talenMetStemmen(ls, { web: isWeb })
+        const tel = String(telefoonTaal() || '').split('-')[0]
+        setTaal((t0) => t0 || (talen.includes(tel) ? tel : talen[0] || ''))
+      })
+      .catch(() => actief && setLijst([]))
+    return () => {
+      actief = false
+    }
+  }, [])
+  if (lijst === null) return null
+  const talen = talenMetStemmen(lijst, { web: isWeb })
+  const stemmen = stemmenVoorTaal(lijst, taal, { web: isWeb })
+  const gekozen = keuze[taal] || ''
+  const weg = gekozen && !stemmen.some((s) => s.uri === gekozen)
+  const kies = (uri) => setKeuze({ ...bewaarStemKeuze(taal, uri) })
+  async function proberen() {
+    const s = stemmen.find((x) => x.uri === gekozen)
+    try {
+      await TextToSpeech.stop()
+    } catch {
+      // niets aan het spreken
+    }
+    const opties = { text: proefZin(taal), lang: s ? s.lang : taal, rate: 1.0 }
+    if (s) opties.voice = s.index
+    TextToSpeech.speak(opties).catch(() => {})
+  }
+  return (
+    <>
+      <h3 className="over-kop">{t('inst.stem')}</h3>
+      <p className="over-klein">{t('inst.stemUitleg')}</p>
+      {talen.length === 0 ? (
+        <p className="over-klein">{t('inst.stemGeen')}</p>
+      ) : (
+        <>
+          <label className="inst-taallijst" htmlFor="inst-stemtaal">
+            <span>{t('inst.stemTaal')}</span>
+            <select id="inst-stemtaal" value={taal} onChange={(e) => setTaal(e.target.value)}>
+              {talen
+                .map((c) => ({ c, naam: naamVanTaal(c) }))
+                .sort((a, b) => a.naam.localeCompare(b.naam))
+                .map(({ c, naam }) => (
+                  <option key={c} value={c}>
+                    {keuze[c] ? `${naam} ✓` : naam}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label className="inst-taallijst" htmlFor="inst-stem">
+            <span>{t('inst.stemKeuze')}</span>
+            <select id="inst-stem" value={weg ? '' : gekozen} onChange={(e) => kies(e.target.value)}>
+              <option value="">{t('inst.stemStandaard')}</option>
+              {stemmen.map((s) => {
+                const streek = streekVan(s.lang)
+                return (
+                  <option key={s.uri} value={s.uri}>
+                    {t('inst.stemNr', { nr: s.nr }) + (streek ? ` · ${streek}` : '')}
+                  </option>
+                )
+              })}
+            </select>
+          </label>
+          <div className="inst-knoppen">
+            <button type="button" className="btn btn-indigo btn-small" onClick={proberen}>
+              {t('inst.stemProberen')}
+            </button>
+          </div>
+          {weg && <p className="over-klein">{t('inst.stemWeg')}</p>}
+        </>
+      )}
+    </>
   )
 }
 
@@ -492,6 +593,8 @@ function Instellingen({ instellingen, versie, update, onWijzig, onStandaard, onC
           onKies={(w) => onWijzig({ voorlees2: w })}
         />
         {aankondig && <p className="over-klein">{aankondigRegel(aankondig)}</p>}
+
+        <StemPerTaal />
 
         <DeeplSleutel />
 

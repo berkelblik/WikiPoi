@@ -554,6 +554,16 @@ export default {
       'Avisos en ruta: {taal}. El teléfono no tiene voz para este idioma ({telefoon}).',
     'inst.aankondigingNietInLijst':
       'Avisos en ruta: {taal}. No hay avisos en el idioma del teléfono ({telefoon}).',
+    'inst.stem': 'Voz por idioma',
+    'inst.stemUitleg':
+      'Elige para cada idioma una voz fija del teléfono, para que el aviso, el nombre y el texto encajen (por ejemplo, una voz masculina en todo). Escúchala con Probar. Solo voces que funcionan sin internet.',
+    'inst.stemTaal': 'Idioma',
+    'inst.stemKeuze': 'Voz',
+    'inst.stemStandaard': 'Predeterminada',
+    'inst.stemNr': 'Voz {nr}',
+    'inst.stemProberen': 'Probar',
+    'inst.stemGeen': 'No se han encontrado voces en este dispositivo.',
+    'inst.stemWeg': 'La voz elegida ya no existe; se usa la voz predeterminada.',
     'inst.grens': 'Límite para POI propios',
     'inst.grensUitleg':
       'Los POI propios participan hasta esta distancia de la ruta (con «anunciar siempre»). Fuera del ' +

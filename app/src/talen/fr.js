@@ -560,6 +560,16 @@ export default {
       'Annonces en route : {taal}. Le téléphone n’a pas de voix pour cette langue ({telefoon}).',
     'inst.aankondigingNietInLijst':
       'Annonces en route : {taal}. Il n’y a pas d’annonces dans la langue du téléphone ({telefoon}).',
+    'inst.stem': 'Voix par langue',
+    'inst.stemUitleg':
+      'Choisissez pour chaque langue une voix fixe du téléphone, afin que l’annonce, le nom et le texte s’accordent (par exemple partout une voix d’homme). Écoutez avec Essayer. Seulement les voix qui fonctionnent sans Internet.',
+    'inst.stemTaal': 'Langue',
+    'inst.stemKeuze': 'Voix',
+    'inst.stemStandaard': 'Par défaut',
+    'inst.stemNr': 'Voix {nr}',
+    'inst.stemProberen': 'Essayer',
+    'inst.stemGeen': 'Aucune voix trouvée sur cet appareil.',
+    'inst.stemWeg': 'La voix choisie n’existe plus ; la voix par défaut est utilisée.',
     'inst.grens': 'Limite pour les POI personnels',
     'inst.grensUitleg':
       'Les POI personnels sont inclus jusqu’à cette distance de l’itinéraire (avec « toujours annoncer »). ' +

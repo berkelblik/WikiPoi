@@ -1,7 +1,7 @@
 # CLAUDE.md — WikiPoi
 
 Werkinstructies voor Claude Code in deze repository. Lees dit bestand bij elke start helemaal.
-Stand: 23 december 2026, versie **0.37.1-beta** gebouwd 23 dec in de cloud, nog niet gepubliceerd (PT1a: leesteken na een markering niet meer uitgesproken); **0.37.0-beta** gepubliceerd 18 dec, proef geslaagd 22 dec (https://github.com/berkelblik/WikiPoi/releases/tag/v0.37.0-beta; eigen POI's: tekst met de stem van kolom `lang` (LV1a) en markering `[{fr}term]` in desc (MK1c, MK2a–MK6a)); 0.36.0-beta gebouwd 18 dec, niet apart gepubliceerd (zit in 0.37.0-beta) (kolom `namelang`: NW1a–NW4a; EuroPoi v1.9.17 gebruikt hem); handleiding U1 (uitspraak buitenlandse namen, tip landinstelling Spreadsheets); 0.35.1-beta gepubliceerd 18 dec (taalcodes in de kolom lang volgens de afspraak met EuroPoi: LC1a–LC5a); 0.35.0-beta gepubliceerd 18 dec (CSV-export voor EuroPoi: X4a–X9b; proef geslaagd); 0.34.1-beta gepubliceerd 18 dec (scherm aan tijdens het zoeken, mislukte DeepL-vertaling opnieuw; proef geslaagd); 0.34.0-beta gepubliceerd 17 dec (routes langer dan 150 km in stukken van ± 25 km zoeken; Arnhem–Praag gaf niets); 0.33.3-beta gepubliceerd (mp3 en ElevenLabs-stem met het scherm uit: adres https://localhost herkend; proefrit 9 dec geslaagd); 0.33.2-beta gepubliceerd 8 dec (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
+Stand: 23 december 2026, versie **0.38.0-beta** gebouwd 23 dec in de cloud (ST1a/ST2a: stem per taal kiezen in Instellingen), APK en proef: Peter; **0.37.1-beta** gepubliceerd 23 dec, proef geslaagd (PT1a: leesteken na een markering niet meer uitgesproken); **0.37.0-beta** gepubliceerd 18 dec, proef geslaagd 22 dec (https://github.com/berkelblik/WikiPoi/releases/tag/v0.37.0-beta; eigen POI's: tekst met de stem van kolom `lang` (LV1a) en markering `[{fr}term]` in desc (MK1c, MK2a–MK6a)); 0.36.0-beta gebouwd 18 dec, niet apart gepubliceerd (zit in 0.37.0-beta) (kolom `namelang`: NW1a–NW4a; EuroPoi v1.9.17 gebruikt hem); handleiding U1 (uitspraak buitenlandse namen, tip landinstelling Spreadsheets); 0.35.1-beta gepubliceerd 18 dec (taalcodes in de kolom lang volgens de afspraak met EuroPoi: LC1a–LC5a); 0.35.0-beta gepubliceerd 18 dec (CSV-export voor EuroPoi: X4a–X9b; proef geslaagd); 0.34.1-beta gepubliceerd 18 dec (scherm aan tijdens het zoeken, mislukte DeepL-vertaling opnieuw; proef geslaagd); 0.34.0-beta gepubliceerd 17 dec (routes langer dan 150 km in stukken van ± 25 km zoeken; Arnhem–Praag gaf niets); 0.33.3-beta gepubliceerd (mp3 en ElevenLabs-stem met het scherm uit: adres https://localhost herkend; proefrit 9 dec geslaagd); 0.33.2-beta gepubliceerd 8 dec (ElevenLabs-logboek: stem voor N van M na de samenvattingen, laatste uitslag bewaard; 0.33.1-beta ElevenLabs: letterlijke melding, 'abonnement', proefzin, standaardstem George, stap 6 bij eigen POI's; 0.33.0-beta voorlezen met ElevenLabs, E1a–E10a; 0.32.2-beta gepubliceerd: foto's vooraf via het browsergedeelte + logboek met weg en adres; 0.32.1-beta: foto's vooraf pas na de samenvattingen; 0.32.0-beta: foto in de melding per POI via eigen Android-onderdeel WikiPoiMelding; 0.31.2-beta: testrit geslaagd, gepubliceerd als Release 7 dec; Route starten zonder startvenster, GPS-balk met Eco-knop en trilling; achtergrond-GPS opnieuw starten als hij met het scherm uit begon; Achtergrond-GPS altijd aan met terugval; mp3 eigen POI en muziek zachter op de achtergrond via eigen Android-onderdeel; simulatie bewaart geen track; eco-scherm niet meer vanzelf bij de start; webversie in één bundel; één bel per POI, melding echt weg; melding zonder pop-up, reparatie meldingen op de achtergrond; accupercentage in het logboek; fietsbel en melding per POI op de achtergrond; 0.30.0-beta = eerste bèta-Release; installatie-instructie; privacyverklaring; handleiding; eigen icoon en splash, DeepL aan/uit; bediening nl/en/de/fr/es/it; Voorleestaal 1/2 in Instellingen;
 aankondigingen in de telefoontaal; naam in de taal van het land, categoriewoord; webversie; landtaal per POI; vertalen met DeepL;
 foutmeldingen in gewone taal + Api-User-Agent).
 
@@ -368,6 +368,15 @@ foutmeldingen in gewone taal + Api-User-Agent).
   export byte-voor-byte gelijk. Infodocument EuroPoi: https://claude.ai/artifact/N99LESB9BvsvVBp5hufo8M .
   **0.37.1-beta (PT1a, Peter 22 dec: "…Saint-Ouen]. Ondanks" → de stem zei "punt"):** `markeringDelen` verplaatst
   leestekens vooraan een stuk (`LEESTEKENS_VOORAAN`: `. , ; : ! ? … ) » ” " '`) naar het stuk ervoor; scherm/export ongewijzigd.
+- **Stem per taal** (0.38.0-beta, ST1a/ST2a; akkoord Peter 23 dec; ST1b man/vrouw raden en ST1c niet gekozen; Android geeft
+  geen geslacht): `app/src/stemKeuze.js` (puur, getest `test-stemKeuze.js`): keuze per basistaal op stemnaam (`voiceURI`) in
+  localStorage `wikipoi.stemmen` (`leesStemKeuze`/`bewaarStemKeuze`), `stemmenVoorTaal` (in de app alleen `localService`; web
+  alle), `talenMetStemmen`, `stemIndex` (naam → nummer in `getSupportedVoices()`; plugin sorteert op naam; weg → null =
+  standaard), `proefZin`, `stemLogTekst`, register `zetStemLijst`/`stemLijst`. `stemmen.js` `laadStemLijst` (ook bij de start
+  van een rit in `beginLogboek` → logboek `stemmen: fr = stem 2 (…)` / `stemmen: standaard`). `spreek.js` `spreekOpties` zet
+  `voice` bij **elke** `TextToSpeech.speak` (ook de terugval). Instellingen: `StemPerTaal` onder Voorleestaal (taal met ✓,
+  Standaard / Stem N · streek, Proberen; `inst.stem*`). ElevenLabs en mp3 ongewijzigd. Klikproef: nep-`SpeechSynthesisUtterance`
+  nodig (de echte weigert een nepstem). Handleiding 6.8, 9, §15; privacy NL/EN ("gekozen stem per taal").
 - **Simulatie en track** (0.30.7-beta, S3a): `track.begin(bron, { bewaren: false })` bij de simulatie: alleen in het
   geheugen, de bewaarde track van de laatste echte rit blijft.
 - **Accu** (0.30.2-beta, Z1a): `onderweg/accu.js` (puur: `maakAccuMeter({ meet, noteer, nu })` met `start`/`tik`/
@@ -393,7 +402,7 @@ Alles in één keer, vanuit de hoofdmap:
 cd src && for t in test-*.js; do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ../app && for t in $(find src -name 'test-*.js' | sort); do echo "$t: $(node $t 2>&1 | tail -1)"; done && cd ..
 ```
 
-Verwacht: 41 regels, alle "geslaagd" (13 in `src/`, 28 in `app/src/`). `| tail -1` verbergt de foutcode:
+Verwacht: 42 regels, alle "geslaagd" (13 in `src/`, 29 in `app/src/`). `| tail -1` verbergt de foutcode:
 bij twijfel de volledige uitvoer van die test bekijken. Nieuwe pure logica krijgt een `test-*.js`.
 
 ## Bouwen en controleren (release-APK)
@@ -470,14 +479,16 @@ https://github.com/berkelblik/WikiPoi/releases/tag/v0.35.1-beta). Daarna (18 dec
 (infodocument https://claude.ai/artifact/J79o7atFQ5WmEfPbk91fYS ; zie "Uitspraak van namen") →
 **0.36.0-beta** (NW1a–NW4a: kolom `namelang`, zie "Uitspraak van namen"; gebouwd 18 dec, APK en proef: Peter) →
 **0.37.0-beta** (LV1a + MK1c, MK2a–MK6a: stem per stuk tekst bij eigen POI's, zie "Stem per stuk tekst"; gepubliceerd 18 dec: https://github.com/berkelblik/WikiPoi/releases/tag/v0.37.0-beta ; proef Peter 22 dec geslaagd) →
-**0.37.1-beta** (PT1a: leesteken na een markering; gebouwd 23 dec, APK en proef: Peter).
+**0.37.1-beta** (PT1a: leesteken na een markering; gepubliceerd 23 dec, proef geslaagd: https://github.com/berkelblik/WikiPoi/releases/tag/v0.37.1-beta) →
+**0.38.0-beta** (ST1a/ST2a: stem per taal; gebouwd 23 dec, APK en proef: Peter).
   Oorzaak bevestigd: Wikipedia geeft thumbnails op thumb.wikimedia.org; het Java-deel van de Poco vindt die naam niet
   ("Unable to resolve host"), de WebView wel. Foto's dus altijd via het browsergedeelte ophalen; Java alleen als terugval.
 APK uit de repo verwijderd (na 0.23.3).
 
 Open / eerstvolgend:
-0. **0.37.1-beta gebouwd** (PT1a); Peter bouwt de APK, proef met 20261222_WikiPoiV37d.csv (Almen: "Saint-Ouen." zonder "punt").
-   **Daarna 0.38.0-beta (akkoord Peter 23 dec "akkoord met advies"): ST1a** Instellingen "Stem per taal" (taal kiezen →
+0. **0.38.0-beta gebouwd** (ST1a/ST2a, zie "Stem per taal"); Peter bouwt de APK en probeert Instellingen → Stem per taal
+   (welke nummers zijn man/vrouw op de Poco?) en een rit met zijn oefenbestand. 0.37.1-beta gepubliceerd 23 dec (proef geslaagd).
+   Oorspronkelijk plan 0.38.0-beta (akkoord Peter 23 dec "akkoord met advies"): ST1a Instellingen "Stem per taal" (taal kiezen →
    Standaard / Stem 1, 2, …, knop Proberen; alleen stemmen zonder internet; bewaren op stemnaam (`voiceURI`), bij het spreken
    omzetten naar de index van `TextToSpeech.speak({voice})`, die volgt `getSupportedVoices()`; verdwenen stem → standaard;
    geldt voor alles in die taal: aankondiging, naam, tekst, markering) + **ST2a** (logboek "stem fr: …", handleiding,
