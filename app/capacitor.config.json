@@ -3,7 +3,8 @@
   "appName": "WikiPoi",
   "webDir": "dist",
   "android": {
-    "useLegacyBridge": true
+    "useLegacyBridge": true,
+    "appendUserAgent": "WikiPoi (+https://github.com/berkelblik/WikiPoi)"
   },
   "plugins": {
     "SystemBars": {

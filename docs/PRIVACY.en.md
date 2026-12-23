@@ -28,6 +28,9 @@
 | **Links from your own CSV** (e.g. Dropbox) | when WikiPoi downloads the mp3 files | the link you entered yourself, your IP address | that service's |
 | **GitHub Pages** | web version only: when you open the page | your IP address (as with any website) | [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) |
 
+The Android app identifies itself to these services as "WikiPoi", with a link to the app's GitHub page (since
+0.39.1-beta; OpenStreetMap asks for this). No name, e-mail address or number of yours or your phone is sent.
+
 On the road (step 8) WikiPoi uses the texts it has already fetched; your current position is **not sent
 anywhere**. Only the map fetches new tiles on the road when you look at it.
 

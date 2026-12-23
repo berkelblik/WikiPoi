@@ -509,6 +509,7 @@ export default {
     'kaart.geenRoute': 'No route loaded',
     'kaart.volgMij': 'Follow me',
     'kaart.legenda': 'Legend',
+    'kaart.foutMelden': 'Report a map issue',
 
     // ---- Settings ----
     'inst.taal': 'Language',

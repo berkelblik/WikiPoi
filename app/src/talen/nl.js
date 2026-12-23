@@ -513,6 +513,7 @@ export default {
     'kaart.geenRoute': 'Geen route geladen',
     'kaart.volgMij': 'Volg mij',
     'kaart.legenda': 'Legenda',
+    'kaart.foutMelden': 'Kaartfout melden',
 
     // ---- Instellingen ----
     'inst.taal': 'Taal · Language',

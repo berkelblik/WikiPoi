@@ -5,6 +5,8 @@ dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
+- **0.39.1-beta GEBOUWD (23 dec, cloudsessie), akkoord Peter OK1a–OK4a, SAT houden (ES1c):** kaart volgens het OSM-beleid; bevat
+  0.39.0-beta. Zie CLAUDE.md "Op weg naar 1.0.0". Releasetekst `docs/release/0.39.1-beta.md`.
 - **0.39.0-beta GEBOUWD (23 dec, cloudsessie), akkoord Peter SI1a, SI2a, BE1a, DO1a, KA1a:** blok "Testen" heet Simulatie
   (functies blijven, ook in 1.0.0), "bèta" volgt de versie, documenten bijgewerkt; kaartvoorwaarden (KA1a) nog uitzoeken. Zie
   CLAUDE.md "Op weg naar 1.0.0". Releasetekst `docs/release/0.39.0-beta.md`. Sleutelkopieën (V2a) in orde.

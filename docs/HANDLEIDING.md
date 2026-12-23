@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.39.0-beta · december 2026 · Nederlands**
+**Voor versie 0.39.1-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -157,6 +157,9 @@ De kaart toont je route, de **corridor** (de strook aan weerszijden van de route
 - Overlappen de cirkels van zelf gekozen POI's elkaar, dan waarschuwt WikiPoi dat je onderweg veel
   meldingen kunt krijgen.
 - Bij zelf gekozen POI's buiten de corridor kun je **ook bij de route melden** aanzetten.
+- Rechtsboven wissel je tussen de gewone kaart (**OSM**) en de satellietkaart (**SAT**).
+- Klopt er iets niet op de gewone kaart? Tik rechtsonder op **Kaartfout melden** (sinds 0.39.1-beta). Je geeft het dan
+  door aan OpenStreetMap, de vrijwilligers die de kaart maken.
 
 ### Stap 6 — Samenvattingen
 

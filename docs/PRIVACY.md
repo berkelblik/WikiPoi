@@ -28,6 +28,9 @@
 | **Links uit je eigen CSV** (bijv. Dropbox) | als WikiPoi de mp3's ophaalt | de link die jij zelf hebt opgegeven, je IP-adres | van die dienst |
 | **GitHub Pages** | alleen de webversie: bij het openen van de pagina | je IP-adres (zoals bij elke website) | [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) |
 
+De Android-app noemt zich bij deze diensten "WikiPoi", met een link naar de GitHub-pagina van de app (sinds
+0.39.1-beta; OpenStreetMap vraagt daarom). Er gaat geen naam, e-mailadres of nummer van jou of je telefoon mee.
+
 Onderweg (stap 8) gebruikt WikiPoi de teksten die al zijn opgehaald; je actuele positie wordt **nergens
 heen** gestuurd. Alleen de kaart haalt onderweg nieuwe tegels op als je hem bekijkt.
 

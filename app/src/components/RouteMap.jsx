@@ -64,23 +64,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { CATEGORY_STYLES, getCategoryStyle, markerHtml } from './poi-icons.js'
+import { KAARTLAGEN, referrerBeleid } from './kaartlagen.js'
+import { isWeb } from '../platform.js'
 import { t } from '../vertaal.js'
-
-const MAP_TILES = {
-  osm: {
-    // Zonder {s}-subdomeinen (a/b/c): OSM raadt die sinds 2023 af.
-    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-    label: 'OSM',
-    attribution: '© OpenStreetMap · Leaflet',
-  },
-  sat: {
-    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    label: 'SAT',
-    // Volledige naamsvermelding volgens de Esri-voorwaarden (0.25.0, E1a):
-    // "Powered by Esri" plus de bronnen van de luchtfoto's.
-    attribution: 'Powered by Esri · © Esri, Maxar, Earthstar Geographics · Leaflet',
-  },
-}
 
 // Standaardweergave zolang er geen route is: omgeving Zutphen (zelfde
 // gebied als FALLBACK_TEST_BBOX in App.jsx).
@@ -318,15 +304,13 @@ function RouteMap({
     const map = mapRef.current
     if (!map) return
     if (tileLayerRef.current) map.removeLayer(tileLayerRef.current)
-    // referrerPolicy: de OSM-tegelservers weigeren (HTTP 403 "Access
-    // blocked") verzoeken zonder Referer-header. Sommige omgevingen — o.a.
-    // de GitHub Codespace-preview — sturen die standaard niet mee. Deze
-    // Leaflet-optie (sinds 1.9) zet het referrerpolicy-attribuut op elke
-    // tegel-<img>, zodat de herkomst (alleen het domein, geen pad) altijd
-    // wordt meegestuurd, conform het OSM Tile Usage Policy.
-    tileLayerRef.current = L.tileLayer(MAP_TILES[tileKey].url, {
+    // referrerPolicy: de OSM-tegelservers weigeren (HTTP 403 "Access blocked") websites zonder
+    // Referer-header; een app mag die juist niet sturen en maakt zich bekend met de User-Agent
+    // (kaartlagen.js, OSM Tile Usage Policy). Deze Leaflet-optie (sinds 1.9) zet het
+    // referrerpolicy-attribuut op elke tegel-<img>.
+    tileLayerRef.current = L.tileLayer(KAARTLAGEN[tileKey].url, {
       maxZoom: 19,
-      referrerPolicy: 'strict-origin-when-cross-origin',
+      referrerPolicy: referrerBeleid(isWeb),
     }).addTo(map)
   }, [tileKey])
 
@@ -584,22 +568,48 @@ function RouteMap({
         </div>
       )}
 
-      {/* Bronvermelding — rechtsonder */}
+      {/* Bronvermelding met links — rechtsonder, naast de legenda (OK3a/OK4a) */}
       <div
         style={{
           position: 'absolute',
           bottom: '8px',
           right: '8px',
           zIndex: 1000,
-          pointerEvents: 'none',
-          background: 'rgba(0,0,0,0.4)',
-          padding: '2px 8px',
-          borderRadius: '999px',
-          fontSize: '9px',
-          color: 'rgba(255,255,255,0.8)',
+          maxWidth: 'calc(100% - 120px)',
+          background: 'rgba(0,0,0,0.6)',
+          padding: '3px 8px',
+          borderRadius: '10px',
+          fontSize: '10px',
+          lineHeight: 1.5,
+          textAlign: 'right',
+          color: '#ffffff',
         }}
       >
-        {MAP_TILES[tileKey].attribution}
+        {KAARTLAGEN[tileKey].vermelding.map((v, i) => (
+          <span key={v.tekst}>
+            {i > 0 && ' · '}
+            {v.url ? (
+              <a href={v.url} target="_blank" rel="noopener noreferrer" style={{ color: 'inherit' }}>
+                {v.tekst}
+              </a>
+            ) : (
+              v.tekst
+            )}
+          </span>
+        ))}
+        {KAARTLAGEN[tileKey].foutMelden && (
+          <span>
+            {' · '}
+            <a
+              href={KAARTLAGEN[tileKey].foutMelden}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: 'inherit' }}
+            >
+              {t('kaart.foutMelden')}
+            </a>
+          </span>
+        )}
       </div>
 
       {/* OSM/SAT-wissel — rechtsboven, zoals in EuroPoi */}
@@ -616,7 +626,7 @@ function RouteMap({
           boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
         }}
       >
-        {Object.keys(MAP_TILES).map((k) => (
+        {Object.keys(KAARTLAGEN).map((k) => (
           <button
             key={k}
             type="button"
@@ -632,7 +642,7 @@ function RouteMap({
               color: tileKey === k ? '#ffffff' : 'rgba(30,30,30,0.75)',
             }}
           >
-            {MAP_TILES[k].label}
+            {KAARTLAGEN[k].label}
           </button>
         ))}
       </div>

@@ -525,6 +525,7 @@ export default {
     'kaart.geenRoute': 'Keine Route geladen',
     'kaart.volgMij': 'Mir folgen',
     'kaart.legenda': 'Legende',
+    'kaart.foutMelden': 'Kartenfehler melden',
 
     // ---- Einstellungen ----
     'inst.taal': 'Sprache',

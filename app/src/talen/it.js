@@ -537,6 +537,7 @@ export default {
     'kaart.geenRoute': 'Nessun percorso caricato',
     'kaart.volgMij': 'Seguimi',
     'kaart.legenda': 'Legenda',
+    'kaart.foutMelden': 'Segnala un errore sulla mappa',
 
     // ---- Impostazioni ----
     'inst.taal': 'Lingua',

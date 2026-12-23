@@ -542,6 +542,7 @@ export default {
     'kaart.geenRoute': 'Aucun itinéraire chargé',
     'kaart.volgMij': 'Me suivre',
     'kaart.legenda': 'Légende',
+    'kaart.foutMelden': 'Signaler une erreur sur la carte',
 
     // ---- Paramètres ----
     'inst.taal': 'Langue',

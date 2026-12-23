@@ -4,7 +4,7 @@
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook je
 eigen bezienswaardigheden toevoegen, met eigen tekst of eigen mp3's. Open source, licentie GPL-3.0.
 
-**Status: bèta (0.39.0-beta), op weg naar 1.0.0.** De app werkt en wordt op Android getest; de teksten komen uit Wikipedia en
+**Status: bèta (0.39.1-beta), op weg naar 1.0.0.** De app werkt en wordt op Android getest; de teksten komen uit Wikipedia en
 kunnen fouten bevatten.
 
 ## Downloaden

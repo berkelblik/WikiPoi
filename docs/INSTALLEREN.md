@@ -1,6 +1,6 @@
 # WikiPoi installeren en bijwerken
 
-**Voor versie 0.39.0-beta · 23 december 2026 · Nederlands** · [English version](INSTALL.en.md)
+**Voor versie 0.39.1-beta · 23 december 2026 · Nederlands** · [English version](INSTALL.en.md)
 
 WikiPoi staat **niet** in de Google Play Store. Je installeert de app als **APK-bestand** vanaf GitHub.
 Dat is veilig, maar Android stelt een paar extra vragen. Deze pagina loopt ze stap voor stap met je door.
