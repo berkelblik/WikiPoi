@@ -5,6 +5,14 @@ dit document vult dat aan met de stand van deze chat.
 
 ## 1. Stand
 
+- **0.37.1-beta GEBOUWD (23 dec, cloudsessie), akkoord Peter "akkoord met advies" (PT1a; daarna ST1a/ST2a in 0.38.0-beta).**
+  Aanleiding: oefenbestand Peter `20261222_WikiPoiV37d.csv` (4 POI's, alleen pluscodes, markeringen de/fr/en): werkt, maar
+  na `…Saint-Ouen]. Ondanks` zei de Nederlandse stem "punt". PT1a: `markeringDelen` (markering.js) zet leestekens vooraan
+  een stuk achter het stuk ervoor ("Saint-Ouen." in de Franse stem); test-markering +1 (14). Gecontroleerd: 41 tests,
+  oxlint, build. Handleiding 8.1 + versie, releasetekst `docs/release/0.37.1-beta.md`. Peter: APK bouwen zonder
+  `npm version` (versionCode 3701), proef met zijn oefenbestand. Tips aan Peter: spelling telt (Christkindlmarkt,
+  Rothenburg ob der Tauber); Bastogne zonder `lang` → voor EuroPoi `nl` invullen.
+  **Volgende: 0.38.0-beta** stem per taal kiezen (ST1a, ST2a), zie CLAUDE.md "Open / eerstvolgend" 0.
 - **0.37.0-beta GEPUBLICEERD (Peter, 18 dec 18:40 UTC), proef geslaagd (Peter, 22 dec):**
   https://github.com/berkelblik/WikiPoi/releases/tag/v0.37.0-beta · APK
   https://github.com/berkelblik/WikiPoi/releases/download/v0.37.0-beta/WikiPoi-0.37.0-beta-release.apk .

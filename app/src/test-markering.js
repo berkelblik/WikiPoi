@@ -8,7 +8,9 @@
  */
 import assert from 'node:assert'
 
-const { heeftMarkering, markeringCode, markeringDelen, ontleed, zonderMarkering } = await import('./markering.js')
+const { heeftMarkering, markeringCode, markeringDelen, ontleed, zonderMarkering } = await import(
+  './markering.js'
+)
 
 let geslaagd = 0
 function test(naam, fn) {
@@ -18,7 +20,8 @@ function test(naam, fn) {
 }
 
 const ZIN1 = 'In deze stad met de naam [Charleville-Mézières] kan je een [{fr}tasse de thé] drinken.'
-const ZIN2 = 'hier in [{fr}Bastogne] staat u voor het [{en}statue of the chief commander] ofwel generaal Patton'
+const ZIN2 =
+  'hier in [{fr}Bastogne] staat u voor het [{en}statue of the chief commander] ofwel generaal Patton'
 
 test('markeringCode: zoals de kolom lang', () => {
   assert.strictEqual(markeringCode('fr'), 'fr')
@@ -118,6 +121,29 @@ test('markeringDelen: stem-functie voor codes', () => {
     { tekst: 'und', lang: 'de' },
     { tekst: 'Kirche', lang: 'de' },
   ])
+})
+
+test('PT1a: leesteken na een markering gaat mee met het gemarkeerde stuk', () => {
+  assert.deepStrictEqual(
+    markeringDelen('of [{fr}Marché aux Puces de Saint-Ouen]. Ondanks dat', { tekstTaal: 'nl-NL' }),
+    [
+      { tekst: 'of', lang: 'nl-NL' },
+      { tekst: 'Marché aux Puces de Saint-Ouen.', lang: 'fr' },
+      { tekst: 'Ondanks dat', lang: 'nl-NL' },
+    ]
+  )
+  assert.deepStrictEqual(markeringDelen('in [{fr}Bastogne], [{en}Patton]?', { tekstTaal: 'nl-NL' }), [
+    { tekst: 'in', lang: 'nl-NL' },
+    { tekst: 'Bastogne,', lang: 'fr' },
+    { tekst: 'Patton?', lang: 'en' },
+  ])
+  // Tekst die met een leesteken begint (geen stuk ervoor) blijft zoals hij is.
+  assert.deepStrictEqual(markeringDelen('… en [{fr}Lille]', { tekstTaal: 'nl-NL' })[0], {
+    tekst: '… en',
+    lang: 'nl-NL',
+  })
+  // Scherm/export ongewijzigd.
+  assert.strictEqual(zonderMarkering('of [{fr}Saint-Ouen]. Ondanks'), 'of Saint-Ouen. Ondanks')
 })
 
 console.log(`\nAlle ${geslaagd} controles geslaagd.`)

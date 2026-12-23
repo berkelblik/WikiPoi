@@ -128,7 +128,8 @@ export function zonderMarkering(tekst) {
 /**
  * Stukken om voor te lezen, elk met de stem van zijn taal: { tekst, lang }.
  * Gemarkeerd zonder code → naamTaal (of tekstTaal als die er niet is).
- * Stukken worden bijgesneden; lege vallen weg. Samenvoegen van buren in
+ * Stukken worden bijgesneden; lege vallen weg. Leestekens vooraan een stuk
+ * gaan naar het stuk ervoor (PT1a). Samenvoegen van buren in
  * dezelfde taal doet voorleestekst.js (voegSamen).
  *
  * @param {string} tekst
@@ -137,10 +138,25 @@ export function zonderMarkering(tekst) {
  * @returns {{tekst:string, lang:string}[]}
  */
 export function markeringDelen(tekst, { tekstTaal, naamTaal = null, stem = (c) => c }) {
-  return ontleed(tekst)
-    .map((s) => ({
-      tekst: s.tekst.replace(/\s+/g, ' ').trim(),
-      lang: s.code === null ? tekstTaal : s.code === '' ? naamTaal || tekstTaal : stem(s.code),
-    }))
-    .filter((d) => d.tekst)
+  const delen = []
+  ontleed(tekst).forEach((s) => {
+    let t = s.tekst.replace(/\s+/g, ' ').trim()
+    // Leestekens vooraan (0.37.1-beta, PT1a): "…Saint-Ouen]. Ondanks" → de punt gaat mee
+    // met het stuk ervoor, anders spreekt de stem hem uit ("punt").
+    const vorig = delen[delen.length - 1]
+    const m = vorig ? LEESTEKENS_VOORAAN.exec(t) : null
+    if (m) {
+      vorig.tekst += m[1]
+      t = t.slice(m[0].length)
+    }
+    if (t)
+      delen.push({
+        tekst: t,
+        lang: s.code === null ? tekstTaal : s.code === '' ? naamTaal || tekstTaal : stem(s.code),
+      })
+  })
+  return delen
 }
+
+// Leestekens aan het begin van een stuk (met spaties ertussen), bijv. ". " of "?! ".
+const LEESTEKENS_VOORAAN = /^([.,;:!?…)»”"']+)\s*/

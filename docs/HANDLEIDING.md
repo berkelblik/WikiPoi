@@ -1,6 +1,6 @@
 # Handleiding WikiPoi
 
-**Voor versie 0.37.0-beta · december 2026 · Nederlands**
+**Voor versie 0.37.1-beta · december 2026 · Nederlands**
 
 WikiPoi is een gratis app voor Android (en een webversie) die bezienswaardigheden langs je fiets- of
 wandelroute zoekt en ze onderweg **voorleest**. De teksten komen uit Wikipedia en Wikidata; je kunt ook
@@ -583,6 +583,8 @@ hier in [{fr}Bastogne] staat u voor het [{en}statue of the chief commander] ofwe
 - Op het scherm, in de melding en bij een ElevenLabs-stem staat de tekst **zonder** haken en codes.
 - Een onbekende taalcode (`[{xx}…]`) of een haak zonder sluithaak wordt gewone tekst; de haken vallen weg.
 - Bij elke stemwissel zit een heel korte pauze; bij losse woorden kan dat iets hakkelig klinken.
+- Een leesteken direct na de sluithaak (`[{fr}Saint-Ouen].`) hoort bij het gemarkeerde stuk; de stem zegt dus geen
+  "punt" (sinds 0.37.1-beta).
 - De export (stap 7) houdt de markering, zodat het bestand na inlezen en opnieuw exporteren gelijk blijft.
   Alleen bij eigen POI's: teksten uit Wikipedia worden nooit zo gelezen.
 
